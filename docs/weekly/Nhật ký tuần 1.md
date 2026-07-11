@@ -12,6 +12,7 @@
 
 Kế hoạch tuần tới
 
-- Thiết kế và vẽ use case tổng thể, đặc tả use case và
+- Thiết kế và vẽ use case tổng thể, đặc tả use case
+- Vẽ sơ đồ lớp
 - Vẽ sơ đồ hoạt động của các nghiệp vụ chính
 - Vẽ sơ đồ tuần tư của các kịch bản chính

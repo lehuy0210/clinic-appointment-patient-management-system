@@ -14,4 +14,33 @@ namespace DTO
         public string MaVaiTro { get; set; }
         public int KichHoat { get; set; }
     }
+
+    public class DTO_BacSi : DTO_NguoiDung
+    {
+        public string MaBacSi { get; set; }
+        public string TenBacSi { get; set; }
+        public string MaChuyenKhoa { get; set; }
+    }
+
+    public class DTO_LeTan : DTO_NguoiDung
+    {
+        public string MaLeTan { get; set; }
+        public string TenLeTan { get; set; }
+    }
+
+    public class DTO_QuanTri : DTO_NguoiDung
+    {
+        public string MaQuanTri { get; set; }
+        public string TenQuanTri { get; set; }
+    }
+
+    public class DTO_BenhNhan : DTO_NguoiDung
+    {
+        public string MaBenhNhan { get; set; }
+        public string HoTen { get; set; }
+        public string SoDienThoai { get; set; }
+        public string TienSuBenh { get; set; }
+        public string GioiTinh { get; set; }
+        public string DiaChi { get; set; }
+    }
 }

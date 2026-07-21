@@ -40,5 +40,27 @@ namespace BLL
 
             return kqHeThong;
         }
+
+        public DTO_NguoiDung DangNhap(string tenDangNhap, string matKhau, out string thongbao)
+        {
+            thongbao = "";
+
+            DTO_NguoiDung user = dalHeThong.DangNhap(tenDangNhap);
+
+            if(user == null)
+            {
+                thongbao = "Không tìm thấy thông tin tên đăng nhập";
+                return null;
+            }
+
+            if(BCrypt.Net.BCrypt.Verify(matKhau,user.MatKhau) == false)
+            {
+                thongbao = "Mật khẩu không đúng";
+                return null;
+            }
+
+            thongbao = "Đăng nhập thành công";
+            return user;
+        }
     }
 }

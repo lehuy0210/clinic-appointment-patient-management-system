@@ -1,16 +1,17 @@
 ﻿using BLL;
 using DTO;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
 
 namespace API.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("auth")]
     [ApiController]
     public class HeThongVaTaiKhoanController : ControllerBase
     {
         BLL_HeThongVaTaiKhoan bllHeThong = new BLL_HeThongVaTaiKhoan();
 
-        [HttpPost]
+        [HttpPost("register")]
         public IActionResult DangKyTaiKhoan([FromBody] DTO_NguoiDung user)
         {
             user.KichHoat = 1;
@@ -35,6 +36,29 @@ namespace API.Controllers
                     });
                 }
             }
+        }
+        [HttpPost("login")]
+        public IActionResult DangNhap([FromBody] JsonElement user)
+        {
+            string tenDangNhap = user.GetProperty("tenDangNhap").GetString();
+            string matKhau = user.GetProperty("matKhau").GetString();
+
+            var ketQuaUser = bllHeThong.DangNhap(tenDangNhap, matKhau, out string thongbao);
+
+            if(ketQuaUser != null)
+            {
+                return Ok(new
+                {
+                    ketQuaDAL = true,
+                    vaiTro = ketQuaUser.MaVaiTro,
+                    tinNhan = thongbao
+                });
+            }
+            return BadRequest(new
+            {
+                ketQuaDAL = false,
+                tinNhan = thongbao
+            });
         }
     }
 }

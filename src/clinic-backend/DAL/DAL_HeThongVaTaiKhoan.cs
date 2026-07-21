@@ -42,8 +42,43 @@ namespace DAL
                 _conn.Close();
             }
 
-            return false;   
+            return false;
         }
 
+
+        public DTO_NguoiDung DangNhap(string tenDangNhap)
+        {
+            DTO_NguoiDung user = null;
+            try
+            {
+                _conn.Open();
+
+                string tenProc = "sp_LayThongTinNguoiDung";
+                SqlCommand cmd = new SqlCommand(tenProc,_conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.AddWithValue("@TenDangNhap", tenDangNhap);
+
+                SqlDataReader dr = cmd.ExecuteReader();
+                if (dr.Read())
+                {
+                    user = new DTO_NguoiDung();
+                    user.Id = Convert.ToInt32(dr["Id"]);
+                    user.TenDangNhap = dr["TenDangNhap"].ToString();
+                    user.MatKhau = dr["MatKhau"].ToString();
+                    user.MaVaiTro = dr["MaVaiTro"].ToString();
+                }
+
+                return user;
+            }
+            catch (SqlException ex)
+            {
+                return null;
+            }
+            finally
+            {
+                _conn.Close();
+            }
+        }
     }
 }

@@ -1,5 +1,6 @@
-﻿using DTO;
-using DAL;
+﻿using DAL;
+using DTO;
+using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -63,10 +64,38 @@ namespace BLL
             }
             else
             {
-                thongbao = "Lưu thọng tin thất bại";
+                thongbao = "Lưu thông tin thất bại";
                 return false;
             }
 
+        }
+
+        public bool LapHoSoKham(string id, out string thongbao)
+        {
+                thongbao = "";
+
+                string maBenhNhan = "BN-" + id.Trim();
+                string maHoSo = "HS-" + id.Trim();
+
+                bool ketQuaThongTin = dalHeThong.KiemTraHoSoTonTai(maBenhNhan);
+
+            if (ketQuaThongTin == false)
+            {
+                bool ketQuaLapHoSo = dalHeThong.LapHoSoKham(maHoSo, maBenhNhan);
+
+                if (ketQuaLapHoSo == true)
+                {
+                    thongbao = "Lập hồ sơ khám thành công";
+                    return true;
+                }
+                else
+                {
+                    thongbao = "Hồ sơ đã tồn tại";
+                    return false;
+                }
+            }
+
+            return false;
         }
     }
 }

@@ -11,7 +11,7 @@ namespace DAL
 {
     public class DAL_HoSoKham : DBConnect
     {
-        public bool DangKyThongTinBenhNhan(DTO_BenhNhan hoso)
+        public bool CapNhatThongTinHoSo(DTO_BenhNhan hoso)
         {
             try
             {

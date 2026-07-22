@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Data;
+using Microsoft.Data.SqlClient;
 
 namespace DAL
 {
@@ -79,6 +80,46 @@ namespace DAL
             {
                 _conn.Close();
             }
+        }
+
+        public bool DangKyThongTinBenhNhan(DTO_BenhNhan hoso)
+        {
+            try
+            {
+                _conn.Open();
+
+                SqlCommand cmd = new SqlCommand("sp_DangKyThongTinBenhNhan", _conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = hoso.Id;
+
+                string ma = "BN-" + hoso.Id.ToString();
+
+                cmd.Parameters.Add("@MaBenhNhan", SqlDbType.NVarChar, 10).Value = hoso.MaBenhNhan;
+                cmd.Parameters.Add("@HoTen", SqlDbType.NVarChar, 50).Value = hoso.HoTen;
+                cmd.Parameters.Add("@SoDienThoai", SqlDbType.NVarChar, 15).Value = hoso.SoDienThoai;
+                cmd.Parameters.Add("@TienSuBenh", SqlDbType.NVarChar, 100).Value = hoso.TienSuBenh;
+                cmd.Parameters.Add("@GioiTinh", SqlDbType.NVarChar, 5).Value = hoso.GioiTinh;
+                cmd.Parameters.Add("@DiaChi", SqlDbType.NVarChar, 100).Value = hoso.DiaChi;
+                cmd.Parameters.Add("@NgaySinh", SqlDbType.Date).Value = hoso.NgaySinh;
+                cmd.Parameters.Add("@DiUng", SqlDbType.NVarChar, 100).Value = hoso.DiUng;
+                cmd.Parameters.Add("@Email", SqlDbType.NVarChar, 100).Value = hoso.Email;
+
+
+                if(cmd.ExecuteNonQuery() > 0)
+                {
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+            finally
+            {
+                _conn.Close();
+            }
+            return false;
         }
     }
 }

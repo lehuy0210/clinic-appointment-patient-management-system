@@ -11,7 +11,7 @@ namespace BLL
     public class BLL_HoSoKham
     {
         DAL_HoSoKham dalHeThong = new DAL_HoSoKham();
-        public bool DangKyThongTinBenhNhan(DTO_BenhNhan hoso, out string thongbao)
+        public bool CapNhatThongTinHoSo(DTO_BenhNhan hoso, out string thongbao)
         {
             thongbao = "";
 
@@ -54,7 +54,7 @@ namespace BLL
             string ma = "BN-" + hoso.Id.ToString();
             hoso.MaBenhNhan = ma;
 
-            bool kqHeThong = dalHeThong.DangKyThongTinBenhNhan(hoso);
+            bool kqHeThong = dalHeThong.CapNhatThongTinHoSo(hoso);
 
             if (kqHeThong == true)
             {

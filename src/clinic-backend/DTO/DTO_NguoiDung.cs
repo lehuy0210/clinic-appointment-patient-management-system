@@ -42,5 +42,9 @@ namespace DTO
         public string TienSuBenh { get; set; }
         public string GioiTinh { get; set; }
         public string DiaChi { get; set; }
+        public string Email { get; set; }
+
+        public string DiUng { get; set; }
+        public DateOnly NgaySinh { get; set; }
     }
 }

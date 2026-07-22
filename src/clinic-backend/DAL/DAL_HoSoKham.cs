@@ -37,7 +37,7 @@ namespace DAL
                     return true;
                 }
             }
-            catch (Exception ex)
+            catch (SqlException ex)
             {
                 return false;
             }
@@ -81,32 +81,30 @@ namespace DAL
             return false;
         }
 
-        public bool LapHoSoKham(string maHoSo, string maBenhNhan)
-        {
-            try
+            public bool LapHoSoKham(string maHoSo, string maBenhNhan)
             {
-                _conn.Open();
-
-                SqlCommand cmd = new SqlCommand("sp_LapHoSoKham", _conn);
-                cmd.CommandType = CommandType.StoredProcedure;
-
-                cmd.Parameters.Add("@MaHoSo", SqlDbType.NVarChar, 10).Value = maHoSo;
-                cmd.Parameters.Add("@MaBenhNhan", SqlDbType.NVarChar, 10).Value = maBenhNhan;
-
-                if (cmd.ExecuteNonQuery() > 0)
+                try
                 {
+                    _conn.Open();
+
+                    SqlCommand cmd = new SqlCommand("sp_LapHoSoKham", _conn);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.Add("@MaHoSo", SqlDbType.NVarChar, 10).Value = maHoSo;
+                    cmd.Parameters.Add("@MaBenhNhan", SqlDbType.NVarChar, 10).Value = maBenhNhan;
+                    cmd.Parameters.Add("@KichHoat", SqlDbType.Bit).Value = true;
+
+                    cmd.ExecuteNonQuery();
                     return true;
                 }
+                catch (SqlException ex)
+                {
+                    return false;
+                }
+                finally
+                {
+                    _conn.Close();
+                }
             }
-            catch (SqlException ex)
-            {
-                return false;
-            }
-            finally
-            {
-                _conn.Close();
-            }
-            return false;
         }
-    }
 }

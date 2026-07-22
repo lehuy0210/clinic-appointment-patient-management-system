@@ -1,12 +1,11 @@
 ﻿using DTO;
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Data;
 
 namespace DAL
 {
@@ -75,44 +74,6 @@ namespace DAL
             catch (SqlException ex)
             {
                 return null;
-            }
-            finally
-            {
-                _conn.Close();
-            }
-        }
-
-        public bool DangKyThongTinCaNhan(DTO_BenhNhan hoso)
-        {
-            try
-            {
-                _conn.Open();
-
-                SqlCommand cmd = new SqlCommand("sp_DangKyThongTinBenhNhan", _conn);
-                cmd.CommandType = CommandType.StoredProcedure;
-
-                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = hoso.Id;
-
-                string ma = "BN-" + hoso.Id.ToString();
-                cmd.Parameters.Add("@MaBenhNhan", SqlDbType.NVarChar, 10).Value = ma;
-                cmd.Parameters.Add("@HoTen", SqlDbType.NVarChar, 50).Value = hoso.HoTen;
-                cmd.Parameters.Add("@SoDienThoai", SqlDbType.NVarChar, 15).Value = hoso.SoDienThoai;
-                cmd.Parameters.Add("@TienSuBenh", SqlDbType.NVarChar, 100).Value = hoso.TienSuBenh;
-                cmd.Parameters.Add("@GioiTinh", SqlDbType.NVarChar, 5).Value = hoso.GioiTinh;
-                cmd.Parameters.Add("@DiaChi", SqlDbType.NVarChar, 100).Value = hoso.DiaChi;
-                cmd.Parameters.Add("@NgaySinh", SqlDbType.Date).Value = hoso.NgaySinh;
-                cmd.Parameters.Add("@DiUng", SqlDbType.NVarChar, 100).Value = hoso.DiUng;
-                cmd.Parameters.Add("@Email", SqlDbType.NVarChar, 100).Value = hoso.Email;
-
-                if(cmd.ExecuteNonQuery() > 0)
-                {
-                    return true;
-                }
-
-            }
-            catch(SqlException ex)
-            {
-                return false;
             }
             finally
             {

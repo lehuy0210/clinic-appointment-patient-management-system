@@ -1,12 +1,6 @@
 @API_HostAddress = http://localhost:5285
 
-POST {{API_HostAddress}}/register
-Content-Type: application/json
-Accept: application/json
-###
-
-POST {{API_HostAddress}}/login
-Content-Type: application/json
+GET {{API_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###

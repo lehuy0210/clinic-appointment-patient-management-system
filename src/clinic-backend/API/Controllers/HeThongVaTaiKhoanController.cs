@@ -51,6 +51,7 @@ namespace API.Controllers
                 {
                     ketQuaDAL = true,
                     vaiTro = ketQuaUser.MaVaiTro,
+                    idNguoiDung = ketQuaUser.Id,
                     tinNhan = thongbao
                 });
             }

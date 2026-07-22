@@ -17,7 +17,7 @@ namespace DAL
             {
                 _conn.Open();
 
-                SqlCommand cmd = new SqlCommand("sp_DangKyThongTinBenhNhan", _conn);
+                SqlCommand cmd = new SqlCommand("sp_CapNhatThongTinHoSo", _conn);
                 cmd.CommandType = CommandType.StoredProcedure;
 
                 cmd.Parameters.Add("@Id", SqlDbType.Int).Value = hoso.Id;

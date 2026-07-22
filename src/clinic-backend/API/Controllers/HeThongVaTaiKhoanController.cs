@@ -23,7 +23,7 @@ namespace API.Controllers
                 {
                     return Ok(new
                     {
-                        ketQuaDAL = true,
+                        ketQua = ketQuaDAL,
                         tinNhan = thongbao
                     });
                 }
@@ -31,7 +31,7 @@ namespace API.Controllers
                 {
                     return BadRequest(new
                     {
-                        ketQuaDAL = false,
+                        ketQua = ketQuaDAL,
                         tinNhan = thongbao
                     });
                 }
@@ -49,7 +49,7 @@ namespace API.Controllers
             {
                 return Ok(new
                 {
-                    ketQuaDAL = true,
+                    ketQua = ketQuaUser,
                     vaiTro = ketQuaUser.MaVaiTro,
                     idNguoiDung = ketQuaUser.Id,
                     tinNhan = thongbao
@@ -57,7 +57,7 @@ namespace API.Controllers
             }
             return BadRequest(new
             {
-                ketQuaDAL = false,
+                ketQua = ketQuaUser,
                 tinNhan = thongbao
             });
         }

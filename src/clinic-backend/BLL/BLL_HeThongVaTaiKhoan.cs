@@ -62,5 +62,31 @@ namespace BLL
             thongbao = "Đăng nhập thành công";
             return user;
         }
+
+        public bool CapNhatMatKhau(int id, string matKhauMoi, out string thongbao)
+        {
+            thongbao = "";
+
+            if (string.IsNullOrWhiteSpace(matKhauMoi))
+            {
+                thongbao = "Mật khẩu không được để tróng";
+                return false;
+            }
+
+            string matKhauMaHoa = BCrypt.Net.BCrypt.HashPassword(matKhauMoi);
+
+            bool kqHeThong = dalHeThong.CapNhatMatKhau(id, matKhauMaHoa);
+
+            if (kqHeThong == true)
+            {
+                thongbao = "Cập nhật mật khẩu thành công";
+                return true;
+            }
+            else
+            {
+                thongbao = "Cập nhật mật khẩu thất bại";
+                return false;
+            }
+        }
     }
 }

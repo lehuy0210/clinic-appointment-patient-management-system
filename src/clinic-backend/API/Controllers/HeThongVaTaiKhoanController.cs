@@ -17,13 +17,13 @@ namespace API.Controllers
             user.KichHoat = 1;
             user.MaVaiTro = "VT-01";
 
-            bool ketQuaDAL = bllHeThong.DangKyTaiKhoan(user, out string thongbao);
-            {
-                if (ketQuaDAL)
+            bool ketQuaBLL = bllHeThong.DangKyTaiKhoan(user, out string thongbao);
+
+            if (ketQuaBLL)
                 {
                     return Ok(new
                     {
-                        ketQua = ketQuaDAL,
+                        ketQua = ketQuaBLL,
                         tinNhan = thongbao
                     });
                 }
@@ -31,11 +31,10 @@ namespace API.Controllers
                 {
                     return BadRequest(new
                     {
-                        ketQua = ketQuaDAL,
+                        ketQua = ketQuaBLL,
                         tinNhan = thongbao
                     });
                 }
-            }
         }
         [HttpPost("login")]
         public IActionResult DangNhap([FromBody] JsonElement user)
@@ -60,6 +59,31 @@ namespace API.Controllers
                 ketQua = ketQuaUser,
                 tinNhan = thongbao
             });
+        }
+        [HttpPut("password")]
+        public IActionResult CapNhatMatKhau([FromBody] JsonElement user)
+        {
+            int id = user.GetProperty("id").GetInt32();
+            string matKhauMoi = user.GetProperty("matKhauMoi").GetString();
+
+            bool ketQuaBLL = bllHeThong.CapNhatMatKhau(id, matKhauMoi, out string thongbao);
+            
+            if(ketQuaBLL)
+            {
+                return Ok(new
+                {
+                    ketQua = ketQuaBLL,
+                    tinNhan = thongbao
+                });
+            }
+            else
+            {
+                return BadRequest(new
+                {
+                    ketQua = ketQuaBLL,
+                    tinNhan = thongbao
+                });
+            }
         }
     }
 }

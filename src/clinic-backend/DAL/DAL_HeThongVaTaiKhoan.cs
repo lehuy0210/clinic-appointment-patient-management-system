@@ -68,6 +68,7 @@ namespace DAL
                     user.TenDangNhap = dr["TenDangNhap"].ToString();
                     user.MatKhau = dr["MatKhau"].ToString();
                     user.MaVaiTro = dr["MaVaiTro"].ToString();
+                    user.KichHoat = Convert.ToInt32(dr["KichHoat"]);
                 }
 
                 return user;
@@ -80,6 +81,36 @@ namespace DAL
             {
                 _conn.Close();
             }
+        }
+
+        public bool CapNhatMatKhau(int id, string matKhauMoi)
+        {
+            try
+            {
+                _conn.Open();
+
+                string tenProc = "sp_CapNhatMatKhau";
+                SqlCommand cmd = new SqlCommand(tenProc,_conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                cmd.Parameters.Add("@MatKhau", SqlDbType.NVarChar, 100).Value = matKhauMoi;
+
+                if (cmd.ExecuteNonQuery() > 0)
+                {
+                    return true;
+                }
+
+            }
+            catch(SqlException ex)
+            {
+                return false;
+            }
+            finally
+            {
+                _conn.Close();
+            }
+            return false;
         }
     }
 }

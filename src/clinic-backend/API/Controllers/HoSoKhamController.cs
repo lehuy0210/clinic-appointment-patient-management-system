@@ -14,12 +14,12 @@ namespace API.Controllers
         [HttpPut]
         public IActionResult CapNhatThongCapNhatThongTinHoSo([FromBody] DTO_BenhNhan hoso)
         {
-            bool ketQuaDAL = bllHeThong.CapNhatThongTinHoSo(hoso, out string thongbao);
+            bool ketQuaBLL = bllHeThong.CapNhatThongTinHoSo(hoso, out string thongbao);
 
-            if(ketQuaDAL)
+            if(ketQuaBLL)
             {
                 return Ok(new{
-                    ketQua = ketQuaDAL,
+                    ketQua = ketQuaBLL,
                     tinNhan = thongbao
                 });
             }
@@ -27,7 +27,7 @@ namespace API.Controllers
             {
                 return BadRequest(new
                 {
-                    ketQua = ketQuaDAL,
+                    ketQua = ketQuaBLL,
                     tinNhan = thongbao
                 });
             }
@@ -35,13 +35,13 @@ namespace API.Controllers
         [HttpPost("{id}")]
         public IActionResult LapHoSoKham(string id)
         {
-                bool ketQuaDAL = bllHeThong.LapHoSoKham(id, out string thongbao);
+                bool ketQuaBLL = bllHeThong.LapHoSoKham(id, out string thongbao);
 
-                if (ketQuaDAL)
+                if (ketQuaBLL)
                 {
                     return Ok(new
                     {
-                        ketQua = ketQuaDAL,
+                        ketQua = ketQuaBLL,
                         tinNhan = thongbao
                     });
                 }
@@ -49,7 +49,7 @@ namespace API.Controllers
                 {
                     return BadRequest(new
                     {
-                        ketQua = ketQuaDAL,
+                        ketQua = ketQuaBLL,
                         tinNhan = thongbao
                     });
                 }

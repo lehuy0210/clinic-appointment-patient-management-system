@@ -112,5 +112,36 @@ namespace DAL
             }
             return false;
         }
+
+        public bool XoaTaiKhoan(int id, int kichHoat)
+        {
+            try
+            {
+                _conn.Open();
+
+                string tenProc = "sp_XoaTaiKhoan";
+                SqlCommand cmd = new SqlCommand(tenProc, _conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                cmd.Parameters.Add("@KichHoat", SqlDbType.Bit).Value = kichHoat;
+
+                if (cmd.ExecuteNonQuery() > 0)
+                {
+                    return true;
+                }
+
+
+            }
+            catch (SqlException ex)
+            {
+                return false;
+            }
+            finally
+            {
+                _conn.Close();
+            }
+            return false;
+        }
     }
 }

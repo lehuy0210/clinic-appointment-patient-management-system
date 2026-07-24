@@ -88,5 +88,21 @@ namespace BLL
                 return false;
             }
         }
+
+        public bool XoaTaiKhoan(int id, int kichHoat, out string thongbao)
+        {
+            bool kqHeThong = dalHeThong.XoaTaiKhoan(id, kichHoat);
+
+            if (kqHeThong)
+            {
+                thongbao = "Xóa tài khoản thành công";
+                return true;
+            }
+            else
+            {
+                thongbao = "Xóa tài khoản thất bại";
+                return false;
+            }
+        }
     }
 }

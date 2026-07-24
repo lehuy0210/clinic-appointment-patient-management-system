@@ -85,5 +85,29 @@ namespace API.Controllers
                 });
             }
         }
+
+        [HttpDelete("{id}")]
+        public IActionResult XoaTaiKhoan(int id, [FromBody] int kichHoat)
+        {
+            bool ketQuaBLL = bllHeThong.XoaTaiKhoan(id, kichHoat, out string thongbao);
+
+            if (ketQuaBLL)
+            {
+                return Ok(new
+                {
+                    ketQua = ketQuaBLL,
+                    tinNhan = thongbao
+                });
+            }
+            else
+            {
+                return BadRequest(new
+                {
+                    ketQua = ketQuaBLL,
+                    tinNhan = thongbao
+                });
+            }
+        }
+
     }
 }

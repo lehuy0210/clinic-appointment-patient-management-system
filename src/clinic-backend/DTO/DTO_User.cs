@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace DTO
@@ -14,7 +15,8 @@ namespace DTO
         public string RoleId { get; set; }
         public bool isActive { get; set; }
 
-        public DTO_Role Role { get; set; } = new DTO_Role();
+        [JsonIgnore]
+        public DTO_Role? Role { get; set; }
     }
 
     public class DTO_Doctor : DTO_User
@@ -23,7 +25,8 @@ namespace DTO
         public string DoctorName { get; set; }
         public string SpecialtyId { get; set; }
 
-        public DTO_Specialty Specialty { get; set; } = new DTO_Specialty();
+        [JsonIgnore]
+        public DTO_Specialty? Specialty { get; set; }
     }
 
     public class DTO_Receptionist : DTO_User

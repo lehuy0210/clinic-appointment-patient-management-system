@@ -31,8 +31,8 @@ namespace API.Controllers
         [HttpPost("login")]
         public IActionResult Login([FromBody] JsonElement request)
         {
-            string username = request.GetProperty("userName").GetString();
-            string password = request.GetProperty("passWord").GetString();
+            string username = request.GetProperty("username").GetString();
+            string password = request.GetProperty("password").GetString();
 
             var result = bllSystem.Login(username, password, out string message);
 

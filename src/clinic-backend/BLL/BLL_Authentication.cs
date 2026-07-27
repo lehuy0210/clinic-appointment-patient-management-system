@@ -41,15 +41,15 @@ namespace BLL
             return result;
         }
 
-        public DTO_User Login(string userName, string passWord, out string message)
+        public DTO_User Login(string userNameOrPhone, string passWord, out string message)
         {
             message = "";
 
-            DTO_User user = dalSystem.Login(userName);
+            DTO_User user = dalSystem.Login(userNameOrPhone);
 
             if (user == null)
             {
-                message = "Không tìm thấy thông tin tên đăng nhập";
+                message = "Không tìm thấy thông tin tên đăng nhập hoặc số điện thoại";
                 return null;
             }
 

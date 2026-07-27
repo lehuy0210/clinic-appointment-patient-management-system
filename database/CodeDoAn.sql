@@ -20,15 +20,23 @@ VALUES(N'VT-01',N'Quản trị'),
 (N'VT-03',N'Lễ tân'),
 (N'VT-04',N'Bệnh nhân')
 
-CREATE PROC sp_getUserInfo
+ALTER PROC sp_getUserInfo
 (
-	@Username nvarchar(100)
+	@AccountIdentifier nvarchar(100)
 )
 AS
 BEGIN
-	SELECT Id, Username, Password, RoleId,isActive
-	FROM [User]
-	WHERE Username = @Username
+	SELECT 
+        u.Id, 
+        u.Username, 
+        u.Password, 
+        u.RoleId, 
+        u.isActive
+	FROM [User] u
+    LEFT JOIN Patient p ON u.Id = p.Id
+	WHERE 
+		(u.Username = @AccountIdentifier OR p.PhoneNumber = @AccountIdentifier)
+		AND u.isActive = 1
 END
 
 CREATE PROC sp_savePatientInfo
@@ -140,6 +148,32 @@ BEGIN
     COMMIT TRAN;
 END
 
-UPDATE HoSoBenhNhan
-SET KichHoat = 1
-WHERE MaHoSo = N'HS-2'
+CREATE PROC sp_restoreAccount
+(
+    @Id int,
+    @isActive bit
+)
+AS
+BEGIN
+    -- Vẫn giữ XACT_ABORT để bảo vệ an toàn cho dữ liệu khi có lỗi
+    SET XACT_ABORT ON;
+
+    BEGIN TRAN;
+
+    UPDATE [User]
+    SET isActive = @isActive 
+    WHERE Id = @Id;
+
+    IF EXISTS (SELECT 1 FROM [User] WHERE Id = @Id AND RoleId = N'VT-04')
+    BEGIN
+        UPDATE PatientRecord
+        SET IsActive = @isActive
+        WHERE PatientId IN (
+            SELECT PatientId 
+            FROM Patient
+            WHERE Id = @Id
+        );
+    END
+
+    COMMIT TRAN;
+END

@@ -104,5 +104,21 @@ namespace BLL
                 return false;
             }
         }
+
+        public bool restoreAccount(int id, bool isActive, out string message)
+        {
+            bool result = dalSystem.deleteAccount(id, isActive);
+
+            if (result)
+            {
+                message = "Khôi phục tài khoản thành công";
+                return true;
+            }
+            else
+            {
+                message = "Không tìm thấy tài khoản để khôi phục";
+                return false;
+            }
+        }
     }
 }

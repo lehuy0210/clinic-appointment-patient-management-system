@@ -47,7 +47,7 @@ namespace DAL
         }
 
 
-        public DTO_User Login(string userName)
+        public DTO_User Login(string userNameOrPhone)
         {
             DTO_User user = null;
             try
@@ -58,7 +58,7 @@ namespace DAL
                 SqlCommand cmd = new SqlCommand(nameProc, _conn);
                 cmd.CommandType = CommandType.StoredProcedure;
 
-                cmd.Parameters.AddWithValue("@Username", userName);
+                cmd.Parameters.AddWithValue("@AccountIdentifier", userNameOrPhone);
 
                 SqlDataReader dr = cmd.ExecuteReader();
                 if (dr.Read())

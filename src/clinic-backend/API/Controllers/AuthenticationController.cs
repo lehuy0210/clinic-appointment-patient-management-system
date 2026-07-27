@@ -15,7 +15,7 @@ namespace API.Controllers
         public IActionResult Register([FromBody] DTO_User user)
         {
             user.isActive = true;
-            user.RoleId = "VT-01";
+            user.RoleId = "VT-04";
 
             bool result = bllSystem.Register(user, out string message);
 

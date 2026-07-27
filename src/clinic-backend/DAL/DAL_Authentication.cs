@@ -22,10 +22,10 @@ namespace DAL
                 SqlCommand cmd = new SqlCommand(nameProc, _conn);
                 cmd.CommandType = CommandType.StoredProcedure;
 
-                cmd.Parameters.Add("@TenDangNhap", SqlDbType.NVarChar, 100).Value = user.Username;
-                cmd.Parameters.Add("@MatKhau", SqlDbType.NVarChar, 100).Value = user.Password;
-                cmd.Parameters.Add("@MaVaiTro", SqlDbType.NVarChar, 10).Value = user.RoleId;
-                cmd.Parameters.Add("@KichHoat", SqlDbType.Bit).Value = user.isActive;
+                cmd.Parameters.Add("@Username", SqlDbType.NVarChar, 100).Value = user.Username;
+                cmd.Parameters.Add("@Password", SqlDbType.NVarChar, 100).Value = user.Password;
+                cmd.Parameters.Add("@RoleId", SqlDbType.NVarChar, 10).Value = user.RoleId;
+                cmd.Parameters.Add("@isActive", SqlDbType.Bit).Value = user.isActive;
 
                 if (cmd.ExecuteNonQuery() > 0)
                 {

@@ -75,5 +75,20 @@ namespace API.Controllers
             }
         }
 
+        [HttpPut("{id}/status")]
+        public IActionResult restoreAccount(int id, [FromQuery] bool isActive)
+        {
+            bool result = bllSystem.restoreAccount(id, isActive, out string message);
+
+            if (result)
+            {
+                return Ok(DTO_ApiResponse<object>.Ok(null, message));
+            }
+            else
+            {
+                return BadRequest(DTO_ApiResponse<object>.Fail(message));
+            }
+        }
+
     }
 }

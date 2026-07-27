@@ -92,7 +92,7 @@ namespace DAL
                     cmd.CommandType = CommandType.StoredProcedure;
 
                     cmd.Parameters.Add("@RecordId", SqlDbType.NVarChar, 10).Value = recordId;
-                    cmd.Parameters.Add("@PatientId", SqlDbType.NVarChar, 10).Value = patientId];
+                    cmd.Parameters.Add("@PatientId", SqlDbType.NVarChar, 10).Value = patientId;
                     cmd.Parameters.Add("@isActive", SqlDbType.Bit).Value = true;
 
                     cmd.ExecuteNonQuery();

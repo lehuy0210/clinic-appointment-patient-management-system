@@ -30,7 +30,7 @@ namespace BLL
 
             if (string.IsNullOrWhiteSpace(profile.PhoneNumber))
             {
-                profile = "Số điện thoại không được để trống";
+                message = "Số điện thoại không được để trống";
                 return false;
             }
 

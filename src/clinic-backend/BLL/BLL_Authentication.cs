@@ -100,7 +100,7 @@ namespace BLL
             }
             else
             {
-                message = "Xóa tài khoản thất bại";
+                message = "Không tìm thấy tài khoản để xóa";
                 return false;
             }
         }

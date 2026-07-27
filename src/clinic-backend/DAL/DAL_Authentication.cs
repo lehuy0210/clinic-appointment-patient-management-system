@@ -143,5 +143,36 @@ namespace DAL
             }
             return false;
         }
+
+        public bool restoreAccount(int id, bool isActive)
+        {
+            try
+            {
+                _conn.Open();
+
+                string tenProc = "sp_restoreAccount";
+                SqlCommand cmd = new SqlCommand(tenProc, _conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                cmd.Parameters.Add("@isActive", SqlDbType.Bit).Value = isActive;
+
+                if (cmd.ExecuteNonQuery() > 0)
+                {
+                    return true;
+                }
+
+
+            }
+            catch (SqlException ex)
+            {
+                return false;
+            }
+            finally
+            {
+                _conn.Close();
+            }
+            return false;
+        }
     }
 }

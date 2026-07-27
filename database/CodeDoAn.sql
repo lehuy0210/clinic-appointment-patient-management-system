@@ -1,107 +1,83 @@
 ﻿USE ClinicSystem
 GO
-CREATE PROC sp_DangKyTaiKhoan
+CREATE PROC sp_Register
 (
-	@TenDangNhap nvarchar(100),
-	@MatKhau nvarchar(100),
-	@MaVaiTro nvarchar(10),
-	@KichHoat bit
+	@Username nvarchar(100),
+	@Password nvarchar(100),
+	@RoleId nvarchar(10),
+	@isActive bit 
 )
 AS
 BEGIN
-	INSERT INTO NguoiDung(TenDangNhap,MatKhau,MaVaiTro,KichHoat)
-	VALUES(@TenDangNhap,@MatKhau,@MaVaiTro,@KichHoat)
+	INSERT INTO [User](Username,Password,RoleId,isActive)
+	VALUES(@Username,@Password,@RoleId,@isActive)
 END
 GO
 
-CREATE PROC sp_TaoVaiTro
+INSERT INTO Role(RoleId,RoleName)
+VALUES(N'VT-01',N'Quản trị'),
+(N'VT-02',N'Bác sĩ'),
+(N'VT-03',N'Lễ tân'),
+(N'VT-04',N'Bệnh nhân')
+
+CREATE PROC sp_getUserInfo
 (
-	@MaVaiTro nvarchar(10),
-	@TenVaiTro nvarchar(100)
+	@Username nvarchar(100)
 )
 AS
 BEGIN
-	INSERT INTO VaiTro(MaVaiTro,TenVaiTro)
-	VALUES(@MaVaiTro, @TenVaiTro)
-END
-GO
-
-EXEC sp_TaoVaiTro N'VT-01',N'Quản trị'
-GO
-EXEC sp_TaoVaiTro N'VT-02',N'Bác sĩ'
-GO
-EXEC sp_TaoVaiTro N'VT-03',N'Lễ tân'
-GO
-EXEC sp_TaoVaiTro N'VT-04',N'Bệnh nhân'
-
-EXEC sp_DangKyTaiKhoan N'admin',N'admin',N'VT-01',1
-
-ALTER PROC sp_LayThongTinNguoiDung
-(
-	@TenDangNhap nvarchar(100)
-)
-AS
-BEGIN
-	SELECT Id, TenDangNhap, MatKhau, MaVaiTro,KichHoat
-	FROM NguoiDung
-	WHERE TenDangNhap = @TenDangNhap
+	SELECT Id, Username, Password, RoleId,isActive
+	FROM [User]
+	WHERE Username = @Username
 END
 
-ALTER TABLE BenhNhan
-ALTER COLUMN Email nvarchar(100) not null
-
-CREATE PROC sp_CapNhatThongTinHoSo
+CREATE PROC sp_savePatientInfo
 (
-	@MaBenhNhan nvarchar(10),
+	@PatientId nvarchar(10),
 	@Id int,
-	@HoTen nvarchar(50),
-	@SoDienThoai nvarchar(15),
-	@TienSuBenh nvarchar(100),
-	@GioiTinh nvarchar(5),
-	@DiaChi nvarchar(100),
-	@NgaySinh date,
-	@DiUng nvarchar(100),
+	@FullName nvarchar(50),
+	@PhoneNumber nvarchar(15),
+	@MedicalHistory nvarchar(100),
+	@Gender nvarchar(5),
+	@Address nvarchar(100),
+	@DateOfBirth date,
+	@Allergies nvarchar(100),
 	@Email nvarchar(100)
 )
 AS
 BEGIN
-	IF EXISTS (SELECT 1 FROM BenhNhan WHERE Id = @Id)
+	IF EXISTS (SELECT 1 FROM Patient WHERE Id = @Id)
 	BEGIN
-		UPDATE BenhNhan
-		SET HoTen = @HoTen,
-			SoDienThoai = @SoDienThoai,
-			TienSuBenh = @TienSuBenh,
-			GioiTinh = @GioiTinh,
-			DiaChi = @DiaChi,
-			NgaySinh = @NgaySinh,
-			DiUng = @DiUng,
+		UPDATE Patient
+		SET FullName = @FullName,
+			PhoneNumber = @PhoneNumber,
+			MedicalHistory = @MedicalHistory,
+			Gender = @Gender,
+			Address = @Address,
+			DateOfBirth = @DateOfBirth,
+			Allergies = @Allergies,
 			Email = @Email
 		WHERE Id = @Id
 	END
 	ELSE
 	BEGIN
-	INSERT INTO BenhNhan(MaBenhNhan,Id,HoTen,SoDienThoai,TienSuBenh,GioiTinh,DiaChi,NgaySinh,DiUng,Email)
-	VALUES(@MaBenhNhan,@Id,@HoTen,@SoDienThoai,@TienSuBenh,@GioiTinh,@DiaChi,@NgaySinh,@DiUng,@Email)
+	INSERT INTO Patient(PatientId,Id,FullName,PhoneNumber,MedicalHistory,Gender,Address,DateOfBirth,Allergies,Email)
+	VALUES(@PatientId,@Id,@FullName,@PhoneNumber,@MedicalHistory,@Gender,@Address,@DateOfBirth,@Allergies,@Email)
 	END
 END
 
-CREATE VIEW DanhSachHoSoBenhNhan
-AS
-SELECT * FROM HoSoBenhNhan
-WHERE MaBenhNhan = @MaBenhNhan
-
-CREATE FUNCTION dbo.fn_DanhSachHoSoBenhNhan (@MaBenhNhan NVARCHAR(10))
+CREATE FUNCTION dbo.fn_ListPatientRecord (@PatientId NVARCHAR(10))
 RETURNS TABLE
 AS
 RETURN
 (
-SELECT * FROM HoSoBenhNhan
-WHERE MaBenhNhan = @MaBenhNhan
+SELECT * FROM PatientRecord
+WHERE PatientId = @PatientId
 );
 
-ALTER PROC sp_LapHoSoKham
+CREATE PROC sp_createPatientRecord
 (
-	@MaHoSo nvarchar(10),
+	@RecordId nvarchar(10),
 	@MaBenhNhan nvarchar(10),
 	@KichHoat bit
 )
@@ -121,45 +97,47 @@ IF EXISTS (SELECT 1 FROM HoSoBenhNhan WHERE MaHoSo = @MaHoSo)
 		WHERE MaHoSo = @MaHoSo
 END
 
-ALTER TABLE HoSoBenhNhan
-ADD KichHoat bit default 0 
 
-EXEC sp_LapHoSoKham N'HS-2', N'BN-2', 1;
-
-CREATE PROC sp_CapNhatMatKhau
+CREATE PROC sp_updatePassword
 (
 	@Id int,
-	@MatKhau nvarchar(100)
+	@Password nvarchar(100)
 )
 AS
 BEGIN
-	UPDATE NguoiDung
-	SET MatKhau = @MatKhau
+	UPDATE [User]
+	SET Password = @Password
 	WHERE Id = @Id
 END
 
-ALTER PROC sp_XoaTaiKhoan
+CREATE PROC sp_deleteAccount
 (
-	@Id int,
-	@KichHoat bit
+    @Id int,
+    @isActive bit
 )
 AS
 BEGIN
-	BEGIN TRAN;
+    -- Vẫn giữ XACT_ABORT để bảo vệ an toàn cho dữ liệu khi có lỗi
+    SET XACT_ABORT ON;
 
-	UPDATE NguoiDung
-	SET KichHoat = @KichHoat
-	WHERE Id = @Id
+    BEGIN TRAN;
 
-	UPDATE HoSoBenhNhan
-	SET KichHoat = @KichHoat
-	WHERE MaBenhNhan IN (
-            SELECT MaBenhNhan 
-            FROM BenhNhan 
+    UPDATE [User]
+    SET isActive = @isActive 
+    WHERE Id = @Id;
+
+    IF EXISTS (SELECT 1 FROM [User] WHERE Id = @Id AND RoleId = N'VT-04')
+    BEGIN
+        UPDATE PatientRecord
+        SET IsActive = @isActive
+        WHERE PatientId IN (
+            SELECT PatientId 
+            FROM Patient
             WHERE Id = @Id
         );
+    END
 
-	COMMIT TRAN;
+    COMMIT TRAN;
 END
 
 UPDATE HoSoBenhNhan

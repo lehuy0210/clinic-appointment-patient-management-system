@@ -91,7 +91,7 @@ CREATE PROC sp_createPatientRecord
 )
 AS
 BEGIN
-IF EXISTS (SELECT 1 FROM PatientRecord WHERE RecordId = @RecordId)
+IF EXISTS (SELECT 1 FROM PatientRecord WHERE RecordId = @RecordId AND IsActive = 1)
 	BEGIN
         RAISERROR(N'Hồ sơ khám này đã được lập từ trước!', 16, 1);
         RETURN;

@@ -55,6 +55,21 @@ namespace API.Controllers
             return Ok(DTO_ApiResponse<object>.Ok(responseData));
         }
 
+        [HttpDelete("delete")]
+        public IActionResult deletePatientRecord([FromQuery] int userId)
+        {
+            bool result = bllSystem.deletePatientRecord(userId, out string message);
+
+            if(result)
+            {
+                return Ok(DTO_ApiResponse<object>.Ok(null, message));
+            }
+            else
+            {
+                return BadRequest(DTO_ApiResponse<object>.Fail(message));
+            }
+        }
+
 
     }
 }

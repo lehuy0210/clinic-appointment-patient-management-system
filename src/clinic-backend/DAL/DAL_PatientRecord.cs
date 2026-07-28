@@ -28,7 +28,7 @@ namespace DAL
                 cmd.Parameters.Add("@MedicalHistory", SqlDbType.NVarChar, 100).Value = profile.MedicalHistory;
                 cmd.Parameters.Add("@Gender", SqlDbType.NVarChar, 5).Value = profile.Gender;
                 cmd.Parameters.Add("@Address", SqlDbType.NVarChar, 100).Value = profile.Address;
-                cmd.Parameters.Add("@DateOfBith", SqlDbType.Date).Value = profile.DateOfBirth;
+                cmd.Parameters.Add("@DateOfBirth", SqlDbType.Date).Value = profile.DateOfBirth;
                 cmd.Parameters.Add("@Allergies", SqlDbType.NVarChar, 100).Value = profile.Allergies;
                 cmd.Parameters.Add("@Email", SqlDbType.NVarChar, 100).Value = profile.Email;
 
@@ -82,30 +82,79 @@ namespace DAL
             return false;
         }
 
-            public bool createPatientRecord(string recordId, string patientId)
+        public bool createPatientRecord(string recordId, string patientId)
+        {
+            try
             {
-                try
-                {
-                    _conn.Open();
+                _conn.Open();
 
-                    SqlCommand cmd = new SqlCommand("sp_LapHoSoKham", _conn);
-                    cmd.CommandType = CommandType.StoredProcedure;
+                SqlCommand cmd = new SqlCommand("sp_createPatientRecord", _conn);
+                cmd.CommandType = CommandType.StoredProcedure;
 
-                    cmd.Parameters.Add("@RecordId", SqlDbType.NVarChar, 10).Value = recordId;
-                    cmd.Parameters.Add("@PatientId", SqlDbType.NVarChar, 10).Value = patientId;
-                    cmd.Parameters.Add("@isActive", SqlDbType.Bit).Value = true;
+                cmd.Parameters.Add("@RecordId", SqlDbType.NVarChar, 10).Value = recordId;
+                cmd.Parameters.Add("@PatientId", SqlDbType.NVarChar, 10).Value = patientId;
+                cmd.Parameters.Add("@isActive", SqlDbType.Bit).Value = true;
 
-                    cmd.ExecuteNonQuery();
-                    return true;
-                }
-                catch (SqlException ex)
-                {
-                    return false;
-                }
-                finally
-                {
-                    _conn.Close();
-                }
+                cmd.ExecuteNonQuery();
+                return true;
+            }
+            catch (SqlException ex)
+            {
+                return false;
+            }
+            finally
+            {
+                _conn.Close();
             }
         }
+
+        public List<(string RecordId, DateTime CreatedDate, DTO_Patient PatientInfo)> getPatientRecord(int userId)
+        {
+            var record = new List<(string, DateTime, DTO_Patient)>();
+
+            try
+            {
+                _conn.Open();
+
+                string nameProc = "sp_GetPatientRecord";
+                SqlCommand cmd = new SqlCommand(nameProc, _conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.AddWithValue("@UserId", userId);
+
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while(reader.Read())
+                {
+                    var patientInfo = new DTO_Patient
+                    {
+                        Id = Convert.ToInt32(reader["Id"]),
+                        PatientId = reader["PatientId"].ToString(),
+                        FullName = reader["FullName"].ToString(),
+                        Email = reader["Email"].ToString(),
+                        PhoneNumber = reader["PhoneNumber"].ToString(),
+                        MedicalHistory = reader["MedicalHistory"] as string,
+                        Allergies = reader["Allergies"] as string,
+                        Gender = reader["Gender"].ToString(),
+                        Address = reader["Address"].ToString(),
+                        DateOfBirth = DateOnly.FromDateTime(Convert.ToDateTime(reader["DateOfBirth"]))
+                    };
+
+                    record.Add((
+                        reader["RecordId"].ToString(),
+                        Convert.ToDateTime(reader["CreatedDate"]),
+                        patientInfo));
+                }
+            }
+            catch(SqlException ex)
+            {
+                return null;
+            }
+            finally
+            {
+                _conn.Close();
+            }
+            return record;
+        }
+    }
 }

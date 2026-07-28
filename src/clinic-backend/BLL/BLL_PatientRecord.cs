@@ -88,11 +88,11 @@ namespace BLL
                     message = "Lập hồ sơ khám thành công";
                     return true;
                 }
-                else
-                {
-                    message = "Hồ sơ đã tồn tại";
-                    return false;
-                }
+            }
+            else
+            {
+                message = "Hồ sơ đã tồn tại";
+                return false;
             }
 
             return false;

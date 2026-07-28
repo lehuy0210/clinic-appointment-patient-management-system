@@ -43,10 +43,10 @@ namespace API.Controllers
             return BadRequest(DTO_ApiResponse<DTO_User>.Fail(message));
         }
         [HttpPut("password")]
-        public IActionResult updatePassword([FromBody] JsonElement request)
+        public IActionResult updatePassword([FromQuery] int id, [FromBody] JsonElement request)
         {
-            int id = request.GetProperty("id").GetInt32();
             string newPassword = request.GetProperty("newPassword").GetString();
+
 
             bool result = bllSystem.updatePassword(id, newPassword, out string message);
             
@@ -60,8 +60,8 @@ namespace API.Controllers
             }
         }
 
-        [HttpDelete("{id}")]
-        public IActionResult deleteAccount(int id, [FromQuery] bool isActive)
+        [HttpDelete]
+        public IActionResult deleteAccount([FromQuery] int id, [FromQuery] bool isActive)
         {
             bool ketQuaBLL = bllSystem.deleteAccount(id, isActive, out string message);
 
@@ -75,8 +75,8 @@ namespace API.Controllers
             }
         }
 
-        [HttpPut("{id}/status")]
-        public IActionResult restoreAccount(int id, [FromQuery] bool isActive)
+        [HttpPut("status")]
+        public IActionResult restoreAccount([FromQuery] int id, [FromQuery] bool isActive)
         {
             bool result = bllSystem.restoreAccount(id, isActive, out string message);
 

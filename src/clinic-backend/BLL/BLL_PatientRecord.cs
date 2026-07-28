@@ -104,5 +104,21 @@ namespace BLL
 
             return result;
         }
+
+        public bool deletePatientRecord(int userId, out string message)
+        {
+            bool result = dalSystem.deletePatientRecord(userId);
+
+            if (result)
+            {
+                message = "Xóa hồ sơ khám thành công";
+                return true;
+            }
+            else
+            {
+                message = "Xóa hồ sơ thất bại";
+                return false;
+            }
+        }
     }
 }

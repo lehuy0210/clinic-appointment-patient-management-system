@@ -108,7 +108,7 @@ namespace DAL
             }
         }
 
-        public List<(string RecordId, DateTime CreatedDate, DTO_Patient PatientInfo)> getPatientRecord(int userId)
+        public List<(string RecordId, DateTime CreatedDate, DTO_Patient patientInfo)> getPatientRecord(int userId)
         {
             var record = new List<(string, DateTime, DTO_Patient)>();
 
@@ -155,6 +155,32 @@ namespace DAL
                 _conn.Close();
             }
             return record;
+        }
+
+        public bool deletePatientRecord(int userId)
+        {
+            try
+            {
+                _conn.Open();
+                SqlCommand cmd = new SqlCommand("sp_deletePatientRecord", _conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+
+                if(cmd.ExecuteNonQuery() > 0)
+                {
+                    return true;
+                }
+            }
+            catch(SqlException ex)
+            {
+                return false;
+            }
+            finally
+            {
+                _conn.Close();
+            }
+            return false;
         }
     }
 }

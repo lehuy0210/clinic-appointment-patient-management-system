@@ -199,3 +199,18 @@ BEGIN
     WHERE p.Id = @UserId 
       AND pr.IsActive = 1 
 END
+
+CREATE PROC sp_deletePatientRecord
+(
+    @UserId int
+)
+AS
+BEGIN
+    UPDATE PatientRecord
+    SET IsActive = 0
+    WHERE PatientId = (
+        SELECT PatientId 
+        FROM Patient 
+        WHERE Id = @UserId
+    )
+END

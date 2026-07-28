@@ -39,5 +39,22 @@ namespace API.Controllers
                     return BadRequest(DTO_ApiResponse<object>.Fail(message));
                 }
         }
+
+        [HttpGet("user/{userId}")]
+        public IActionResult getPatientRecord(int userId)
+        {
+            var data = bllSystem.getPatientRecord(userId);
+
+            var responseData = data.Select(data => new
+            {
+                RecordId = data.RecordId,
+                CreatedDate = data.CreatedDate,
+                PatientInfo = data.PatientInfo
+            }).ToList();
+
+            return Ok(DTO_ApiResponse<object>.Ok(responseData));
+        }
+
+
     }
 }

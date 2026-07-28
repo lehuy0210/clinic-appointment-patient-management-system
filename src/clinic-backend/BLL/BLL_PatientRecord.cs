@@ -97,5 +97,12 @@ namespace BLL
 
             return false;
         }
+
+        public List<(string RecordId, DateTime CreatedDate, DTO_Patient PatientInfo)> getPatientRecord(int userId)
+        {
+            var result = dalSystem.getPatientRecord(userId);
+
+            return result;
+        }
     }
 }

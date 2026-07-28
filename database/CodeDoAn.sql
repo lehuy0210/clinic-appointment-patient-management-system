@@ -86,23 +86,19 @@ WHERE PatientId = @PatientId
 CREATE PROC sp_createPatientRecord
 (
 	@RecordId nvarchar(10),
-	@MaBenhNhan nvarchar(10),
-	@KichHoat bit
+	@PatientId nvarchar(10),
+	@isActive bit
 )
 AS
 BEGIN
-IF EXISTS (SELECT 1 FROM HoSoBenhNhan WHERE MaHoSo = @MaHoSo)
+IF EXISTS (SELECT 1 FROM PatientRecord WHERE RecordId = @RecordId)
 	BEGIN
         RAISERROR(N'Hồ sơ khám này đã được lập từ trước!', 16, 1);
         RETURN;
 	END
 
-        INSERT INTO HoSoBenhNhan(MaHoSo, MaBenhNhan, NgayLap) 
-        VALUES(@MaHoSo, @MaBenhNhan,GETDATE())
-
-		UPDATE HoSoBenhNhan
-		SET KichHoat = @KichHoat
-		WHERE MaHoSo = @MaHoSo
+INSERT INTO PatientRecord (RecordId, PatientId, CreatedDate, IsActive) 
+    VALUES (@RecordId, @PatientId, GETDATE(), @isActive);
 END
 
 
@@ -176,4 +172,30 @@ BEGIN
     END
 
     COMMIT TRAN;
+END
+
+CREATE PROCEDURE sp_GetPatientRecord
+    @UserId INT
+AS
+BEGIN
+    SELECT 
+        -- Dữ liệu của Hồ sơ bệnh án
+        pr.RecordId, 
+        pr.CreatedDate, 
+        
+        -- Dữ liệu của Bệnh nhân
+        p.PatientId, 
+        p.Id, 
+        p.FullName, 
+        p.Email, 
+        p.PhoneNumber, 
+        p.MedicalHistory, 
+        p.Gender, 
+        p.Address, 
+        p.DateOfBirth, 
+        p.Allergies
+    FROM PatientRecord pr
+    INNER JOIN Patient p ON pr.PatientId = p.PatientId
+    WHERE p.Id = @UserId 
+      AND pr.IsActive = 1 
 END

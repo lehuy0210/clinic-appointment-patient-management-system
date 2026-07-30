@@ -299,3 +299,18 @@ END;
 GO
 
 SELECT TOP 1 Id FROM [User] WHERE RoleId = N'VT-04' ORDER BY Id DESC
+
+CREATE PROC sp_registerSpecialty
+(
+    @UserId int,
+    @SpecialtyId nvarchar(10)
+)
+AS
+BEGIN
+    UPDATE Doctor
+    SET SpecialtyId = @SpecialtyId
+    WHERE Id = @UserId
+END
+
+INSERT INTO Specialty(SpecialtyId,SpecialtyName)
+VALUES(N'CK-01',N'Tim mạch')

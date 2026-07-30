@@ -63,9 +63,9 @@ namespace API.Controllers
         [HttpDelete]
         public IActionResult deleteAccount([FromQuery] int id, [FromQuery] bool isActive)
         {
-            bool ketQuaBLL = bllSystem.deleteAccount(id, isActive, out string message);
+            bool result = bllSystem.deleteAccount(id, isActive, out string message);
 
-            if (ketQuaBLL)
+            if (result)
             {
                 return Ok(DTO_ApiResponse<object>.Ok(null, message));
             }

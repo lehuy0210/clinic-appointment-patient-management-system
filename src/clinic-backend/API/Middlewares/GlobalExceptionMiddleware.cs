@@ -45,8 +45,14 @@ namespace API.Middlewares
             {
                 int errorCodeFromSql = sqlEx.Number - 50000;
 
-
-                if (errorCodeFromSql == (int)DTO_ErrorCode.User_Already_Exists)
+                if (errorCodeFromSql == (int)DTO_ErrorCode.Account_Not_Found)
+                {
+                    statusCode = 404;
+                    errorCode = DTO_ErrorCode.Account_Not_Found.ToString();
+                    message = GetEnumDescription(DTO_ErrorCode.Account_Not_Found);
+                    fieldName = "id";
+                }
+                else if (errorCodeFromSql == (int)DTO_ErrorCode.User_Already_Exists)
                 {
                     statusCode = 409;
                     errorCode = DTO_ErrorCode.User_Already_Exists.ToString();

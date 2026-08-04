@@ -1,4 +1,5 @@
 using Dtos;
+using Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using System;
@@ -40,6 +41,44 @@ namespace Repositories
                 }
             }
             catch (SqlException)
+            {
+                throw;
+            }
+        }
+
+        public DTO_UserInfo? Login(DTO_LoginRequest request)
+        {
+            string nameProc = "sp_Login";
+            DTO_UserInfo? userInfo = null;
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand(nameProc, conn);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.Add("@AccountIdentifier", SqlDbType.NVarChar, 100).Value = request.Username;
+
+                    conn.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            userInfo = new DTO_UserInfo()
+                            {
+                                Id = (int)reader["Id"],
+                                Username = reader["Username"]?.ToString() ?? "",
+                                Password = reader["Password"]?.ToString() ?? "",
+                                RoleId = reader["RoleId"]?.ToString() ?? "",
+                                isActive = (bool)reader["isActive"]
+                            };
+                        }
+                    }
+                }
+                return userInfo;
+            }
+            catch(SqlException)
             {
                 throw;
             }

@@ -26,4 +26,25 @@ namespace Dtos
         public bool isActive { get; set; } = true;
     }
 
+    public class DTO_UserInfo
+    {
+        public int Id { get; set; }
+        public required string Username { get; set; }
+
+        public required string Password { get; set; }
+
+        public string? RoleId { get; set; }
+
+        public bool isActive { get; set; }
+    }
+
+    public class DTO_LoginResponse
+    {
+        public int Id { get; set; }
+        public string? Username { get; set; }
+        public string? RoleId { get; set; }
+    }
+
+
+
 }

@@ -38,65 +38,71 @@ namespace API.Controllers
         }
 
         [HttpPost("login")]
-        public IActionResult Login([FromBody] JsonElement request)
+        public IActionResult Login([FromBody] DTO_LoginRequest request)
         {
-            string username = request.GetProperty("username").GetString();
-            string password = request.GetProperty("password").GetString();
+            _authService.Login(request);
 
-            var result = bllSystem.Login(username, password, out string message);
-
-            if(result != null)
+            var successResponse = new SuccessResponse
             {
-                return Ok(DTO_ApiResponse<DTO_User>.Ok(result, message));
+                Success = new SuccessDetailInfo
+                {
+                    Code = "LOGIN_SUCCESS",
+                    Message = "Đăng nhập thành công.",
+                    Details = new List<SuccessDetail>
+            {
+                new SuccessDetail { Field = "username", Issue = request.Username } 
             }
-            return BadRequest(DTO_ApiResponse<DTO_User>.Fail(message));
+                }
+            };
+
+            return StatusCode(200, successResponse);
         }
-        [HttpPut("password")]
-        public IActionResult updatePassword([FromQuery] int id, [FromBody] JsonElement request)
-        {
-            string newPassword = request.GetProperty("newPassword").GetString();
+        //[HttpPut("password")]
+        //public IActionResult updatePassword([FromQuery] int id, [FromBody] JsonElement request)
+        //{
+        //    string newPassword = request.GetProperty("newPassword").GetString();
 
 
-            bool result = bllSystem.updatePassword(id, newPassword, out string message);
+        //    bool result = bllSystem.updatePassword(id, newPassword, out string message);
 
-            if(result)
-            {
-                return Ok(DTO_ApiResponse<object>.Ok(null, message));
-            }
-            else
-            {
-                return BadRequest(DTO_ApiResponse<object>.Fail(message));
-            }
-        }
+        //    if(result)
+        //    {
+        //        return Ok(DTO_ApiResponse<object>.Ok(null, message));
+        //    }
+        //    else
+        //    {
+        //        return BadRequest(DTO_ApiResponse<object>.Fail(message));
+        //    }
+        //}
 
-        [HttpDelete]
-        public IActionResult deleteAccount([FromQuery] int id, [FromQuery] bool isActive)
-        {
-            bool result = bllSystem.deleteAccount(id, isActive, out string message);
+        //[HttpDelete]
+        //public IActionResult deleteAccount([FromQuery] int id, [FromQuery] bool isActive)
+        //{
+        //    bool result = bllSystem.deleteAccount(id, isActive, out string message);
 
-            if (result)
-            {
-                return Ok(DTO_ApiResponse<object>.Ok(null, message));
-            }
-            else
-            {
-                return BadRequest(DTO_ApiResponse<object>.Fail(message));
-            }
-        }
+        //    if (result)
+        //    {
+        //        return Ok(DTO_ApiResponse<object>.Ok(null, message));
+        //    }
+        //    else
+        //    {
+        //        return BadRequest(DTO_ApiResponse<object>.Fail(message));
+        //    }
+        //}
 
-        [HttpPut("status")]
-        public IActionResult restoreAccount([FromQuery] int id, [FromQuery] bool isActive)
-        {
-            bool result = bllSystem.restoreAccount(id, isActive, out string message);
+        //[HttpPut("status")]
+        //public IActionResult restoreAccount([FromQuery] int id, [FromQuery] bool isActive)
+        //{
+        //    bool result = bllSystem.restoreAccount(id, isActive, out string message);
 
-            if (result)
-            {
-                return Ok(DTO_ApiResponse<object>.Ok(null, message));
-            }
-            else
-            {
-                return BadRequest(DTO_ApiResponse<object>.Fail(message));
-            }
-        }
+        //    if (result)
+        //    {
+        //        return Ok(DTO_ApiResponse<object>.Ok(null, message));
+        //    }
+        //    else
+        //    {
+        //        return BadRequest(DTO_ApiResponse<object>.Fail(message));
+        //    }
+        //}
     }
 }

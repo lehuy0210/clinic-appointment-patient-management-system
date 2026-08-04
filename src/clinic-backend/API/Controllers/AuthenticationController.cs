@@ -5,8 +5,8 @@ using System.Text.Json;
 
 namespace API.Controllers
 {
-    [Route("api/v1/[controller]")]
     [ApiController]
+    [Route("api/v1/[controller]")]
     public class AuthenticationController : ControllerBase
     {
         private readonly AuthenticationService _authService;

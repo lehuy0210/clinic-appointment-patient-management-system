@@ -40,7 +40,7 @@ namespace API.Controllers
         [HttpPost("login")]
         public IActionResult Login([FromBody] DTO_LoginRequest request)
         {
-            _authService.Login(request);
+            DTO_LoginResponse userInfo = _authService.Login(request);
 
             var successResponse = new SuccessResponse
             {
@@ -50,7 +50,10 @@ namespace API.Controllers
                     Message = "Đăng nhập thành công.",
                     Details = new List<SuccessDetail>
             {
-                new SuccessDetail { Field = "username", Issue = request.Username } 
+                new SuccessDetail { Field = "id", Issue = userInfo.Id.ToString() },
+                new SuccessDetail { Field = "username", Issue = userInfo.Username },
+                new SuccessDetail { Field = "roleId", Issue = userInfo.RoleId }
+
             }
                 }
             };

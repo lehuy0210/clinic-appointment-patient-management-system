@@ -21,8 +21,7 @@ namespace Dtos
     {
         public required string Username { get; set; }
         public required string Password { get; set; }
-
-        public string RoleId { get; set; } = "VT-04";
+        public string RoleId { get; set; } = DTO_Role.UserRole.Patient;
         public bool isActive { get; set; } = true;
     }
 
@@ -43,6 +42,10 @@ namespace Dtos
         public int Id { get; set; }
         public string? Username { get; set; }
         public string? RoleId { get; set; }
+    }
+    public class DTO_UpdatePasswordRequest
+    {
+        public string? NewPassword { get; set; }
     }
 
 

@@ -30,5 +30,24 @@ namespace Service
             _authRepository.Register(request);
         }
 
+        public void Login(DTO_LoginRequest request)
+        {
+            var userInfo = _authRepository.Login(request);
+
+            if (userInfo == null)
+            {
+                throw new ArgumentException("Thông tin tài khoản không tìm thấy");
+            }
+
+            bool isPasswordValid = BCrypt.Net.BCrypt.Verify(request.Password, userInfo.Password);
+
+            if(isPasswordValid == false)
+            {
+                throw new ArgumentException("Mật khẩu không chính xác");
+            }
+
+            _authRepository.Login(request);
+        }
+
     }
 }

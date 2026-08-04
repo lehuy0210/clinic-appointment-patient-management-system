@@ -36,7 +36,7 @@ namespace Service
             _authRepository.Register(request);
         }
 
-        public void Login(DTO_LoginRequest request)
+        public DTO_LoginResponse Login(DTO_LoginRequest request)
         {
             var userInfo = _authRepository.Login(request);
 
@@ -52,7 +52,12 @@ namespace Service
                 throw new ArgumentException("Mật khẩu không chính xác");
             }
 
-            _authRepository.Login(request);
+            return new DTO_LoginResponse
+            {
+                Id = userInfo.Id,
+                Username = userInfo.Username,
+                RoleId = userInfo.RoleId
+            };
         }
 
     }

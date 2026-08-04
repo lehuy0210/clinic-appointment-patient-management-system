@@ -78,7 +78,7 @@ namespace Repositories
                 }
                 return userInfo;
             }
-            catch(SqlException)
+            catch (SqlException)
             {
                 throw;
             }
@@ -109,7 +109,31 @@ namespace Repositories
                     }
                 }
             }
-            catch(SqlException)
+            catch (SqlException)
+            {
+                throw;
+            }
+        }
+
+        public void DeleteAccount(int id, bool isActive)
+        {
+            string nameProc = "sp_deleteAccount";
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand(nameProc, conn);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                    cmd.Parameters.Add("@isActive", SqlDbType.Bit).Value = isActive;
+
+                    conn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (SqlException)
             {
                 throw;
             }

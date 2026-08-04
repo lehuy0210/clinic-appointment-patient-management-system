@@ -1,4 +1,5 @@
 using Dtos;
+using Entities;
 using Repositories;
 using System;
 using System.Collections.Generic;
@@ -20,12 +21,17 @@ namespace Service
         {
             if (string.IsNullOrWhiteSpace(request.Username))
             {
-                throw new ArgumentException("Tên đăng nhập không được để trống");
+                throw new ArgumentException("Tên tài khoản không được để trống");
             }
+
             if (string.IsNullOrWhiteSpace(request.Password))
             {
-                throw new ArgumentException("Mật khẩu không được để trống");
+                throw new ArgumentException("Mật khẩu không được đễ trống");
             }
+
+            string hashedPassword = BCrypt.Net.BCrypt.HashPassword(request.Password);
+
+            request.Password = hashedPassword;
 
             _authRepository.Register(request);
         }

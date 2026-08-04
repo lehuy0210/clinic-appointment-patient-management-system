@@ -82,34 +82,12 @@ namespace API.Controllers
             return StatusCode(200, successResponse);
         }
 
-        //[HttpDelete]
-        //public IActionResult deleteAccount([FromQuery] int id, [FromQuery] bool isActive)
-        //{
-        //    bool result = bllSystem.deleteAccount(id, isActive, out string message);
+        [HttpDelete("{id}")]
+        public IActionResult deleteAccount([FromRoute] int id)
+        {
+            _authService.DeleteAccount(id, false);
 
-        //    if (result)
-        //    {
-        //        return Ok(DTO_ApiResponse<object>.Ok(null, message));
-        //    }
-        //    else
-        //    {
-        //        return BadRequest(DTO_ApiResponse<object>.Fail(message));
-        //    }
-        //}
-
-        //[HttpPut("status")]
-        //public IActionResult restoreAccount([FromQuery] int id, [FromQuery] bool isActive)
-        //{
-        //    bool result = bllSystem.restoreAccount(id, isActive, out string message);
-
-        //    if (result)
-        //    {
-        //        return Ok(DTO_ApiResponse<object>.Ok(null, message));
-        //    }
-        //    else
-        //    {
-        //        return BadRequest(DTO_ApiResponse<object>.Fail(message));
-        //    }
-        //}
+            return StatusCode(204);
+        }
     }
 }

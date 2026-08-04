@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -10,7 +11,9 @@ namespace Dtos
 {
     public class DTO_LoginRequest
     {
+        [Required(ErrorMessage = "Tên đăng nhập không được để trống")]
         public required string Username { get; set; }
+        [Required(ErrorMessage = "Mật khẩu không được để trống")]
         public required string Password { get; set; }
     }
 

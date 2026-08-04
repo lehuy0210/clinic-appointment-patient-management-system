@@ -83,6 +83,36 @@ namespace Repositories
                 throw;
             }
         }
-        
+
+        public void UpdatePassword(int id, string hashedPassword, out string username)
+        {
+            string nameProc = "sp_updatePassword";
+            username = string.Empty;
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand(nameProc, conn);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                    cmd.Parameters.Add("@Password", SqlDbType.NVarChar, 100).Value = hashedPassword;
+
+                    conn.Open();
+
+                    var result = cmd.ExecuteScalar();
+
+                    if (result != null)
+                    {
+                        username = result.ToString() ?? "";
+                    }
+                }
+            }
+            catch(SqlException)
+            {
+                throw;
+            }
+        }
     }
 }

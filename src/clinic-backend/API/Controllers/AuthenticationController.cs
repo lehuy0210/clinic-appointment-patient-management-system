@@ -60,22 +60,26 @@ namespace API.Controllers
 
             return StatusCode(200, successResponse);
         }
-        [HttpPut("password")]
-        public IActionResult updatePassword([FromQuery] int id, [FromBody] JsonElement request)
+        [HttpPatch("{id}/password")]
+        public IActionResult UpdatePassword([FromRoute] int id, [FromBody] DTO_UpdatePasswordRequest request)
         {
-            string newPassword = request.GetProperty("newPassword").GetString();
+            _authService.UpdatePassword(id, request, out string username);
 
-
-            bool result = bllSystem.updatePassword(id, newPassword, out string message);
-
-            if (result)
+            var successResponse = new SuccessResponse
             {
-                return Ok(DTO_ApiResponse<object>.Ok(null, message));
-            }
-            else
+                Success = new SuccessDetailInfo
+                {
+                    Code = "UPDATE_PASSWORD_SUCCESS",
+                    Message = "Cập nhật mật khẩu thành công.",
+                    Details = new List<SuccessDetail>
             {
-                return BadRequest(DTO_ApiResponse<object>.Fail(message));
+                new SuccessDetail { Field = "id", Issue = id.ToString() },
+                new SuccessDetail { Field = "username", Issue = username }
             }
+                }
+            };
+
+            return StatusCode(200, successResponse);
         }
 
         //[HttpDelete]

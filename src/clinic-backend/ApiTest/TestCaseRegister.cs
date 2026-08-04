@@ -46,5 +46,21 @@ namespace ApiTest
 
             return service;
         }
+
+        [Fact]
+        public void test_dang_ky_username_rong()
+        {
+            var authService = GetUnitUnderTest(out var mockAuthRepository);
+
+            var request = new DTO_RegisterRequest
+            {
+                Username = "",
+                Password = "123456"
+            };
+
+            _authService.Register(request);
+
+            mockAuthRepository.Verify(repo => repo.Register(It.IsAny<DTO_RegisterRequest>()), Times.Never);
+        }
     }
 }

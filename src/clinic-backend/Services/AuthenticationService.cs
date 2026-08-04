@@ -60,5 +60,16 @@ namespace Service
             };
         }
 
+        public void UpdatePassword(int id, DTO_UpdatePasswordRequest request, out string username)
+        {
+            if(string.IsNullOrWhiteSpace(request.NewPassword))
+            {
+                throw new ArgumentException("Mật khẩu mới không được để trống");
+            }
+
+            string hashedNewPassword = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
+
+            _authRepository.UpdatePassword(id, hashedNewPassword, out username);
+        }
     }
 }

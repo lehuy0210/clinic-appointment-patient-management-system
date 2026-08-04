@@ -1,33 +1,42 @@
-﻿using BLL;
-using DTO;
+using Dtos;
+using Service;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 
 namespace API.Controllers
 {
-    [Route("auth")]
+    [Route("api/v1/[controller]")]
     [ApiController]
     public class AuthenticationController : ControllerBase
     {
-        BLL_Authentication bllSystem = new BLL_Authentication();
+        private readonly AuthenticationService _authService;
+
+        public AuthenticationController(AuthenticationService authService)
+        {
+            _authService = authService;
+        }
 
         [HttpPost("register")]
-        public IActionResult Register([FromBody] DTO_User user)
+        public IActionResult Register([FromBody] DTO_RegisterRequest request)
         {
-            user.isActive = true;
-            user.RoleId = "VT-04";
+            _authService.Register(request);
 
-            bool result = bllSystem.Register(user, out string message);
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "REGISTER_SUCCESS",
+                    Message = "Đăng ký tài khoản thành công.",
+                    Details = new List<SuccessDetail>
+            {
+                new SuccessDetail { Field = "username", Issue = request.Username }
+            }
+                }
+            };
 
-            if (result)
-                {
-                    return Ok(DTO_ApiResponse<DTO_User>.Ok(user, message));
-                }
-                else
-                {
-                    return BadRequest(DTO_ApiResponse<DTO_User>.Fail(message));
-                }
+            return StatusCode(201, successResponse);
         }
+
         [HttpPost("login")]
         public IActionResult Login([FromBody] JsonElement request)
         {
@@ -49,7 +58,7 @@ namespace API.Controllers
 
 
             bool result = bllSystem.updatePassword(id, newPassword, out string message);
-            
+
             if(result)
             {
                 return Ok(DTO_ApiResponse<object>.Ok(null, message));
@@ -89,6 +98,5 @@ namespace API.Controllers
                 return BadRequest(DTO_ApiResponse<object>.Fail(message));
             }
         }
-
     }
 }

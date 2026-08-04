@@ -47,7 +47,7 @@ namespace Service
 
             bool isPasswordValid = BCrypt.Net.BCrypt.Verify(request.Password, userInfo.Password);
 
-            if(isPasswordValid == false)
+            if (isPasswordValid == false)
             {
                 throw new ArgumentException("Mật khẩu không chính xác");
             }
@@ -62,7 +62,7 @@ namespace Service
 
         public void UpdatePassword(int id, DTO_UpdatePasswordRequest request, out string username)
         {
-            if(string.IsNullOrWhiteSpace(request.NewPassword))
+            if (string.IsNullOrWhiteSpace(request.NewPassword))
             {
                 throw new ArgumentException("Mật khẩu mới không được để trống");
             }
@@ -70,6 +70,11 @@ namespace Service
             string hashedNewPassword = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
 
             _authRepository.UpdatePassword(id, hashedNewPassword, out username);
+        }
+
+        public void DeleteAccount(int id, bool isActive)
+        {
+            _authRepository.DeleteAccount(id, isActive);
         }
     }
 }

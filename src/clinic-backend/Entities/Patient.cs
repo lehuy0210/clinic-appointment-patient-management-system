@@ -5,9 +5,11 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace Entities
 {
+    [Index(nameof(Email), IsUnique = true)]
     public class Patient
     {
         [Key]
@@ -19,7 +21,7 @@ namespace Entities
         [Required, MaxLength(50)]
         public string? FullName { get; set; }
 
-        [Required, MaxLength(100)]
+        [Required, MaxLength(100),EmailAddress]
         public string? Email { get; set; }
 
         [Required, MaxLength(15)]

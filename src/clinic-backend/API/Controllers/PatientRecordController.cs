@@ -1,74 +1,93 @@
-﻿using BLL;
-using DTO;
+using Dtos;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using Service;
 
 namespace API.Controllers
 {
-    [Route("profile")]
     [ApiController]
+    [Route("api/v1/patients")]
     public class PatientRecordController : ControllerBase
     {
-        BLL_PatientRecord bllSystem = new BLL_PatientRecord();
+        private readonly PatientRecordService _patientRecordService;
 
-        [HttpPut]
-        public IActionResult savePatientInfo([FromBody] DTO_Patient profile)
+        public PatientRecordController(PatientRecordService patientRecordService)
         {
-            bool result = bllSystem.savePatientInfo(profile, out string message);
-
-            if(result)
-            {
-                return Ok(DTO_ApiResponse<DTO_Patient>.Ok(profile, message));
-            }
-            else
-            {
-                return BadRequest(DTO_ApiResponse<DTO_Patient>.Fail(message));
-            }
+            _patientRecordService = patientRecordService;
         }
-        [HttpPost("{id}")]
-        public IActionResult createPatientRecord(string id)
-        {
-                bool result = bllSystem.createPatientRecord(id, out string message);
 
-                if (result)
+        [HttpPut("{id}")]
+        public async Task<IActionResult> SavePatientInfo([FromBody] DTO_SavePatientInfoRequest request)
+        {
+            await _patientRecordService.SavePatientInfo(request);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
                 {
-                    return Ok(DTO_ApiResponse<object>.Ok(null, message));
+                    Code = "SAVE_PROFILE_SUCCESS",
+                    Message = "Lưu thông tin thành công",
+                    Details = new List<SuccessDetail>
+            {
+                new SuccessDetail { Field = "Id", Issue = request.Id.ToString() }
+            }
                 }
-                else
+            };
+
+            return StatusCode(201, successResponse);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreatePatientRecord([FromBody] DTO_CreatePatientRecordRequest request)
+        {
+            int? Id = await _patientRecordService.CreatePatientRecord(request);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
                 {
-                    return BadRequest(DTO_ApiResponse<object>.Fail(message));
+                    Code = "CREATE_RECORD_SUCCESS",
+                    Message = "Tạo hồ sơ khám thành công",
+                    Details = new List<SuccessDetail>
+                {
+                    new SuccessDetail { Field = "Id", Issue = Id.ToString() }
                 }
+                }
+            };
+
+            return StatusCode(201, successResponse);
         }
 
-        [HttpGet("user/{userId}")]
-        public IActionResult getPatientRecord(int userId)
-        {
-            var data = bllSystem.getPatientRecord(userId);
+        //[HttpGet("user/{userId}")]
+        //public IActionResult getPatientRecord(int userId)
+        //{
+        //    var data = bllSystem.getPatientRecord(userId);
 
-            var responseData = data.Select(data => new
-            {
-                RecordId = data.RecordId,
-                CreatedDate = data.CreatedDate,
-                PatientInfo = data.PatientInfo
-            }).ToList();
+        //    var responseData = data.Select(data => new
+        //    {
+        //        RecordId = data.RecordId,
+        //        CreatedDate = data.CreatedDate,
+        //        PatientInfo = data.PatientInfo
+        //    }).ToList();
 
-            return Ok(DTO_ApiResponse<object>.Ok(responseData));
-        }
+        //    return Ok(DTO_ApiResponse<object>.Ok(responseData));
+        //}
 
-        [HttpDelete("delete")]
-        public IActionResult deletePatientRecord([FromQuery] int userId)
-        {
-            bool result = bllSystem.deletePatientRecord(userId, out string message);
+        //[HttpDelete("delete")]
+        //public IActionResult deletePatientRecord([FromQuery] int userId)
+        //{
+        //    bool result = bllSystem.deletePatientRecord(userId, out string message);
 
-            if(result)
-            {
-                return Ok(DTO_ApiResponse<object>.Ok(null, message));
-            }
-            else
-            {
-                return BadRequest(DTO_ApiResponse<object>.Fail(message));
-            }
-        }
+        //    if (result)
+        //    {
+        //        return Ok(DTO_ApiResponse<object>.Ok(null, message));
+        //    }
+        //    else
+        //    {
+        //        return BadRequest(DTO_ApiResponse<object>.Fail(message));
+        //    }
+        //}
 
 
     }

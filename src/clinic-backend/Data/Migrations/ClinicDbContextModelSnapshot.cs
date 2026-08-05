@@ -52,17 +52,14 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("PatientId")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("StatusId")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("TimeSlotId")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -84,7 +81,6 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("DayOff")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -97,7 +93,6 @@ namespace Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("SpecialtyId")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -119,7 +114,6 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("AppointmentId")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -129,12 +123,10 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("LabTestRequest")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("LabTestResult")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -152,7 +144,6 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("MedicineName")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -176,7 +167,6 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Allergies")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -202,7 +192,6 @@ namespace Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("MedicalHistory")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -212,6 +201,9 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(15)");
 
                     b.HasKey("PatientId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.HasIndex("Id")
                         .IsUnique()
@@ -233,7 +225,6 @@ namespace Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("PatientId")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -251,7 +242,6 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("FormId")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -322,7 +312,6 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("RoleName")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -354,7 +343,6 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("StatusName")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -370,7 +358,6 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Content")
-                        .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
@@ -397,7 +384,6 @@ namespace Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("DoctorId")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -434,7 +420,6 @@ namespace Data.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("RoleId")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -462,22 +447,16 @@ namespace Data.Migrations
             modelBuilder.Entity("Entities.Appointment", b =>
                 {
                     b.HasOne("Entities.Patient", "Patient")
-                        .WithMany("Appointments")
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("Appointment")
+                        .HasForeignKey("PatientId");
 
                     b.HasOne("Entities.Status", "Status")
-                        .WithMany("Appointments")
-                        .HasForeignKey("StatusId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("Appointment")
+                        .HasForeignKey("StatusId");
 
                     b.HasOne("Entities.TimeSlot", "TimeSlot")
                         .WithMany("Appointments")
-                        .HasForeignKey("TimeSlotId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TimeSlotId");
 
                     b.Navigation("Patient");
 
@@ -493,10 +472,8 @@ namespace Data.Migrations
                         .HasForeignKey("Entities.Doctor", "Id");
 
                     b.HasOne("Entities.Specialty", "Specialty")
-                        .WithMany("Doctors")
-                        .HasForeignKey("SpecialtyId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("Doctor")
+                        .HasForeignKey("SpecialtyId");
 
                     b.Navigation("Specialty");
 
@@ -506,10 +483,8 @@ namespace Data.Migrations
             modelBuilder.Entity("Entities.ExaminationForm", b =>
                 {
                     b.HasOne("Entities.Appointment", "Appointment")
-                        .WithMany("ExaminationForms")
-                        .HasForeignKey("AppointmentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("ExaminationForm")
+                        .HasForeignKey("AppointmentId");
 
                     b.Navigation("Appointment");
                 });
@@ -526,10 +501,8 @@ namespace Data.Migrations
             modelBuilder.Entity("Entities.PatientRecord", b =>
                 {
                     b.HasOne("Entities.Patient", "Patient")
-                        .WithMany("PatientRecords")
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("PatientRecord")
+                        .HasForeignKey("PatientId");
 
                     b.Navigation("Patient");
                 });
@@ -537,10 +510,8 @@ namespace Data.Migrations
             modelBuilder.Entity("Entities.Prescription", b =>
                 {
                     b.HasOne("Entities.ExaminationForm", "ExaminationForm")
-                        .WithMany("Prescriptions")
-                        .HasForeignKey("FormId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("Prescription")
+                        .HasForeignKey("FormId");
 
                     b.Navigation("ExaminationForm");
                 });
@@ -548,13 +519,13 @@ namespace Data.Migrations
             modelBuilder.Entity("Entities.PrescriptionDetail", b =>
                 {
                     b.HasOne("Entities.Medicine", "Medicine")
-                        .WithMany("PrescriptionDetails")
+                        .WithMany("PrescriptionDetail")
                         .HasForeignKey("MedicineId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.Prescription", "Prescription")
-                        .WithMany("PrescriptionDetails")
+                        .WithMany("PrescriptionDetail")
                         .HasForeignKey("PrescriptionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -576,7 +547,7 @@ namespace Data.Migrations
             modelBuilder.Entity("Entities.SystemLog", b =>
                 {
                     b.HasOne("Entities.User", "User")
-                        .WithMany("SystemLogs")
+                        .WithMany("SystemLog")
                         .HasForeignKey("Id");
 
                     b.Navigation("User");
@@ -585,10 +556,8 @@ namespace Data.Migrations
             modelBuilder.Entity("Entities.TimeSlot", b =>
                 {
                     b.HasOne("Entities.Doctor", "Doctor")
-                        .WithMany("TimeSlots")
-                        .HasForeignKey("DoctorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("TimeSlot")
+                        .HasForeignKey("DoctorId");
 
                     b.Navigation("Doctor");
                 });
@@ -596,59 +565,57 @@ namespace Data.Migrations
             modelBuilder.Entity("Entities.User", b =>
                 {
                     b.HasOne("Entities.Role", "Role")
-                        .WithMany("Users")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("User")
+                        .HasForeignKey("RoleId");
 
                     b.Navigation("Role");
                 });
 
             modelBuilder.Entity("Entities.Appointment", b =>
                 {
-                    b.Navigation("ExaminationForms");
+                    b.Navigation("ExaminationForm");
                 });
 
             modelBuilder.Entity("Entities.Doctor", b =>
                 {
-                    b.Navigation("TimeSlots");
+                    b.Navigation("TimeSlot");
                 });
 
             modelBuilder.Entity("Entities.ExaminationForm", b =>
                 {
-                    b.Navigation("Prescriptions");
+                    b.Navigation("Prescription");
                 });
 
             modelBuilder.Entity("Entities.Medicine", b =>
                 {
-                    b.Navigation("PrescriptionDetails");
+                    b.Navigation("PrescriptionDetail");
                 });
 
             modelBuilder.Entity("Entities.Patient", b =>
                 {
-                    b.Navigation("Appointments");
+                    b.Navigation("Appointment");
 
-                    b.Navigation("PatientRecords");
+                    b.Navigation("PatientRecord");
                 });
 
             modelBuilder.Entity("Entities.Prescription", b =>
                 {
-                    b.Navigation("PrescriptionDetails");
+                    b.Navigation("PrescriptionDetail");
                 });
 
             modelBuilder.Entity("Entities.Role", b =>
                 {
-                    b.Navigation("Users");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Entities.Specialty", b =>
                 {
-                    b.Navigation("Doctors");
+                    b.Navigation("Doctor");
                 });
 
             modelBuilder.Entity("Entities.Status", b =>
                 {
-                    b.Navigation("Appointments");
+                    b.Navigation("Appointment");
                 });
 
             modelBuilder.Entity("Entities.TimeSlot", b =>
@@ -658,19 +625,15 @@ namespace Data.Migrations
 
             modelBuilder.Entity("Entities.User", b =>
                 {
-                    b.Navigation("Admin")
-                        .IsRequired();
+                    b.Navigation("Admin");
 
-                    b.Navigation("Doctor")
-                        .IsRequired();
+                    b.Navigation("Doctor");
 
-                    b.Navigation("Patient")
-                        .IsRequired();
+                    b.Navigation("Patient");
 
-                    b.Navigation("Receptionist")
-                        .IsRequired();
+                    b.Navigation("Receptionist");
 
-                    b.Navigation("SystemLogs");
+                    b.Navigation("SystemLog");
                 });
 #pragma warning restore 612, 618
         }

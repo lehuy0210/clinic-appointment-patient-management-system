@@ -124,30 +124,19 @@ namespace Repositories
             return result;
         }
 
-        //    public bool deletePatientRecord(int userId)
-        //    {
-        //        try
-        //        {
-        //            _conn.Open();
-        //            SqlCommand cmd = new SqlCommand("sp_deletePatientRecord", _conn);
-        //            cmd.CommandType = CommandType.StoredProcedure;
+        public virtual async Task DeletePatientRecord(int userId)
+        {
+            string nameProc = "sp_deletePatientRecord";
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(nameProc, conn);
+                cmd.CommandType = CommandType.StoredProcedure;
 
-        //            cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
 
-        //            if (cmd.ExecuteNonQuery() > 0)
-        //            {
-        //                return true;
-        //            }
-        //        }
-        //        catch (SqlException ex)
-        //        {
-        //            return false;
-        //        }
-        //        finally
-        //        {
-        //            _conn.Close();
-        //        }
-        //        return false;
-        //    }
+                await conn.OpenAsync();
+                await cmd.ExecuteNonQueryAsync();
+            }
+        }
     }
 }

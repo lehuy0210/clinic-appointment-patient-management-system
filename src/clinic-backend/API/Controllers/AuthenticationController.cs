@@ -83,7 +83,7 @@ namespace API.Controllers
         }
 
         [HttpDelete("{id}")]
-        public IActionResult deleteAccount([FromRoute] int id)
+        public IActionResult DeleteAccount([FromRoute] int id)
         {
             _authService.DeleteAccount(id, false);
 

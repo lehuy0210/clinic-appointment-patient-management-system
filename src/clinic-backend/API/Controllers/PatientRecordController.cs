@@ -60,7 +60,7 @@ namespace API.Controllers
         }
 
         [HttpGet("{Id}")]
-        public async Task<IActionResult> GetPatientRecord(int Id)
+        public async Task<IActionResult> GetPatientRecord([FromRoute]int Id)
         {
             var responseData = await _patientRecordService.GetPatientRecord(Id);
 

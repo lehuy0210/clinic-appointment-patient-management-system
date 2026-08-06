@@ -15,6 +15,8 @@ namespace Dtos
     public class SuccessResponse
     {
         public SuccessDetailInfo Success { get; set; } = new();
+
+        public object? Data { get; set; }
     }
 
     public class SuccessDetailInfo

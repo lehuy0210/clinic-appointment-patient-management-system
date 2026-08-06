@@ -52,20 +52,9 @@ namespace Service
             };
         }
 
-        //public bool deletePatientRecord(int userId, out string message)
-        //{
-        //    bool result = dalSystem.deletePatientRecord(userId);
-
-        //    if (result)
-        //    {
-        //        message = "Xóa hồ sơ khám thành công";
-        //        return true;
-        //    }
-        //    else
-        //    {
-        //        message = "Xóa hồ sơ thất bại";
-        //        return false;
-        //    }
-        //}
+        public async Task DeletePatientRecord(int userId)
+        {
+            await _patientRecordRepository.DeletePatientRecord(userId);
+        }
     }
 }

@@ -1,49 +1,43 @@
-﻿using BLL;
-using DTO;
+using Dtos;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using Services;
 using System.Text.Json;
 
 namespace API.Controllers
 {
-    [Route("staff")]
     [ApiController]
+    [Route("api/v1/accounts")]
     public class ManageAccountController : ControllerBase
     {
-        BLL_ManageAccount bllSystem = new BLL_ManageAccount();
+        private readonly AccountManagementService _accountManagementService;
 
-        [HttpPost("account")]
-        public IActionResult insertAccount([FromBody] JsonElement request)
+        public ManageAccountController(AccountManagementService accountManagementService)
         {
-            string roleId = request.GetProperty("roleId").GetString();
-            DTO_User account = null;
+            _accountManagementService = accountManagementService;
+        }
 
-            var option = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        [HttpPost]
+        public IActionResult InsertAccount([FromBody] DTO_InsertAccountRequest request)
+        {
+            DTO_InsertAccountReponse createdAccountRequest = _accountManagementService.InsertAccount(request, request.Role);
 
-            if (roleId == "VT-01")
+            var successResponse = new SuccessResponse
             {
-                account = JsonSerializer.Deserialize<DTO_Admin>(request.GetRawText(), option);
-            }
-            else if (roleId == "VT-02")
+                Success = new SuccessDetailInfo
+                {
+                    Code = "INSERT_ACCOUNT_SUCCESS",
+                    Message = "Thêm tài khoản thành công.",
+                    Details = new List<SuccessDetail>
             {
-                account = JsonSerializer.Deserialize<DTO_Doctor>(request.GetRawText(), option);
+                new SuccessDetail { Field = "Id", Issue = createdAccountRequest.Id.ToString() },
+                new SuccessDetail { Field = "username", Issue = createdAccountRequest.Username },
+                new SuccessDetail { Field = "roleId", Issue = createdAccountRequest.RoleId }
             }
-            else if(roleId == "VT-03")
-            {
-                account = JsonSerializer.Deserialize<DTO_Receptionist>(request.GetRawText(), option);
-            }
+                }
+            };
 
-            bool result = bllSystem.insertAccount(account, out string message);
-
-            if(result)
-            {
-                return Ok(DTO_ApiResponse<bool>.Ok(true, message));
-            }
-            else
-            {
-                return BadRequest(DTO_ApiResponse<bool>.Ok(false, message));
-            }
-
+            return StatusCode(201, successResponse);
         }
     }
 }

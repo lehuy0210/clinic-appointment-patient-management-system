@@ -85,54 +85,44 @@ namespace Repositories
             }
         }
 
-        //    public List<(string RecordId, DateTime CreatedDate, DTO_Patient patientInfo)> getPatientRecord(int userId)
-        //    {
-        //        var record = new List<(string, DateTime, DTO_Patient)>();
+        public virtual async Task<PatientRecordEntity> GetPatientRecordAsync(int userId)
+        {
+                string nameProc = "sp_GetPatientRecord";
+                PatientRecordEntity result = null!;
 
-        //        try
-        //        {
-        //            _conn.Open();
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(nameProc, conn);
+                cmd.CommandType = CommandType.StoredProcedure;
 
-        //            string nameProc = "sp_GetPatientRecord";
-        //            SqlCommand cmd = new SqlCommand(nameProc, _conn);
-        //            cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@UserId", userId);
 
-        //            cmd.Parameters.AddWithValue("@UserId", userId);
+                await conn.OpenAsync();
 
-        //            SqlDataReader reader = cmd.ExecuteReader();
-
-        //            while (reader.Read())
-        //            {
-        //                var patientInfo = new DTO_Patient
-        //                {
-        //                    Id = Convert.ToInt32(reader["Id"]),
-        //                    PatientId = reader["PatientId"].ToString(),
-        //                    FullName = reader["FullName"].ToString(),
-        //                    Email = reader["Email"].ToString(),
-        //                    PhoneNumber = reader["PhoneNumber"].ToString(),
-        //                    MedicalHistory = reader["MedicalHistory"] as string,
-        //                    Allergies = reader["Allergies"] as string,
-        //                    Gender = reader["Gender"].ToString(),
-        //                    Address = reader["Address"].ToString(),
-        //                    DateOfBirth = DateOnly.FromDateTime(Convert.ToDateTime(reader["DateOfBirth"]))
-        //                };
-
-        //                record.Add((
-        //                    reader["RecordId"].ToString(),
-        //                    Convert.ToDateTime(reader["CreatedDate"]),
-        //                    patientInfo));
-        //            }
-        //        }
-        //        catch (SqlException ex)
-        //        {
-        //            return null;
-        //        }
-        //        finally
-        //        {
-        //            _conn.Close();
-        //        }
-        //        return record;
-        //    }
+                using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        result = new PatientRecordEntity
+                        {
+                            RecordId = Convert.ToString(reader["RecordId"]) ?? "",
+                            CreatedDate = (DateTime)reader["CreatedDate"],
+                            Id = Convert.ToInt32(reader["Id"]),
+                            PatientId = Convert.ToString(reader["PatientId"]) ?? "",
+                            FullName = Convert.ToString(reader["FullName"]) ?? "",
+                            Email = Convert.ToString(reader["Email"]) ?? "",
+                            PhoneNumber = Convert.ToString(reader["PhoneNumber"]) ?? "",
+                            MedicalHistory = Convert.ToString(reader["MedicalHistory"]) ?? "",
+                            Allergies = Convert.ToString(reader["Allergies"]) ?? "",
+                            Gender = Convert.ToString(reader["Gender"]) ?? "",
+                            Address = Convert.ToString(reader["Address"]) ?? "",
+                            DateOfBirth = DateOnly.FromDateTime(Convert.ToDateTime(reader["DateOfBirth"]))
+                        };
+                    }
+                }
+            }
+            return result;
+        }
 
         //    public bool deletePatientRecord(int userId)
         //    {

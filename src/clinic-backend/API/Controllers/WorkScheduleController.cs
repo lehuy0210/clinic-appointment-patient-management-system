@@ -1,30 +1,41 @@
-﻿using BLL;
-using DTO;
+using Dtos;
+using Entities;
 using Microsoft.AspNetCore.Mvc;
+using Repositories;
+using Services;
 using System.Text.Json;
 
 namespace API.Controllers
 {
-    [Route("schedule")]
     [ApiController]
+    [Route("api/v1/schedules")]
     public class WorkScheduleController : ControllerBase
     {
-        BLL_WorkSchedule bllSystem = new BLL_WorkSchedule();
-        [HttpPut("register-specialty")]
-        public IActionResult RegisterSpecialty([FromQuery] int id, [FromBody] JsonElement request)
+        private readonly WorkScheduleService _workScheduleService;
+        public WorkScheduleController(WorkScheduleService workScheduleService)
         {
-            string specialtyId = request.GetProperty("specialtyId").GetString();
+            _workScheduleService = workScheduleService;
+        }
+        [HttpPut("register-specialty/{Id}")]
+        public IActionResult RegisterSpecialty([FromRoute] int Id, [FromBody] DTO_RegisterSpecialtyRequest request)
+        {
+            _workScheduleService.RegisterSpecialty(Id, request.SpecialtyId);
 
-            bool result = bllSystem.registerSpecialty(id, specialtyId, out string message);
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "REGISTER_SPECIALTY_SUCCESS",
+                    Message = "Đăng ký chuyên khoa thành công",
+                    Details = new List<SuccessDetail>
+            {
+                new SuccessDetail { Field = "Id", Issue = Id.ToString() },
+                new SuccessDetail { Field = "SpecialtyId", Issue = request.SpecialtyId }
+            }
+                }
+            };
 
-            if (result)
-            {
-                return Ok(DTO_ApiResponse<bool>.Ok(true, message));
-            }
-            else
-            {
-                return BadRequest(DTO_ApiResponse<bool>.Fail(message));
-            }
+            return StatusCode(201, successResponse);
         }
 
     }

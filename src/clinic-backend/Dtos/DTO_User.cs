@@ -53,6 +53,23 @@ namespace Dtos
         public bool isActive { get; set; }
     }
 
+    public class DTO_InsertAccountRequest
+    {
+        [Required(ErrorMessage = "Tên đăng nhập không được để trống")]
+        public required string Username { get; set; }
+        [Required(ErrorMessage = "Mật khẩu không được để trống")]
+        public required string Password { get; set; }
+        [Required(ErrorMessage = "Họ tên không được để trống")]
+        public required string FullName { get; set; }
+        public required string Role { get; set; }
+    }
 
-
+    public class DTO_InsertAccountReponse
+    {
+        public int Id { get; set; }
+        public required string Username { get; set; }
+        public required string Password { get; set; }
+        public string? RoleId { get; set; }
+        public required string FullName { get; set; }
+    }
 }

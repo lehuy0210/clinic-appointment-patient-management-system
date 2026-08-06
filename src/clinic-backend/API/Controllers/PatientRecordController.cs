@@ -59,20 +59,29 @@ namespace API.Controllers
             return StatusCode(201, successResponse);
         }
 
-        //[HttpGet("user/{userId}")]
-        //public IActionResult getPatientRecord(int userId)
-        //{
-        //    var data = bllSystem.getPatientRecord(userId);
+        [HttpGet("{Id}")]
+        public async Task<IActionResult> GetPatientRecord(int Id)
+        {
+            var responseData = await _patientRecordService.GetPatientRecord(Id);
 
-        //    var responseData = data.Select(data => new
-        //    {
-        //        RecordId = data.RecordId,
-        //        CreatedDate = data.CreatedDate,
-        //        PatientInfo = data.PatientInfo
-        //    }).ToList();
-
-        //    return Ok(DTO_ApiResponse<object>.Ok(responseData));
-        //}
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_RECORD_SUCCESS",
+                    Message = "Lấy thông tin thành công",
+                    Details = new List<SuccessDetail>
+                    {
+                        new SuccessDetail
+                        {
+                            Field = "Id", Issue = Id.ToString()
+                        }
+                    } 
+                },
+                Data = responseData
+            };
+            return StatusCode(200, successResponse);
+        }
 
         //[HttpDelete("delete")]
         //public IActionResult deletePatientRecord([FromQuery] int userId)

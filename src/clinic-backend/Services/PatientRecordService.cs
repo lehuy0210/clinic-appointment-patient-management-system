@@ -28,12 +28,29 @@ namespace Service
             return await _patientRecordRepository.CreatePatientRecord(request.Id, request.IsActive);
         }
 
-        //public List<(string RecordId, DateTime CreatedDate, DTO_Patient PatientInfo)> getPatientRecord(int userId)
-        //{
-        //    var result = dalSystem.getPatientRecord(userId);
+        public async Task<DTO_PatientRecordResponse?> GetPatientRecord(int userId)
+        {
+            var entity = await _patientRecordRepository.GetPatientRecordAsync(userId);
 
-        //    return result;
-        //}
+            DateTime utcDate = DateTime.SpecifyKind(entity.CreatedDate, DateTimeKind.Utc);
+            TimeSpan vnOffset = TimeSpan.FromHours(7);
+
+            return new DTO_PatientRecordResponse
+            {
+                RecordId = entity.RecordId,
+                CreatedDate = new DateTimeOffset(utcDate).ToOffset(vnOffset),
+                PatientId = entity.PatientId,
+                Id = entity.Id,
+                FullName = entity.FullName,
+                Email = entity.Email,
+                PhoneNumber = entity.PhoneNumber,
+                MedicalHistory = entity.MedicalHistory,
+                Gender = entity.Gender,
+                Address = entity.Address,
+                DateOfBirth = entity.DateOfBirth, 
+                Allergies = entity.Allergies
+            };
+        }
 
         //public bool deletePatientRecord(int userId, out string message)
         //{

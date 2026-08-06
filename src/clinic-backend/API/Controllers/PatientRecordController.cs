@@ -83,20 +83,13 @@ namespace API.Controllers
             return StatusCode(200, successResponse);
         }
 
-        //[HttpDelete("delete")]
-        //public IActionResult deletePatientRecord([FromQuery] int userId)
-        //{
-        //    bool result = bllSystem.deletePatientRecord(userId, out string message);
+        [HttpDelete("{Id}")]
+        public IActionResult DeletePatientRecord([FromRoute] int Id)
+        {
+            _patientRecordService.DeletePatientRecord(Id);
 
-        //    if (result)
-        //    {
-        //        return Ok(DTO_ApiResponse<object>.Ok(null, message));
-        //    }
-        //    else
-        //    {
-        //        return BadRequest(DTO_ApiResponse<object>.Fail(message));
-        //    }
-        //}
+            return StatusCode(204);
+        }
 
 
     }

@@ -68,9 +68,18 @@ namespace API.Middlewares
             }
             else if (exception is ArgumentException || exception is InvalidOperationException)
             {
-                statusCode = (int)HttpStatusCode.BadRequest;
-                errorCode = "BAD_REQUEST";
-                message = exception.Message;
+                if (exception.Message.StartsWith("DAYOFF_CONFLICT:"))
+                {
+                    statusCode = 409;
+                    errorCode = "DAYOFF_CONFLICT";
+                    message = exception.Message.Replace("DAYOFF_CONFLICT: ", "");
+                }
+                else
+                {
+                    statusCode = (int)HttpStatusCode.BadRequest;
+                    errorCode = "BAD_REQUEST";
+                    message = exception.Message;
+                }
             }
 
             context.Response.StatusCode = statusCode;

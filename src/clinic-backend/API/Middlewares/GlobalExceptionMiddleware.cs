@@ -50,14 +50,12 @@ namespace API.Middlewares
                     statusCode = 404;
                     errorCode = DTO_ErrorCode.Account_Not_Found.ToString();
                     message = GetEnumDescription(DTO_ErrorCode.Account_Not_Found);
-                    fieldName = "id";
                 }
                 else if (errorCodeFromSql == (int)DTO_ErrorCode.User_Already_Exists)
                 {
                     statusCode = 409;
                     errorCode = DTO_ErrorCode.User_Already_Exists.ToString();
                     message = GetEnumDescription(DTO_ErrorCode.User_Already_Exists);
-                    fieldName = "username";
                 }
                 else
                 {

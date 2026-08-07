@@ -40,5 +40,33 @@ namespace Repositories
 
 
         }
+
+        public async Task RegisterSchedule(string doctorId, DateOnly date, string? dayOff, TimeSpan startTime, TimeSpan endTime, int maxSlots)
+        {
+            string nameProc = "sp_registerSchedule";
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                    SqlCommand cmd = new SqlCommand(nameProc, conn);
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@DoctorId", doctorId);
+                    cmd.Parameters.AddWithValue("@Date", date);
+                    if (string.IsNullOrEmpty(dayOff))
+                    {
+                        cmd.Parameters.AddWithValue("@DayOff", DBNull.Value);
+                    }
+                    else
+                    {
+                        cmd.Parameters.AddWithValue("@DayOff", dayOff);
+                    }
+                    cmd.Parameters.AddWithValue("@StartTime", startTime);
+                    cmd.Parameters.AddWithValue("@EndTime", endTime);
+                    cmd.Parameters.AddWithValue("@MaxSlots", maxSlots);
+
+                    await conn.OpenAsync();
+                    await cmd.ExecuteNonQueryAsync();
+            }
+        }
     }
 }

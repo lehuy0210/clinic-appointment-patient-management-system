@@ -383,6 +383,9 @@ namespace Data.Migrations
                     b.Property<int?>("BookedSlots")
                         .HasColumnType("int");
 
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
                     b.Property<string>("DoctorId")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");

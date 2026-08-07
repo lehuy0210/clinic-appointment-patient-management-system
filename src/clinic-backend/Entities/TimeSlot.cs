@@ -17,6 +17,8 @@ namespace Entities
         [MaxLength(10)]
         public string? DoctorId { get; set; }
 
+        public DateOnly Date { get; set; }
+
         public TimeSpan? StartTime { get; set; }
         public TimeSpan? EndTime { get; set; }
         public int? MaxSlots { get; set; }

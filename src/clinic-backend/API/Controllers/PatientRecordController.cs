@@ -2,7 +2,7 @@ using Dtos;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
-using Service;
+using Services;
 
 namespace API.Controllers
 {
@@ -62,7 +62,7 @@ namespace API.Controllers
         [HttpGet("{Id}")]
         public async Task<IActionResult> GetPatientRecord([FromRoute]int Id)
         {
-            var responseData = await _patientRecordService.GetPatientRecord(Id);
+            var response = await _patientRecordService.GetPatientRecord(Id);
 
             var successResponse = new SuccessResponse
             {
@@ -78,7 +78,7 @@ namespace API.Controllers
                         }
                     } 
                 },
-                Data = responseData
+                DataReponse = response
             };
             return StatusCode(200, successResponse);
         }

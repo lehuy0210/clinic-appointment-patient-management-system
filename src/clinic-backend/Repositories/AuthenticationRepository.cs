@@ -1,5 +1,4 @@
 using Dtos;
-using Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using System;
@@ -15,12 +14,16 @@ namespace Repositories
     public class AuthenticationRepository
     {
         private readonly string connectionString;
+        public AuthenticationRepository()
+        {
+            connectionString = string.Empty;
+        }
         public AuthenticationRepository(IConfiguration configuration)
         {
             connectionString = configuration.GetConnectionString("DefaultConnection")
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
-        public void Register(DTO_RegisterRequest request)
+        public virtual void Register(DTO_RegisterRequest request)
         {
             string nameProc = "sp_Register";
 
@@ -46,7 +49,7 @@ namespace Repositories
             }
         }
 
-        public DTO_UserInfo? Login(DTO_LoginRequest request)
+        public virtual DTO_UserInfo? Login(DTO_LoginRequest request)
         {
             string nameProc = "sp_Login";
             DTO_UserInfo? userInfo = null;
@@ -84,7 +87,7 @@ namespace Repositories
             }
         }
 
-        public void UpdatePassword(int id, string hashedPassword, out string username)
+        public virtual void UpdatePassword(int id, string hashedPassword, out string username)
         {
             string nameProc = "sp_updatePassword";
             username = string.Empty;
@@ -115,7 +118,7 @@ namespace Repositories
             }
         }
 
-        public void DeleteAccount(int id, bool isActive)
+        public virtual void DeleteAccount(int id, bool isActive)
         {
             string nameProc = "sp_deleteAccount";
 

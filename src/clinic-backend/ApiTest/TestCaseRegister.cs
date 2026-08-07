@@ -1,7 +1,7 @@
 using Dtos;
 using Moq;
 using Repositories;
-using Service;
+using Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;

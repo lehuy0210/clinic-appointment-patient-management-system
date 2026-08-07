@@ -88,5 +88,18 @@ namespace ApiTest
             mockAuthRepository.Verify(repo => repo.DeleteAccount(Id, isActive), Times.Once);
         }
 
+        [Fact]
+        public void test_xoa_tai_khoan_khong_tim_thay_tai_khoan()
+        {
+            var authService = GetUnitUnderTest(out var mockAuthRepository);
+
+            int Id = 16;
+            bool isActive = false;
+
+            authService.DeleteAccount(Id, isActive);
+
+            mockAuthRepository.Verify(repo => repo.DeleteAccount(Id, isActive), Times.Once);
+        }
+
     }
 }

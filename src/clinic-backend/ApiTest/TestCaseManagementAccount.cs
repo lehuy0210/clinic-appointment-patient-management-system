@@ -75,6 +75,18 @@ namespace ApiTest
             string anyString = It.IsAny<string>();
             mockAuthRepository.Verify(repo => repo.UpdatePassword(It.IsAny<int>(), It.IsAny<string>(), out username), Times.Once);
         }
+        [Fact]
+        public void test_xoa_tai_khoan_thanh_cong()
+        {
+            var authService = GetUnitUnderTest(out var mockAuthRepository);
+
+            int Id = 8;
+            bool isActive = false;
+
+            authService.DeleteAccount(Id, isActive);
+
+            mockAuthRepository.Verify(repo => repo.DeleteAccount(Id, isActive), Times.Once);
+        }
 
     }
 }

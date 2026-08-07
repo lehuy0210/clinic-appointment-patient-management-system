@@ -46,11 +46,8 @@ namespace ApiTest
 
             var userInfo = new DTO_UserInfo
             {
-                Id = 1,
                 Username = "doctora",
-                Password = hashedPassword,
-                RoleId = "USER",
-                isActive = true
+                Password = hashedPassword
             };
 
             _mockAuthRepository

@@ -50,5 +50,48 @@ namespace ApiTest
 
             mockPatientRecordRepository.Verify(repo => repo.SavePatientInfo(request), Times.Once);
         }
+
+        //Hàm do AI sinh ra
+        [Fact]
+        public async Task test_luong_thay_the_luu_thong_tin()
+        {
+            var service = GetUnitUnderTest(out var mockRepo);
+
+            int currentUserId = 3;
+
+            var saveRequest = new DTO_SavePatientInfoRequest
+            {
+                Id = currentUserId,
+                FullName = "Nguyen Van B",
+                PhoneNumber = "1241241255",
+                MedicalHistory = "Khong co",
+                Gender = "Nam",
+                Address = "TP HCM",
+                DateOfBirth = new DateOnly(1990, 1, 1),
+                Allergies = "Khong",
+                Email = "nvb@gmail.com"
+            };
+
+            var createRequest = new DTO_CreatePatientRecordRequest
+            {
+                Id = currentUserId,
+                IsActive = true
+            };
+
+            int expectedNewRecordId = currentUserId;
+
+            mockRepo.Setup(repo => repo.SavePatientInfo(It.IsAny<DTO_SavePatientInfoRequest>()))
+                       .Returns(Task.CompletedTask);
+
+            mockRepo.Setup(repo => repo.CreatePatientRecord(createRequest.Id, createRequest.IsActive))
+                    .ReturnsAsync(expectedNewRecordId);
+
+            await service.SavePatientInfo(saveRequest);
+
+            var actualRecordId = await service.CreatePatientRecord(createRequest);
+
+            mockRepo.Verify(repo => repo.SavePatientInfo(saveRequest), Times.Once);
+            mockRepo.Verify(repo => repo.CreatePatientRecord(createRequest.Id, createRequest.IsActive), Times.Once);
+        }
     }
 }

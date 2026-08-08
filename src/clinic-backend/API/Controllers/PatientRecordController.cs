@@ -17,10 +17,20 @@ namespace API.Controllers
             _patientRecordService = patientRecordService;
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> SavePatientInfo([FromBody] DTO_SavePatientInfoRequest request)
+        [HttpPut("{Id}")]
+        public async Task<IActionResult> SavePatientInfo(int Id, [FromBody] DTO_SavePatientInfoRequest request)
         {
-            await _patientRecordService.SavePatientInfo(request);
+            if(ModelState.IsValid == false)
+            {
+                var errorMessage = ModelState.Values
+                                     .SelectMany(v => v.Errors)
+                                     .Select(e => e.ErrorMessage)
+                                     .FirstOrDefault();
+
+                throw new ArgumentException(errorMessage);
+            }
+            
+            await _patientRecordService.SavePatientInfo(Id, request);
 
             var successResponse = new SuccessResponse
             {
@@ -30,7 +40,7 @@ namespace API.Controllers
                     Message = "Lưu thông tin thành công",
                     Details = new List<SuccessDetail>
             {
-                new SuccessDetail { Field = "Id", Issue = request.Id.ToString() }
+                new SuccessDetail { Field = "Id", Issue = Id.ToString() }
             }
                 }
             };

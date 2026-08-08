@@ -33,9 +33,10 @@ namespace ApiTest
         {
             var patientRecordService = GetUnitUnderTest(out var mockPatientRecordRepository);
 
+            int Id = 3;
+
             var request = new DTO_SavePatientInfoRequest
             {
-                Id = 3,
                 FullName = "Nguyen Van B",
                 PhoneNumber = "1241241255",
                 MedicalHistory = "Khong co",
@@ -46,9 +47,9 @@ namespace ApiTest
                 Email = "nvb@gmail.com"
             };
 
-            await patientRecordService.SavePatientInfo(request);
+            await patientRecordService.SavePatientInfo(Id,request);
 
-            mockPatientRecordRepository.Verify(repo => repo.SavePatientInfo(request), Times.Once);
+            mockPatientRecordRepository.Verify(repo => repo.SavePatientInfo(Id,request), Times.Once);
         }
 
         //Hàm do AI sinh ra
@@ -61,7 +62,6 @@ namespace ApiTest
 
             var saveRequest = new DTO_SavePatientInfoRequest
             {
-                Id = currentUserId,
                 FullName = "Nguyen Van B",
                 PhoneNumber = "1241241255",
                 MedicalHistory = "Khong co",
@@ -80,18 +80,19 @@ namespace ApiTest
 
             int expectedNewRecordId = currentUserId;
 
-            mockRepo.Setup(repo => repo.SavePatientInfo(It.IsAny<DTO_SavePatientInfoRequest>()))
+            mockRepo.Setup(repo => repo.SavePatientInfo(It.IsAny<int>(),It.IsAny<DTO_SavePatientInfoRequest>()))
                        .Returns(Task.CompletedTask);
 
             mockRepo.Setup(repo => repo.CreatePatientRecord(createRequest.Id, createRequest.IsActive))
                     .ReturnsAsync(expectedNewRecordId);
 
-            await service.SavePatientInfo(saveRequest);
+            await service.SavePatientInfo(currentUserId,saveRequest);
 
             var actualRecordId = await service.CreatePatientRecord(createRequest);
 
-            mockRepo.Verify(repo => repo.SavePatientInfo(saveRequest), Times.Once);
+            mockRepo.Verify(repo => repo.SavePatientInfo(currentUserId,saveRequest), Times.Once);
             mockRepo.Verify(repo => repo.CreatePatientRecord(createRequest.Id, createRequest.IsActive), Times.Once);
         }
+  
     }
 }

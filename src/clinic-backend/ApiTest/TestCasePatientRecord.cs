@@ -4,6 +4,7 @@ using Repositories;
 using Services;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -124,5 +125,36 @@ namespace ApiTest
 
             mockPatientRecordRepository.Verify(repo => repo.SavePatientInfo(Id, request), Times.Once);
         }
+
+        [Fact]
+        public void test_luu_thong_tin_sai_dinh_dang()
+        {
+            var patientRecordService = GetUnitUnderTest(out var mockPatientRecordRepository);
+
+            int Id = 10;
+
+            var request = new DTO_SavePatientInfoRequest
+            {
+                FullName = "Nguyễn Văn A",
+                PhoneNumber = "12312451251",
+                MedicalHistory = "Không có",
+                Gender = "Nam",
+                Address = "123 Đường ABC",
+                DateOfBirth = new DateOnly(1990, 05, 20),
+                Allergies = "Khong",
+                Email = "test"
+            };
+
+            var validationContext = new ValidationContext(request);
+            var validationResults = new List<ValidationResult>();
+
+            bool isValid = Validator.TryValidateObject(request, validationContext, validationResults, true);
+
+            Assert.False(isValid);
+
+            Assert.Contains(validationResults, v => v.ErrorMessage == "Email không đúng định dạng.");
+
+        }
+
     }
 }

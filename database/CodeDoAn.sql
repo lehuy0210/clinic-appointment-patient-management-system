@@ -169,33 +169,6 @@ BEGIN
         WHERE Id = @UserId
     )
 END
-
-CREATE PROCEDURE sp_InsertAdmin
-    @Username VARCHAR(50),
-    @Password VARCHAR(255),
-    @RoleId VARCHAR(10),
-    @IsActive BIT,
-    @AdminId VARCHAR(20),
-    @AdminName NVARCHAR(100)
-AS
-BEGIN
-    BEGIN TRAN;
-    BEGIN TRY
-        INSERT INTO [User] (Username, Password, RoleId, IsActive)
-        VALUES (@Username, @Password, @RoleId, @IsActive);
-
-        DECLARE @NewUserId INT = SCOPE_IDENTITY();
-
-        INSERT INTO [Admin] (AdminId, AdminName, Id)
-        VALUES (@AdminId, @AdminName, @NewUserId);
-
-     COMMIT TRAN;
-     END TRY
-     BEGIN CATCH
-     ROLLBACK TRAN;
-     THROW;
-END CATCH
-END;
 GO
 CREATE PROC sp_updatePassword
 (

@@ -9,7 +9,6 @@ namespace Dtos
 {
     public class DTO_SavePatientInfoRequest
     {
-        public int Id { get; set; }
         [Required(ErrorMessage = "Họ tên không được để trống.")]
         public string FullName { get; set; } = string.Empty;
         [Required(ErrorMessage = "Email không được để trống.")]

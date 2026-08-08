@@ -24,7 +24,7 @@ namespace Repositories
             connectionString = configuration.GetConnectionString("DefaultConnection")
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
-        public virtual async Task SavePatientInfo(DTO_SavePatientInfoRequest request)
+        public virtual async Task SavePatientInfo(int Id, DTO_SavePatientInfoRequest request)
         {
             string nameProc = "sp_savePatientInfo";
 
@@ -35,7 +35,7 @@ namespace Repositories
                     SqlCommand cmd = new SqlCommand(nameProc, conn);
                     cmd.CommandType = CommandType.StoredProcedure;
 
-                    cmd.Parameters.Add("@Id", SqlDbType.Int).Value = request.Id;
+                    cmd.Parameters.Add("@Id", SqlDbType.Int).Value = Id;
                     cmd.Parameters.Add("@FullName", SqlDbType.NVarChar, 50).Value = request.FullName;
                     cmd.Parameters.Add("@PhoneNumber", SqlDbType.NVarChar, 15).Value = request.PhoneNumber;
                     cmd.Parameters.Add("@MedicalHistory", SqlDbType.NVarChar, 100).Value = request.MedicalHistory;

@@ -15,14 +15,22 @@ Các phòng khám tư và cơ sở y tế nhỏ thường đặt lịch qua đi�
 * **Quản lý hồ sơ bệnh nhân, phiếu khám, chỉ định và đơn thuốc**
 * **Hệ thống có tính năng đăng nhập và phân quyền vai trò**
 
-### Hướng dẫn chạy Backend
+### 🚀 Hướng dẫn chạy Backend
 
-**B1:** Clone url github
-`git clone <url-github>`
+**Bước 1: Clone mã nguồn từ GitHub**
+```bash
+git clone https://github.com/lehuy0210/clinic-appointment-patient-management-system.git
+```
+**Bước 2: Cập nhật Database**
+- Mở Visual Studio, vào menu **Tools** > **NuGet Package Manager** > **Package Manager Console**.
+- Tại mục **Default project**, chọn: `Data`.
+- Chạy lệnh sau để tạo database:
+```powershell
+Update-Database
+```
 
-**B2:** Cập nhật Database
-Mở **Package Manager Console** -> chọn default project: **Data** -> chạy lệnh:
-`Update-Database`
-
-**B3:** Khởi tạo dữ liệu
-Chạy script **Schema** và **SeedData** trong thư mục **Database**.
+**Bước 3: Khởi tạo Schema và Dữ liệu mẫu**
+- Sử dụng SQL Server Management Studio.
+- Mở thư mục `Database` trong source code và thực thi (Execute) lần lượt 2 file script sau:
+  1. `Schema.sql`
+  2. `SeedData.sql`

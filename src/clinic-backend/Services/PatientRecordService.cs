@@ -18,9 +18,9 @@ namespace Services
         {
             _patientRecordRepository = patientRecordRepository;
         }
-        public async Task SavePatientInfo(DTO_SavePatientInfoRequest request)
+        public async Task SavePatientInfo(int Id, DTO_SavePatientInfoRequest request)
         {
-            await _patientRecordRepository.SavePatientInfo(request);
+            await _patientRecordRepository.SavePatientInfo(Id,request);
         }
 
         public async Task<int?> CreatePatientRecord(DTO_CreatePatientRecordRequest request)

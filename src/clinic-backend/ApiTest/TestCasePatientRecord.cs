@@ -93,6 +93,36 @@ namespace ApiTest
             mockRepo.Verify(repo => repo.SavePatientInfo(currentUserId,saveRequest), Times.Once);
             mockRepo.Verify(repo => repo.CreatePatientRecord(createRequest.Id, createRequest.IsActive), Times.Once);
         }
-  
+
+        [Fact]
+        public async Task test_luu_thong_tin_sai_id_tai_khoan()
+        {
+            var patientRecordService = GetUnitUnderTest(out var mockPatientRecordRepository);
+
+            int Id = 16;
+
+            var request = new DTO_SavePatientInfoRequest
+            {
+                FullName = "Nguyễn Văn A",
+                PhoneNumber = "12312451251",
+                MedicalHistory = "Không có",
+                Gender = "Nam",
+                Address = "123 Đường ABC",
+                DateOfBirth = new DateOnly(1990, 05, 20),
+                Allergies = "Khong",
+                Email = "test"
+            };
+
+            string expectedErrorMessage = "Tài khoản không tồn tại";
+            mockPatientRecordRepository
+                .Setup(repo => repo.SavePatientInfo(Id, request))
+                .ThrowsAsync(new Exception(expectedErrorMessage));
+
+            var exception = await Assert.ThrowsAsync<Exception>(() => patientRecordService.SavePatientInfo(Id, request));
+
+            Assert.Equal(expectedErrorMessage, exception.Message);
+
+            mockPatientRecordRepository.Verify(repo => repo.SavePatientInfo(Id, request), Times.Once);
+        }
     }
 }

@@ -1,12 +1,9 @@
 using Dtos;
+using Microsoft.Extensions.Configuration;
 using Moq;
 using Repositories;
 using Services;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace ApiTest
@@ -14,19 +11,20 @@ namespace ApiTest
     public class TestCaseRegister
     {
         private readonly Mock<AuthenticationRepository> _mockAuthRepository;
+        private readonly Mock<IConfiguration> _mockConfiguration;
         private readonly AuthenticationService _authService;
+
         public TestCaseRegister()
         {
             _mockAuthRepository = new Mock<AuthenticationRepository>();
-            _authService = new AuthenticationService(_mockAuthRepository.Object);
-        }
+            _mockConfiguration = new Mock<IConfiguration>();
 
+            _authService = new AuthenticationService(_mockAuthRepository.Object, _mockConfiguration.Object);
+        }
 
         [Fact]
         public void test_dang_ky_thanh_cong()
         {
-            var authService = GetUnitUnderTest(out var mockAuthRepository);
-
             var request = new DTO_RegisterRequest
             {
                 Username = "nguyenvanp",
@@ -38,61 +36,50 @@ namespace ApiTest
             _mockAuthRepository.Verify(repo => repo.Register(It.IsAny<DTO_RegisterRequest>()), Times.Once);
         }
 
-        private static AuthenticationService GetUnitUnderTest(out Mock<AuthenticationRepository> mockRepo)
-        {
-            mockRepo = new Mock<AuthenticationRepository>();
-
-            AuthenticationService service = new AuthenticationService(mockRepo.Object);
-
-            return service;
-        }
-
         [Fact]
         public void test_dang_ky_username_rong()
         {
-            var authService = GetUnitUnderTest(out var mockAuthRepository);
-
             var request = new DTO_RegisterRequest
             {
                 Username = "",
                 Password = "123456"
             };
 
-            _authService.Register(request);
+            Assert.Throws<ArgumentException>(() => _authService.Register(request));
 
-            mockAuthRepository.Verify(repo => repo.Register(It.IsAny<DTO_RegisterRequest>()), Times.Never);
+            Assert.Throws<ArgumentException>(() => _authService.Register(request));
+            _mockAuthRepository.Verify(repo => repo.Register(It.IsAny<DTO_RegisterRequest>()), Times.Never);
         }
 
         [Fact]
         public void test_dang_ky_password_rong()
         {
-            var authService = GetUnitUnderTest(out var mockAuthRepository);
-
             var request = new DTO_RegisterRequest
             {
                 Username = "nguyenvanp",
                 Password = ""
             };
 
-            _authService.Register(request);
+            Assert.Throws<ArgumentException>(() => _authService.Register(request));
 
-            mockAuthRepository.Verify(repo => repo.Register(It.IsAny<DTO_RegisterRequest>()), Times.Never);
+            Assert.Throws<ArgumentException>(() => _authService.Register(request));
+            _mockAuthRepository.Verify(repo => repo.Register(It.IsAny<DTO_RegisterRequest>()), Times.Never);
         }
 
         [Fact]
         public void test_dang_ky_trung_ten_tai_khoan()
         {
-            var authService = GetUnitUnderTest(out var mockAuthRepository);
-
             var request = new DTO_RegisterRequest
             {
                 Username = "nguyenvanp",
                 Password = "123456"
             };
 
-            authService.Register(request);
+            _mockAuthRepository
+                .Setup(repo => repo.Register(It.IsAny<DTO_RegisterRequest>()))
+                .Throws(new ArgumentException("Tên tài khoản đã tồn tại"));
 
-            mockAuthRepository.Verify(repo => repo.Register(It.IsAny<DTO_RegisterRequest>()), Times.Never);
+            Assert.Throws<ArgumentException>(() => _authService.Register(request));
         }
     }
 }

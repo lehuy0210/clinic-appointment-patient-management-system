@@ -5,9 +5,8 @@ using Services;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using Xunit;
 
 namespace ApiTest
 {
@@ -22,20 +21,10 @@ namespace ApiTest
             _patientRecordService = new PatientRecordService(_mockPatientRecordRepository.Object);
         }
 
-        private static PatientRecordService GetUnitUnderTest(out Mock<PatientRecordRepository> mockRepo)
-        {
-            mockRepo = new Mock<PatientRecordRepository>();
-            PatientRecordService service = new PatientRecordService(mockRepo.Object);
-            return service;
-        }
-
         [Fact]
         public async Task test_luu_thong_tin_ca_nhan_thanh_cong()
         {
-            var patientRecordService = GetUnitUnderTest(out var mockPatientRecordRepository);
-
             int Id = 3;
-
             var request = new DTO_SavePatientInfoRequest
             {
                 FullName = "Nguyen Van B",
@@ -48,19 +37,15 @@ namespace ApiTest
                 Email = "nvb@gmail.com"
             };
 
-            await patientRecordService.SavePatientInfo(Id,request);
+            await _patientRecordService.SavePatientInfo(Id, request);
 
-            mockPatientRecordRepository.Verify(repo => repo.SavePatientInfo(Id,request), Times.Once);
+            _mockPatientRecordRepository.Verify(repo => repo.SavePatientInfo(Id, request), Times.Once);
         }
 
-        //Hàm do AI sinh ra
         [Fact]
         public async Task test_luong_thay_the_luu_thong_tin()
         {
-            var service = GetUnitUnderTest(out var mockRepo);
-
             int currentUserId = 3;
-
             var saveRequest = new DTO_SavePatientInfoRequest
             {
                 FullName = "Nguyen Van B",
@@ -81,27 +66,23 @@ namespace ApiTest
 
             int expectedNewRecordId = currentUserId;
 
-            mockRepo.Setup(repo => repo.SavePatientInfo(It.IsAny<int>(),It.IsAny<DTO_SavePatientInfoRequest>()))
-                       .Returns(Task.CompletedTask);
+            _mockPatientRecordRepository.Setup(repo => repo.SavePatientInfo(It.IsAny<int>(), It.IsAny<DTO_SavePatientInfoRequest>()))
+                        .Returns(Task.CompletedTask);
 
-            mockRepo.Setup(repo => repo.CreatePatientRecord(createRequest.Id, createRequest.IsActive))
+            _mockPatientRecordRepository.Setup(repo => repo.CreatePatientRecord(createRequest.Id, createRequest.IsActive))
                     .ReturnsAsync(expectedNewRecordId);
 
-            await service.SavePatientInfo(currentUserId,saveRequest);
+            await _patientRecordService.SavePatientInfo(currentUserId, saveRequest);
+            var actualRecordId = await _patientRecordService.CreatePatientRecord(createRequest);
 
-            var actualRecordId = await service.CreatePatientRecord(createRequest);
-
-            mockRepo.Verify(repo => repo.SavePatientInfo(currentUserId,saveRequest), Times.Once);
-            mockRepo.Verify(repo => repo.CreatePatientRecord(createRequest.Id, createRequest.IsActive), Times.Once);
+            _mockPatientRecordRepository.Verify(repo => repo.SavePatientInfo(currentUserId, saveRequest), Times.Once);
+            _mockPatientRecordRepository.Verify(repo => repo.CreatePatientRecord(createRequest.Id, createRequest.IsActive), Times.Once);
         }
 
         [Fact]
         public async Task test_luu_thong_tin_sai_id_tai_khoan()
         {
-            var patientRecordService = GetUnitUnderTest(out var mockPatientRecordRepository);
-
             int Id = 16;
-
             var request = new DTO_SavePatientInfoRequest
             {
                 FullName = "Nguyễn Văn A",
@@ -115,24 +96,20 @@ namespace ApiTest
             };
 
             string expectedErrorMessage = "Tài khoản không tồn tại";
-            mockPatientRecordRepository
+
+            _mockPatientRecordRepository
                 .Setup(repo => repo.SavePatientInfo(Id, request))
                 .ThrowsAsync(new Exception(expectedErrorMessage));
 
-            var exception = await Assert.ThrowsAsync<Exception>(() => patientRecordService.SavePatientInfo(Id, request));
+            var exception = await Assert.ThrowsAsync<Exception>(() => _patientRecordService.SavePatientInfo(Id, request));
 
             Assert.Equal(expectedErrorMessage, exception.Message);
-
-            mockPatientRecordRepository.Verify(repo => repo.SavePatientInfo(Id, request), Times.Once);
+            _mockPatientRecordRepository.Verify(repo => repo.SavePatientInfo(Id, request), Times.Once);
         }
 
         [Fact]
         public void test_luu_thong_tin_sai_dinh_dang()
         {
-            var patientRecordService = GetUnitUnderTest(out var mockPatientRecordRepository);
-
-            int Id = 10;
-
             var request = new DTO_SavePatientInfoRequest
             {
                 FullName = "Nguyễn Văn A",
@@ -151,10 +128,7 @@ namespace ApiTest
             bool isValid = Validator.TryValidateObject(request, validationContext, validationResults, true);
 
             Assert.False(isValid);
-
             Assert.Contains(validationResults, v => v.ErrorMessage == "Email không đúng định dạng.");
-
         }
-
     }
 }

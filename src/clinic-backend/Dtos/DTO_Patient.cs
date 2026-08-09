@@ -61,4 +61,9 @@ namespace Dtos
         public string Allergies { get; set; } = string.Empty;
     }
 
+    public class DTO_DeletePatientRecordRequest
+    {
+        public int Id { get; set; }
+    }
+
 }

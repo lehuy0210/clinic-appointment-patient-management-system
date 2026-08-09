@@ -40,7 +40,7 @@ namespace Services
                     }
             }
 
-            int newAccountId =  _accountManagementRepository.InsertAccount(request, hashedPassword, roleId);
+            int newAccountId = _accountManagementRepository.InsertAccount(request, hashedPassword, roleId);
 
             return new DTO_InsertAccountReponse
             {

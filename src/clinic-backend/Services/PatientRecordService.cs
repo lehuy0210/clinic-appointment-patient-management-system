@@ -20,7 +20,7 @@ namespace Services
         }
         public async Task SavePatientInfo(int Id, DTO_SavePatientInfoRequest request)
         {
-            await _patientRecordRepository.SavePatientInfo(Id,request);
+            await _patientRecordRepository.SavePatientInfo(Id, request);
         }
 
         public async Task<int?> CreatePatientRecord(DTO_CreatePatientRecordRequest request)
@@ -47,7 +47,7 @@ namespace Services
                 MedicalHistory = entity.MedicalHistory,
                 Gender = entity.Gender,
                 Address = entity.Address,
-                DateOfBirth = entity.DateOfBirth, 
+                DateOfBirth = entity.DateOfBirth,
                 Allergies = entity.Allergies
             };
         }

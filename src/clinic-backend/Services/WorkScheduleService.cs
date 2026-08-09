@@ -24,35 +24,35 @@ namespace Services
 
         public string? InsertDayOff(string? dayOff)
         {
-            if(dayOff == null)
+            if (dayOff == null)
             {
                 return null;
             }
 
-            string? dayOffValid; 
+            string? dayOffValid;
             string[] daySplit = dayOff.Split(',');
             List<string> listDayOff = new List<string>();
 
-            foreach(string day in daySplit)
+            foreach (string day in daySplit)
             {
                 bool isExist = false;
                 foreach (string dayoff in listDayOff)
                 {
-                    if(dayoff == day.Trim())
+                    if (dayoff == day.Trim())
                     {
                         isExist = true;
                         break;
                     }
                 }
-                if(isExist == false)
+                if (isExist == false)
                 {
                     listDayOff.Add(day.Trim());
                 }
             }
 
-            if(listDayOff.Count > 0)
+            if (listDayOff.Count > 0)
             {
-                dayOffValid = string.Join(",", listDayOff); 
+                dayOffValid = string.Join(",", listDayOff);
 
                 return dayOffValid;
             }
@@ -63,7 +63,7 @@ namespace Services
         {
             string? checkedDayOff = InsertDayOff(request.DayOff);
 
-            if(checkedDayOff != null)
+            if (checkedDayOff != null)
             {
                 string requestDateStr = request.Date.ToString("yyyy-MM-dd");
                 string[] disabledDays = checkedDayOff.Split(',');
@@ -71,14 +71,14 @@ namespace Services
 
                 foreach (string d in disabledDays)
                 {
-                    if(d.Trim() == requestDateStr)
+                    if (d.Trim() == requestDateStr)
                     {
                         isDayOff = true;
                         break;
                     }
                 }
 
-                if(isDayOff)
+                if (isDayOff)
                 {
                     throw new InvalidOperationException("DAYOFF_CONFLICT: Ngày đăng ký trùng với ngày nghỉ");
                 }

@@ -47,10 +47,9 @@ namespace Dtos
     {
         public string? NewPassword { get; set; }
     }
-    public class DTO_DeletePasswordRequest
+    public class DTO_DeleteAccountRequest
     {
         public int Id { get; set; }
-        public bool isActive { get; set; }
     }
 
     public class DTO_InsertAccountRequest

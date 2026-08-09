@@ -10,22 +10,22 @@ using Microsoft.Data.SqlClient;
 
 namespace DAL
 {
-    public class DAL_HeThongVaTaiKhoan : DBConnect
+    public class DAL_Authentication : DBConnect
     {
-        public bool DangKyTaiKhoan(DTO_NguoiDung user)
+        public bool Register(DTO_User user)
         {
             try
             {
                 _conn.Open();
 
-                string tenProc = "sp_DangKyTaiKhoan";
-                SqlCommand cmd = new SqlCommand(tenProc, _conn);
+                string nameProc = "sp_Register";
+                SqlCommand cmd = new SqlCommand(nameProc, _conn);
                 cmd.CommandType = CommandType.StoredProcedure;
 
-                cmd.Parameters.Add("@TenDangNhap", SqlDbType.NVarChar, 100).Value = user.TenDangNhap;
-                cmd.Parameters.Add("@MatKhau", SqlDbType.NVarChar, 100).Value = user.MatKhau;
-                cmd.Parameters.Add("@MaVaiTro", SqlDbType.NVarChar, 10).Value = user.MaVaiTro;
-                cmd.Parameters.Add("@KichHoat", SqlDbType.Bit).Value = user.KichHoat;
+                cmd.Parameters.Add("@Username", SqlDbType.NVarChar, 100).Value = user.Username;
+                cmd.Parameters.Add("@Password", SqlDbType.NVarChar, 100).Value = user.Password;
+                cmd.Parameters.Add("@RoleId", SqlDbType.NVarChar, 10).Value = user.RoleId;
+                cmd.Parameters.Add("@isActive", SqlDbType.Bit).Value = user.isActive;
 
                 if (cmd.ExecuteNonQuery() > 0)
                 {
@@ -47,28 +47,28 @@ namespace DAL
         }
 
 
-        public DTO_NguoiDung DangNhap(string tenDangNhap)
+        public DTO_User Login(string userNameOrPhone)
         {
-            DTO_NguoiDung user = null;
+            DTO_User user = null;
             try
             {
                 _conn.Open();
 
-                string tenProc = "sp_LayThongTinNguoiDung";
-                SqlCommand cmd = new SqlCommand(tenProc, _conn);
+                string nameProc = "sp_getUserInfo";
+                SqlCommand cmd = new SqlCommand(nameProc, _conn);
                 cmd.CommandType = CommandType.StoredProcedure;
 
-                cmd.Parameters.AddWithValue("@TenDangNhap", tenDangNhap);
+                cmd.Parameters.AddWithValue("@AccountIdentifier", userNameOrPhone);
 
                 SqlDataReader dr = cmd.ExecuteReader();
                 if (dr.Read())
                 {
-                    user = new DTO_NguoiDung();
+                    user = new DTO_User();
                     user.Id = Convert.ToInt32(dr["Id"]);
-                    user.TenDangNhap = dr["TenDangNhap"].ToString();
-                    user.MatKhau = dr["MatKhau"].ToString();
-                    user.MaVaiTro = dr["MaVaiTro"].ToString();
-                    user.KichHoat = Convert.ToInt32(dr["KichHoat"]);
+                    user.Username = dr["Username"].ToString();
+                    user.Password = dr["Password"].ToString();
+                    user.RoleId = dr["RoleId"].ToString();
+                    user.isActive = Convert.ToBoolean(dr["isActive"]);
                 }
 
                 return user;
@@ -83,18 +83,18 @@ namespace DAL
             }
         }
 
-        public bool CapNhatMatKhau(int id, string matKhauMoi)
+        public bool updatePassword(int id, string newPassword)
         {
             try
             {
                 _conn.Open();
 
-                string tenProc = "sp_CapNhatMatKhau";
-                SqlCommand cmd = new SqlCommand(tenProc,_conn);
+                string nameProc = "sp_updatePassword";
+                SqlCommand cmd = new SqlCommand(nameProc,_conn);
                 cmd.CommandType = CommandType.StoredProcedure;
 
                 cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
-                cmd.Parameters.Add("@MatKhau", SqlDbType.NVarChar, 100).Value = matKhauMoi;
+                cmd.Parameters.Add("@Password", SqlDbType.NVarChar, 100).Value = newPassword;
 
                 if (cmd.ExecuteNonQuery() > 0)
                 {
@@ -113,18 +113,49 @@ namespace DAL
             return false;
         }
 
-        public bool XoaTaiKhoan(int id, int kichHoat)
+        public bool deleteAccount(int id, bool isActive)
         {
             try
             {
                 _conn.Open();
 
-                string tenProc = "sp_XoaTaiKhoan";
+                string tenProc = "sp_deleteAccount";
                 SqlCommand cmd = new SqlCommand(tenProc, _conn);
                 cmd.CommandType = CommandType.StoredProcedure;
 
                 cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
-                cmd.Parameters.Add("@KichHoat", SqlDbType.Bit).Value = kichHoat;
+                cmd.Parameters.Add("@isActive", SqlDbType.Bit).Value = isActive;
+
+                if (cmd.ExecuteNonQuery() > 0)
+                {
+                    return true;
+                }
+
+
+            }
+            catch (SqlException ex)
+            {
+                return false;
+            }
+            finally
+            {
+                _conn.Close();
+            }
+            return false;
+        }
+
+        public bool restoreAccount(int id, bool isActive)
+        {
+            try
+            {
+                _conn.Open();
+
+                string tenProc = "sp_restoreAccount";
+                SqlCommand cmd = new SqlCommand(tenProc, _conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                cmd.Parameters.Add("@isActive", SqlDbType.Bit).Value = isActive;
 
                 if (cmd.ExecuteNonQuery() > 0)
                 {

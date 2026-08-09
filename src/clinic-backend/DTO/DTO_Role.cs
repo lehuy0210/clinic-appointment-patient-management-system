@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace DTO
 {
-    public class DTO_ChuyenKhoa
+    public class DTO_Role
     {
-        public string MaChuyenKhoa { get; set; }
-        public string TenChuyenKhoa { get; set; }
+        public string RoleId { get; set; }
+        public string RoleName { get; set; }
     }
 }

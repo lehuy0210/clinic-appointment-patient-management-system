@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace DTO
 {
-    public class DTO_VaiTro
+    public class DTO_Specialty
     {
-        public string MaVaiTro { get; set; }
-        public string TenVaiTro { get; set; }
+        public string SpecialtyId { get; set; }
+        public string SpecialtyName { get; set; }
     }
 }

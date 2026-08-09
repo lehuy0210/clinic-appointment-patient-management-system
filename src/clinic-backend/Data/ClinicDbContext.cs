@@ -1,4 +1,5 @@
 using Entities;
+using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -10,7 +11,16 @@ namespace Data
 {
     public class ClinicDbContext : DbContext
     {
+        public ClinicDbContext()
+        {
+
+        }
         public ClinicDbContext(DbContextOptions<ClinicDbContext> options) : base(options) { }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+           
+        }
 
         public DbSet<Role> Role { get; set; }
         public DbSet<User> User { get; set; }

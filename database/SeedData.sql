@@ -38,3 +38,38 @@ VALUES
     (N'CK-28', N'Dinh dưỡng'),
     (N'CK-29', N'Lão khoa'),
     (N'CK-30', N'Y học thể thao');
+GO
+INSERT INTO [User](Username,Password,RoleId)
+VALUES(N'admin',N'admin',1)
+INSERT INTO Admin (AdminId, AdminName, Id)
+VALUES (N'AD-1', N'admin', SCOPE_IDENTITY());
+GO
+INSERT INTO [User](Username,Password,RoleId)
+VALUES(N'bacsi',N'bacsi',2)
+GO
+INSERT INTO Doctor(DoctorId,DoctorName,Id)
+VALUES(N'BS-1',N'bacsi',SCOPE_IDENTITY())
+GO
+INSERT INTO [User](Username,Password,RoleId)
+VALUES(N'letan',N'letan',3)
+GO
+INSERT INTO RecepReceptionist(ReceptionistId,ReceptionistName,Id)
+VALUES (N'LT-1', N'letan', SCOPE_IDENTITY());
+GO
+INSERT INTO [User](Username,Password,RoleId)
+VALUES(N'nguyenvana',N'123456',4)
+GO
+INSERT INTO Patient(PatientId, FullName, Email, PhoneNumber, MedicalHistory, Gender, Address, DateOfBirth, Allergies, Id)
+VALUES(
+    N'BN-1', 
+    N'Nguyen Van A', 
+    N'nguyenvana@gmail.com', 
+    N'1111111111', 
+    N'Khoe manh', 
+    N'Nam', 
+    N'TP. Hồ Chí Minh', 
+    '2000-01-01', 
+    N'Khong', 
+    SCOPE_IDENTITY()
+);
+GO

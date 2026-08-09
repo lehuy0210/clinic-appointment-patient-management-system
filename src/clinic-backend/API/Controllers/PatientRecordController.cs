@@ -1,11 +1,14 @@
 using Dtos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Services;
+using System.Security.Claims;
 
 namespace API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/v1/patients")]
     public class PatientRecordController : ControllerBase
@@ -17,10 +20,16 @@ namespace API.Controllers
             _patientRecordService = patientRecordService;
         }
 
+        [Authorize(Roles = "VT-03, VT-04")]
         [HttpPut("{Id}")]
-        public async Task<IActionResult> SavePatientInfo(int Id, [FromBody] DTO_SavePatientInfoRequest request)
+        public async Task<IActionResult> SavePatientInfo([FromBody] DTO_SavePatientInfoRequest request)
         {
-            if(ModelState.IsValid == false)
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            int currentUserId = Convert.ToInt32(userIdClaim);
+
+
+            if (ModelState.IsValid == false)
             {
                 var errorMessage = ModelState.Values
                                      .SelectMany(v => v.Errors)
@@ -30,7 +39,7 @@ namespace API.Controllers
                 throw new ArgumentException(errorMessage);
             }
             
-            await _patientRecordService.SavePatientInfo(Id, request);
+            await _patientRecordService.SavePatientInfo(currentUserId, request);
 
             var successResponse = new SuccessResponse
             {
@@ -40,7 +49,7 @@ namespace API.Controllers
                     Message = "Lưu thông tin thành công",
                     Details = new List<SuccessDetail>
             {
-                new SuccessDetail { Field = "Id", Issue = Id.ToString() }
+                new SuccessDetail { Field = "Id", Issue = currentUserId.ToString() }
             }
                 }
             };
@@ -48,6 +57,7 @@ namespace API.Controllers
             return StatusCode(201, successResponse);
         }
 
+        [Authorize(Roles = "VT-03, VT-04")]
         [HttpPost]
         public async Task<IActionResult> CreatePatientRecord([FromBody] DTO_CreatePatientRecordRequest request)
         {
@@ -69,10 +79,15 @@ namespace API.Controllers
             return StatusCode(201, successResponse);
         }
 
-        [HttpGet("{Id}")]
-        public async Task<IActionResult> GetPatientRecord([FromRoute]int Id)
+        [Authorize(Roles = "VT-03, VT-04")]
+        [HttpGet]
+        public async Task<IActionResult> GetPatientRecord()
         {
-            var response = await _patientRecordService.GetPatientRecord(Id);
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            int currentUserId = Convert.ToInt32(userIdClaim);
+
+            var response = await _patientRecordService.GetPatientRecord(currentUserId);
 
             var successResponse = new SuccessResponse
             {
@@ -84,7 +99,7 @@ namespace API.Controllers
                     {
                         new SuccessDetail
                         {
-                            Field = "Id", Issue = Id.ToString()
+                            Field = "Id", Issue = currentUserId.ToString()
                         }
                     } 
                 },
@@ -93,10 +108,11 @@ namespace API.Controllers
             return StatusCode(200, successResponse);
         }
 
-        [HttpDelete("{Id}")]
-        public IActionResult DeletePatientRecord([FromRoute] int Id)
+        [Authorize(Roles = "VT-03")]
+        [HttpDelete]
+        public IActionResult DeletePatientRecord([FromBody] DTO_DeletePatientRecordRequest request)
         {
-            _patientRecordService.DeletePatientRecord(Id);
+            _patientRecordService.DeletePatientRecord(request.Id);
 
             return StatusCode(204);
         }

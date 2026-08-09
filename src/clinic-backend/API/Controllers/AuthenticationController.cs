@@ -1,10 +1,13 @@
 using Dtos;
-using Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Services;
+using System.Security.Claims;
 using System.Text.Json;
 
 namespace API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/v1/users")]
     public class AuthenticationController : ControllerBase
@@ -16,6 +19,7 @@ namespace API.Controllers
             _authService = authService;
         }
 
+        [AllowAnonymous]
         [HttpPost("register")]
         public IActionResult Register([FromBody] DTO_RegisterRequest request)
         {
@@ -37,10 +41,23 @@ namespace API.Controllers
             return StatusCode(201, successResponse);
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
         public IActionResult Login([FromBody] DTO_LoginRequest request)
         {
             DTO_LoginResponse userInfo = _authService.Login(request);
+
+            string accessToken = _authService.GenerateJwtToken(userInfo);
+
+            var cookieOptions = new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true, 
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTime.UtcNow.AddMinutes(30) 
+            };
+
+            Response.Cookies.Append("access_token", accessToken, cookieOptions);
 
             var successResponse = new SuccessResponse
             {
@@ -60,10 +77,12 @@ namespace API.Controllers
 
             return StatusCode(200, successResponse);
         }
-        [HttpPatch("{id}/password")]
-        public IActionResult UpdatePassword([FromRoute] int id, [FromBody] DTO_UpdatePasswordRequest request)
-        {
-            _authService.UpdatePassword(id, request, out string username);
+
+        [Authorize(Roles = "VT-01")]
+        [HttpPatch("password")]
+        public IActionResult UpdatePassword([FromBody] DTO_UpdatePasswordRequest request)
+        { 
+            _authService.UpdatePassword(request.Id,request, out string username);
 
             var successResponse = new SuccessResponse
             {
@@ -73,7 +92,7 @@ namespace API.Controllers
                     Message = "Cập nhật mật khẩu thành công.",
                     Details = new List<SuccessDetail>
             {
-                new SuccessDetail { Field = "id", Issue = id.ToString() },
+                new SuccessDetail { Field = "id", Issue = request.Id.ToString() },
                 new SuccessDetail { Field = "username", Issue = username }
             }
                 }
@@ -82,12 +101,29 @@ namespace API.Controllers
             return StatusCode(200, successResponse);
         }
 
-        [HttpDelete("{id}")]
-        public IActionResult DeleteAccount([FromRoute] int id)
+        [Authorize(Roles = "VT-01")]
+        [HttpDelete]
+        public IActionResult DeleteAccount([FromBody] DTO_DeleteAccountRequest request)
         {
-            _authService.DeleteAccount(id, false);
+            _authService.DeleteAccount(request.Id, false);
 
             return StatusCode(204);
+        }
+
+        [HttpPost("logout")]
+        public IActionResult Logout()
+        {
+            Response.Cookies.Delete("access_token");
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "LOGOUT_SUCCESS",
+                    Message = "Đăng xuất thành công"
+                }
+            };
+
+            return StatusCode(200, successResponse);
         }
     }
 }

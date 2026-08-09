@@ -1,4 +1,5 @@
 using Dtos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Services;
@@ -6,6 +7,7 @@ using System.Text.Json;
 
 namespace API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/v1/accounts")]
     public class ManageAccountController : ControllerBase
@@ -17,6 +19,7 @@ namespace API.Controllers
             _accountManagementService = accountManagementService;
         }
 
+        [Authorize(Roles = "VT-01")]
         [HttpPost]
         public IActionResult InsertAccount([FromBody] DTO_InsertAccountRequest request)
         {

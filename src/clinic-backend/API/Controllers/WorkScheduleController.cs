@@ -1,12 +1,15 @@
 using Dtos;
 using Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Repositories;
 using Services;
+using System.Security.Claims;
 using System.Text.Json;
 
 namespace API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/v1/schedules")]
     public class WorkScheduleController : ControllerBase
@@ -16,10 +19,15 @@ namespace API.Controllers
         {
             _workScheduleService = workScheduleService;
         }
-        [HttpPut("register-specialty/{Id}")]
-        public IActionResult RegisterSpecialty([FromRoute] int Id, [FromBody] DTO_RegisterSpecialtyRequest request)
+        [Authorize(Roles = "VT-02")]
+        [HttpPut("register-specialty")]
+        public IActionResult RegisterSpecialty([FromBody] DTO_RegisterSpecialtyRequest request)
         {
-            _workScheduleService.RegisterSpecialty(Id, request.SpecialtyId);
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            int currentUserId = Convert.ToInt32(userIdClaim);
+
+            _workScheduleService.RegisterSpecialty(currentUserId, request.SpecialtyId);
 
             var successResponse = new SuccessResponse
             {
@@ -29,7 +37,7 @@ namespace API.Controllers
                     Message = "Đăng ký chuyên khoa thành công",
                     Details = new List<SuccessDetail>
                     {
-                        new SuccessDetail { Field = "Id", Issue = Id.ToString() },
+                        new SuccessDetail { Field = "Id", Issue = currentUserId.ToString() },
                         new SuccessDetail { Field = "SpecialtyId", Issue = request.SpecialtyId }
                     }
                 }
@@ -37,7 +45,7 @@ namespace API.Controllers
 
             return StatusCode(201, successResponse);
         }
-
+        [Authorize(Roles = "VT-01, VT-02")]
         [HttpPost]
         public async Task<IActionResult> RegisterSchedule([FromBody] DTO_WorkScheduleRequest request)
         {

@@ -47,7 +47,6 @@ namespace ApiTest
 
             Assert.Throws<ArgumentException>(() => _authService.Register(request));
 
-            Assert.Throws<ArgumentException>(() => _authService.Register(request));
             _mockAuthRepository.Verify(repo => repo.Register(It.IsAny<DTO_RegisterRequest>()), Times.Never);
         }
 
@@ -62,7 +61,6 @@ namespace ApiTest
 
             Assert.Throws<ArgumentException>(() => _authService.Register(request));
 
-            Assert.Throws<ArgumentException>(() => _authService.Register(request));
             _mockAuthRepository.Verify(repo => repo.Register(It.IsAny<DTO_RegisterRequest>()), Times.Never);
         }
 

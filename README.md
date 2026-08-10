@@ -15,22 +15,32 @@ Các phòng khám tư và cơ sở y tế nhỏ thường đặt lịch qua đi�
 * **Quản lý hồ sơ bệnh nhân, phiếu khám, chỉ định và đơn thuốc**
 * **Hệ thống có tính năng đăng nhập và phân quyền vai trò**
 
-### 🚀 Hướng dẫn chạy Backend
+### 🚀 Hướng dẫn cài đặt và chạy Backend
 
 **Bước 1: Clone mã nguồn từ GitHub**
 ```bash
 git clone https://github.com/lehuy0210/clinic-appointment-patient-management-system.git
 ```
-**Bước 2: Cập nhật Database**
-- Mở Visual Studio, vào menu **Tools** > **NuGet Package Manager** > **Package Manager Console**.
-- Tại mục **Default project**, chọn: `Data`.
-- Chạy lệnh sau để tạo database:
+
+**Bước 2: Cấu hình chuỗi kết nối (Connection String) và Key của JWT**
+- Mở file `appsettings.Example.json` và sửa lại thông tin kết nối (`ConnectionStrings`) cho phù hợp với cấu hình SQL Server trên máy của bạn.
+- Sửa `Key` của JWT trong `appsettings.Example.json`
+
+**Bước 3: Chạy migration**
+- Mở **Visual Studio**.
+- Mở **Package Manager Console** (Vào menu `Tools` > `NuGet Package Manager` > `Package Manager Console`).
+- Gõ và chạy lệnh sau để tự động tạo Database:
 ```powershell
 Update-Database
 ```
+**Bước 4: Chạy T-SQL chứa View,Stored Procedure, Function và Dữ liệu mẫu (Seed data)**
+- ``T-SQL.sql``
+- ``SeedData.sql``
 
-**Bước 3: Khởi tạo Schema và Dữ liệu mẫu**
-- Sử dụng SQL Server Management Studio.
-- Mở thư mục `Database` trong source code và thực thi (Execute) lần lượt 2 file script sau:
-  1. `Schema.sql`
-  2. `SeedData.sql`
+**Bước 5: Chạy dự án**
+- Nhấn `F5` trên Visual Studio để chạy.
+- Hoặc sử dụng **Package Manager Console**, đổi default project ``Api`` và chạy lệnh:
+```bash
+dotnet run
+```
+

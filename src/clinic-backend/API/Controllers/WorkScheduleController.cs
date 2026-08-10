@@ -1,31 +1,70 @@
-﻿using BLL;
-using DTO;
+using Dtos;
+using Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Repositories;
+using Services;
+using System.Security.Claims;
 using System.Text.Json;
 
 namespace API.Controllers
 {
-    [Route("schedule")]
+    [Authorize]
     [ApiController]
+    [Route("api/v1/schedules")]
     public class WorkScheduleController : ControllerBase
     {
-        BLL_WorkSchedule bllSystem = new BLL_WorkSchedule();
-        [HttpPut("register-specialty")]
-        public IActionResult RegisterSpecialty([FromQuery] int id, [FromBody] JsonElement request)
+        private readonly WorkScheduleService _workScheduleService;
+        public WorkScheduleController(WorkScheduleService workScheduleService)
         {
-            string specialtyId = request.GetProperty("specialtyId").GetString();
-
-            bool result = bllSystem.registerSpecialty(id, specialtyId, out string message);
-
-            if (result)
-            {
-                return Ok(DTO_ApiResponse<bool>.Ok(true, message));
-            }
-            else
-            {
-                return BadRequest(DTO_ApiResponse<bool>.Fail(message));
-            }
+            _workScheduleService = workScheduleService;
         }
+        [Authorize(Roles = "VT-02")]
+        [HttpPut("register-specialty")]
+        public IActionResult RegisterSpecialty([FromBody] DTO_RegisterSpecialtyRequest request)
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
+            int currentUserId = Convert.ToInt32(userIdClaim);
+
+            _workScheduleService.RegisterSpecialty(currentUserId, request.SpecialtyId);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "REGISTER_SPECIALTY_SUCCESS",
+                    Message = "Đăng ký chuyên khoa thành công",
+                    Details = new List<SuccessDetail>
+                    {
+                        new SuccessDetail { Field = "Id", Issue = currentUserId.ToString() },
+                        new SuccessDetail { Field = "SpecialtyId", Issue = request.SpecialtyId }
+                    }
+                }
+            };
+
+            return StatusCode(201, successResponse);
+        }
+        [Authorize(Roles = "VT-01, VT-02")]
+        [HttpPost]
+        public async Task<IActionResult> RegisterSchedule([FromBody] DTO_WorkScheduleRequest request)
+        {
+            await _workScheduleService.RegisterSchedule(request);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "REGISTER_SCHEDULE_SUCCESS",
+                    Message = "Đăng ký lịch làm việc thành công",
+                    Details = new List<SuccessDetail>
+                    {
+                        new SuccessDetail { Field = "DoctorId", Issue = request.DoctorId }
+                    }
+                }
+            };
+
+            return StatusCode(201, successResponse);
+        }
     }
 }

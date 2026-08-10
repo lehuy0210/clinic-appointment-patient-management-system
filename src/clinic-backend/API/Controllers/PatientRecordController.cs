@@ -1,73 +1,142 @@
-﻿using BLL;
-using DTO;
+using Dtos;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using Services;
+using System.Security.Claims;
 
 namespace API.Controllers
 {
-    [Route("profile")]
+    [Authorize]
     [ApiController]
+    [Route("api/v1/patients")]
     public class PatientRecordController : ControllerBase
     {
-        BLL_PatientRecord bllSystem = new BLL_PatientRecord();
+        private readonly PatientRecordService _patientRecordService;
 
-        [HttpPut]
-        public IActionResult savePatientInfo([FromBody] DTO_Patient profile)
+        public PatientRecordController(PatientRecordService patientRecordService)
         {
-            bool result = bllSystem.savePatientInfo(profile, out string message);
+            _patientRecordService = patientRecordService;
+        }
 
-            if(result)
+        [Authorize(Roles = "VT-03, VT-04")]
+        [HttpPut("{Id?}")]
+        public async Task<IActionResult> SavePatientInfo(int? Id, [FromBody] DTO_SavePatientInfoRequest request)
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            int currentUserId = Convert.ToInt32(userIdClaim);
+
+            int targetPatientId;
+
+            if(User.IsInRole("VT-04"))
             {
-                return Ok(DTO_ApiResponse<DTO_Patient>.Ok(profile, message));
+                targetPatientId = currentUserId;
             }
             else
             {
-                return BadRequest(DTO_ApiResponse<DTO_Patient>.Fail(message));
+                targetPatientId = Id.Value;
             }
-        }
-        [HttpPost("{id}")]
-        public IActionResult createPatientRecord(string id)
-        {
-                bool result = bllSystem.createPatientRecord(id, out string message);
 
-                if (result)
-                {
-                    return Ok(DTO_ApiResponse<object>.Ok(null, message));
-                }
-                else
-                {
-                    return BadRequest(DTO_ApiResponse<object>.Fail(message));
-                }
-        }
 
-        [HttpGet("user/{userId}")]
-        public IActionResult getPatientRecord(int userId)
-        {
-            var data = bllSystem.getPatientRecord(userId);
-
-            var responseData = data.Select(data => new
+            if (ModelState.IsValid == false)
             {
-                RecordId = data.RecordId,
-                CreatedDate = data.CreatedDate,
-                PatientInfo = data.PatientInfo
-            }).ToList();
+                var errorMessage = ModelState.Values
+                                     .SelectMany(v => v.Errors)
+                                     .Select(e => e.ErrorMessage)
+                                     .FirstOrDefault();
 
-            return Ok(DTO_ApiResponse<object>.Ok(responseData));
+                throw new ArgumentException(errorMessage);
+            }
+            
+            await _patientRecordService.SavePatientInfo(targetPatientId, request);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "SAVE_PROFILE_SUCCESS",
+                    Message = "Lưu thông tin thành công",
+                    Details = new List<SuccessDetail>
+            {
+                new SuccessDetail { Field = "Id", Issue = targetPatientId.ToString() }
+            }
+                }
+            };
+
+            return StatusCode(201, successResponse);
         }
 
-        [HttpDelete("delete")]
-        public IActionResult deletePatientRecord([FromQuery] int userId)
+        [Authorize(Roles = "VT-03, VT-04")]
+        [HttpPost]
+        public async Task<IActionResult> CreatePatientRecord([FromBody] DTO_CreatePatientRecordRequest request)
         {
-            bool result = bllSystem.deletePatientRecord(userId, out string message);
+            int? Id = await _patientRecordService.CreatePatientRecord(request);
 
-            if(result)
+            var successResponse = new SuccessResponse
             {
-                return Ok(DTO_ApiResponse<object>.Ok(null, message));
+                Success = new SuccessDetailInfo
+                {
+                    Code = "CREATE_RECORD_SUCCESS",
+                    Message = "Tạo hồ sơ khám thành công",
+                    Details = new List<SuccessDetail>
+                {
+                    new SuccessDetail { Field = "Id", Issue = Id.ToString() }
+                }
+                }
+            };
+
+            return StatusCode(201, successResponse);
+        }
+
+        [Authorize(Roles = "VT-03, VT-04")]
+        [HttpGet("{Id?}")]
+        public async Task<IActionResult> GetPatientRecord(int? Id)
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            int currentUserId = Convert.ToInt32(userIdClaim);
+
+            int targetPatientId;
+
+            if (User.IsInRole("VT-04"))
+            {
+                targetPatientId = currentUserId;
             }
             else
             {
-                return BadRequest(DTO_ApiResponse<object>.Fail(message));
+                targetPatientId = Id.Value;
             }
+
+            var response = await _patientRecordService.GetPatientRecord(targetPatientId);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_RECORD_SUCCESS",
+                    Message = "Lấy thông tin thành công",
+                    Details = new List<SuccessDetail>
+                    {
+                        new SuccessDetail
+                        {
+                            Field = "Id", Issue = targetPatientId.ToString()
+                        }
+                    } 
+                },
+                DataReponse = response
+            };
+            return StatusCode(200, successResponse);
+        }
+
+        [Authorize(Roles = "VT-03")]
+        [HttpDelete]
+        public IActionResult DeletePatientRecord([FromBody] DTO_DeletePatientRecordRequest request)
+        {
+            _patientRecordService.DeletePatientRecord(request.Id);
+
+            return StatusCode(204);
         }
 
 

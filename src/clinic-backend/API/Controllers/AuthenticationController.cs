@@ -1,94 +1,129 @@
-﻿using BLL;
-using DTO;
+using Dtos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Services;
+using System.Security.Claims;
 using System.Text.Json;
 
 namespace API.Controllers
 {
-    [Route("auth")]
+    [Authorize]
     [ApiController]
+    [Route("api/v1/users")]
     public class AuthenticationController : ControllerBase
     {
-        BLL_Authentication bllSystem = new BLL_Authentication();
+        private readonly AuthenticationService _authService;
 
+        public AuthenticationController(AuthenticationService authService)
+        {
+            _authService = authService;
+        }
+
+        [AllowAnonymous]
         [HttpPost("register")]
-        public IActionResult Register([FromBody] DTO_User user)
+        public IActionResult Register([FromBody] DTO_RegisterRequest request)
         {
-            user.isActive = true;
-            user.RoleId = "VT-04";
+            _authService.Register(request);
 
-            bool result = bllSystem.Register(user, out string message);
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "REGISTER_SUCCESS",
+                    Message = "Đăng ký tài khoản thành công.",
+                    Details = new List<SuccessDetail>
+            {
+                new SuccessDetail { Field = "username", Issue = request.Username }
+            }
+                }
+            };
 
-            if (result)
-                {
-                    return Ok(DTO_ApiResponse<DTO_User>.Ok(user, message));
-                }
-                else
-                {
-                    return BadRequest(DTO_ApiResponse<DTO_User>.Fail(message));
-                }
+            return StatusCode(201, successResponse);
         }
+
+        [AllowAnonymous]
         [HttpPost("login")]
-        public IActionResult Login([FromBody] JsonElement request)
+        public IActionResult Login([FromBody] DTO_LoginRequest request)
         {
-            string username = request.GetProperty("username").GetString();
-            string password = request.GetProperty("password").GetString();
+            DTO_LoginResponse userInfo = _authService.Login(request);
 
-            var result = bllSystem.Login(username, password, out string message);
+            string accessToken = _authService.GenerateJwtToken(userInfo);
 
-            if(result != null)
+            var cookieOptions = new CookieOptions
             {
-                return Ok(DTO_ApiResponse<DTO_User>.Ok(result, message));
+                HttpOnly = true,
+                Secure = true, 
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTime.UtcNow.AddMinutes(30) 
+            };
+
+            Response.Cookies.Append("access_token", accessToken, cookieOptions);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "LOGIN_SUCCESS",
+                    Message = "Đăng nhập thành công.",
+                    Details = new List<SuccessDetail>
+            {
+                new SuccessDetail { Field = "id", Issue = userInfo.Id.ToString() },
+                new SuccessDetail { Field = "username", Issue = userInfo.Username },
+                new SuccessDetail { Field = "roleId", Issue = userInfo.RoleId }
+
             }
-            return BadRequest(DTO_ApiResponse<DTO_User>.Fail(message));
+                }
+            };
+
+            return StatusCode(200, successResponse);
         }
-        [HttpPut("password")]
-        public IActionResult updatePassword([FromQuery] int id, [FromBody] JsonElement request)
-        {
-            string newPassword = request.GetProperty("newPassword").GetString();
 
+        [Authorize(Roles = "VT-01")]
+        [HttpPatch("password")]
+        public IActionResult UpdatePassword([FromBody] DTO_UpdatePasswordRequest request)
+        { 
+            _authService.UpdatePassword(request.Id,request, out string username);
 
-            bool result = bllSystem.updatePassword(id, newPassword, out string message);
-            
-            if(result)
+            var successResponse = new SuccessResponse
             {
-                return Ok(DTO_ApiResponse<object>.Ok(null, message));
-            }
-            else
+                Success = new SuccessDetailInfo
+                {
+                    Code = "UPDATE_PASSWORD_SUCCESS",
+                    Message = "Cập nhật mật khẩu thành công.",
+                    Details = new List<SuccessDetail>
             {
-                return BadRequest(DTO_ApiResponse<object>.Fail(message));
+                new SuccessDetail { Field = "id", Issue = request.Id.ToString() },
+                new SuccessDetail { Field = "username", Issue = username }
             }
+                }
+            };
+
+            return StatusCode(200, successResponse);
         }
 
+        [Authorize(Roles = "VT-01")]
         [HttpDelete]
-        public IActionResult deleteAccount([FromQuery] int id, [FromQuery] bool isActive)
+        public IActionResult DeleteAccount([FromBody] DTO_DeleteAccountRequest request)
         {
-            bool result = bllSystem.deleteAccount(id, isActive, out string message);
+            _authService.DeleteAccount(request.Id, false);
 
-            if (result)
-            {
-                return Ok(DTO_ApiResponse<object>.Ok(null, message));
-            }
-            else
-            {
-                return BadRequest(DTO_ApiResponse<object>.Fail(message));
-            }
+            return StatusCode(204);
         }
 
-        [HttpPut("status")]
-        public IActionResult restoreAccount([FromQuery] int id, [FromQuery] bool isActive)
+        [HttpPost("logout")]
+        public IActionResult Logout()
         {
-            bool result = bllSystem.restoreAccount(id, isActive, out string message);
+            Response.Cookies.Delete("access_token");
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "LOGOUT_SUCCESS",
+                    Message = "Đăng xuất thành công"
+                }
+            };
 
-            if (result)
-            {
-                return Ok(DTO_ApiResponse<object>.Ok(null, message));
-            }
-            else
-            {
-                return BadRequest(DTO_ApiResponse<object>.Fail(message));
-            }
+            return StatusCode(200, successResponse);
         }
-
     }
 }

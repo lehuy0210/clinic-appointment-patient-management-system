@@ -85,14 +85,13 @@ BEGIN
 			Gender = @Gender,
 			Address = @Address,
 			DateOfBirth = @DateOfBirth,
-			Allergies = @Allergies,
-			Email = @Email
+			Allergies = @Allergies
 		WHERE Id = @Id
 	END
 	ELSE
 	BEGIN
-	INSERT INTO Patient(PatientId,Id,FullName,PhoneNumber,MedicalHistory,Gender,Address,DateOfBirth,Allergies,Email)
-	VALUES(@GeneratedPatientId,@Id,@FullName,@PhoneNumber,@MedicalHistory,@Gender,@Address,@DateOfBirth,@Allergies,@Email)
+	    INSERT INTO Patient(PatientId, Id, FullName, PhoneNumber, MedicalHistory, Gender, Address, DateOfBirth, Allergies, Email)
+	    VALUES(@GeneratedPatientId, @Id, @FullName, @PhoneNumber, @MedicalHistory, @Gender, @Address, @DateOfBirth, @Allergies, @Email)
 	END
 END
 GO

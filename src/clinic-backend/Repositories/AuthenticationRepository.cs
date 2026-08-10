@@ -36,7 +36,7 @@ namespace Repositories
 
                     cmd.Parameters.Add("@Username", SqlDbType.NVarChar, 100).Value = request.Username;
                     cmd.Parameters.Add("@Password", SqlDbType.NVarChar, 100).Value = request.Password;
-                    cmd.Parameters.Add("@RoleId", SqlDbType.NVarChar, 10).Value = request.RoleId;
+                    cmd.Parameters.Add("@RoleId", SqlDbType.NVarChar, 10).Value = DTO_Role.UserRole.Patient;
                     cmd.Parameters.Add("@isActive", SqlDbType.Bit).Value = request.isActive;
 
                     conn.Open();

@@ -21,7 +21,7 @@ namespace Dtos
     {
         public required string Username { get; set; }
         public required string Password { get; set; }
-        public string RoleId { get; set; } = DTO_Role.UserRole.Patient;
+        public string? RoleId { get; set; }
         public bool isActive { get; set; } = true;
     }
 

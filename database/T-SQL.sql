@@ -294,57 +294,81 @@ BEGIN
     WHERE Id = @UserId
 END
 GO
-CREATE PROC sp_registerSchedule
-(
-    @DoctorId NVARCHAR(10),
+
+CREATE PROCEDURE sp_registerSchedule
+    @DoctorId NVARCHAR(10) = NULL,  
+    @UserId INT = NULL,             
     @Date DATE,
-    @DayOff NVARCHAR(500),     
-    @StartTime TIME(7),        
-    @EndTime TIME(7),          
-    @MaxSlots INT              
-)
+    @DayOff NVARCHAR(500),
+    @StartTime TIME(7),
+    @EndTime TIME(7),
+    @MaxSlots INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        BEGIN TRAN;
+        BEGIN TRANSACTION;
+
+        DECLARE @FinalDoctorId NVARCHAR(10) = @DoctorId;
+
+        IF @FinalDoctorId IS NULL AND @UserId IS NOT NULL
+        BEGIN
+            SELECT @FinalDoctorId = DoctorId 
+            FROM Doctor WITH (UPDLOCK, HOLDLOCK)
+            WHERE Id = @UserId;
+        END
+        ELSE IF @FinalDoctorId IS NOT NULL
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM Doctor WITH (UPDLOCK, HOLDLOCK) WHERE DoctorId = @FinalDoctorId)
+            BEGIN
+                SET @FinalDoctorId = NULL; -- Đánh dấu không tồn tại
+            END
+        END
+
+        IF @FinalDoctorId IS NULL
+        BEGIN
+            ROLLBACK TRANSACTION;
+            THROW 50002, 'DOCTOR_NOT_FOUND: Không tìm thấy thông tin bác sĩ hợp lệ.', 1;
+            RETURN;
+        END
+
+        IF @DayOff IS NOT NULL AND LTRIM(RTRIM(@DayOff)) <> N''
+        BEGIN
+            DECLARE @FormattedDate VARCHAR(10) = CONVERT(VARCHAR(10), @Date, 120);
+            
+            IF EXISTS (
+                SELECT 1 FROM STRING_SPLIT(@DayOff, ',') 
+                WHERE LTRIM(RTRIM(value)) = @FormattedDate
+            )
+            BEGIN
+                ROLLBACK TRANSACTION;
+                THROW 50001, 'DAYOFF_CONFLICT: Ngày đăng ký trùng với ngày nghỉ', 1;
+                RETURN;
+            END
+        END
 
         UPDATE Doctor
         SET DayOff = @DayOff
-        WHERE DoctorId = @DoctorId;
+        WHERE DoctorId = @FinalDoctorId;
 
-        IF EXISTS (
-            SELECT 1 
-            FROM TimeSlot
-            WHERE DoctorId = @DoctorId
-              AND [Date] = @Date
-              AND StartTime < @EndTime 
-              AND EndTime > @StartTime
-        )
+        INSERT INTO TimeSlot (TimeSlotId, DoctorId, StartTime, EndTime, MaxSlots, BookedSlots, Date)
+        VALUES (
+            'TS' + FORMAT(ISNULL((SELECT MAX(CAST(SUBSTRING(TimeSlotId, 3, LEN(TimeSlotId)) AS INT)) FROM TimeSlot WITH (UPDLOCK, HOLDLOCK)), 0) + 1, '00000'), 
+            @FinalDoctorId, 
+            @StartTime, 
+            @EndTime, 
+            @MaxSlots, 
+            0, 
+            @Date
+        );
 
-        -- 3. Tạo TimeSlotId theo ngày (Định dạng: YYMMDD + 4 số thứ tự, tổng 10 ký tự)
-        -- CONVERT style 12 sẽ trả về định dạng yymmdd (ví dụ: 260806)
-        DECLARE @DatePrefix NVARCHAR(6) = CONVERT(NVARCHAR(6), @Date, 12); 
-        DECLARE @NextNumber INT = 1;
-        DECLARE @GeneratedTimeSlotId NVARCHAR(10);
-
-        -- Lấy số thứ tự lớn nhất trong ngày đó, khóa dòng để an toàn trong đa luồng
-        SELECT @NextNumber = ISNULL(MAX(CAST(RIGHT(TimeSlotId, 4) AS INT)), 0) + 1
-        FROM dbo.TimeSlot WITH (UPDLOCK, HOLDLOCK)
-        WHERE TimeSlotId LIKE @DatePrefix + '%';
-
-        -- Ghép chuỗi YYMMDD với 4 số thứ tự (Ví dụ: 2608060001)
-        SET @GeneratedTimeSlotId = @DatePrefix + RIGHT('0000' + CAST(@NextNumber AS NVARCHAR(4)), 4);
-
-        INSERT INTO TimeSlot (TimeSlotId,DoctorId,[Date], StartTime, EndTime, MaxSlots, BookedSlots)
-        VALUES (@GeneratedTimeSlotId,@DoctorId,@Date, @StartTime, @EndTime, @MaxSlots, 0);
-
-        COMMIT TRAN;
+        COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
-            ROLLBACK TRAN;
+            ROLLBACK TRANSACTION;
         THROW;
     END CATCH
 END
+GO

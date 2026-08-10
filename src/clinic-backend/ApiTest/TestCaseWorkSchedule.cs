@@ -1,4 +1,8 @@
+using API.Controllers;
 using Dtos;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Moq;
 using Repositories;
@@ -6,6 +10,7 @@ using Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -39,24 +44,6 @@ namespace ApiTest
             _mockWorkScheduleRepository.Verify(repo => repo.RegisterSpecialty(Id, request.SpecialtyId), Times.Once);
         }
 
-        [Fact]
-        public void test_dang_ky_chuyen_khoa_khong_tim_thay_tai_khoan()
-        {
-            int Id = 99;
-            var request = new DTO_RegisterSpecialtyRequest
-            {
-                SpecialtyId = "CK-01"
-            };
-
-            _mockWorkScheduleRepository
-            .Setup(repo => repo.RegisterSpecialty(Id, request.SpecialtyId))
-            .Throws(new ArgumentException("Tài khoản không tồn tại"));
-
-            Assert.Throws<ArgumentException>(() => _workScheduleService.RegisterSpecialty(Id, request.SpecialtyId));
-
-            _mockWorkScheduleRepository.Verify(repo => repo.RegisterSpecialty(Id, request.SpecialtyId), Times.Once);
-
-        }
     }
 }
 

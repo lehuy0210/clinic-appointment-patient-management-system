@@ -1,3 +1,4 @@
+using Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using System;
@@ -41,7 +42,7 @@ namespace Repositories
 
         }
 
-        public async Task RegisterSchedule(string doctorId, DateOnly date, string? dayOff, TimeSpan startTime, TimeSpan endTime, int maxSlots)
+        public async Task RegisterSchedule(int? Id, string? doctorId,DateOnly date, string? dayOff, TimeSpan startTime, TimeSpan endTime, int maxSlots)
         {
             string nameProc = "sp_registerSchedule";
 
@@ -50,7 +51,8 @@ namespace Repositories
                     SqlCommand cmd = new SqlCommand(nameProc, conn);
                     cmd.CommandType = CommandType.StoredProcedure;
 
-                    cmd.Parameters.AddWithValue("@DoctorId", doctorId);
+                    cmd.Parameters.AddWithValue("@UserId", Id);
+                    cmd.Parameters.AddWithValue("@DoctorId", string.IsNullOrEmpty(doctorId) ? DBNull.Value : (object)doctorId);
                     cmd.Parameters.AddWithValue("@Date", date);
                     if (string.IsNullOrEmpty(dayOff))
                     {

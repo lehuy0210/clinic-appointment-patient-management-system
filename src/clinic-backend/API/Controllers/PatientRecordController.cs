@@ -21,12 +21,23 @@ namespace API.Controllers
         }
 
         [Authorize(Roles = "VT-03, VT-04")]
-        [HttpPut("{Id}")]
-        public async Task<IActionResult> SavePatientInfo([FromBody] DTO_SavePatientInfoRequest request)
+        [HttpPut("{Id?}")]
+        public async Task<IActionResult> SavePatientInfo(int? Id, [FromBody] DTO_SavePatientInfoRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             int currentUserId = Convert.ToInt32(userIdClaim);
+
+            int targetPatientId;
+
+            if(User.IsInRole("VT-04"))
+            {
+                targetPatientId = currentUserId;
+            }
+            else
+            {
+                targetPatientId = Id.Value;
+            }
 
 
             if (ModelState.IsValid == false)
@@ -39,7 +50,7 @@ namespace API.Controllers
                 throw new ArgumentException(errorMessage);
             }
             
-            await _patientRecordService.SavePatientInfo(currentUserId, request);
+            await _patientRecordService.SavePatientInfo(targetPatientId, request);
 
             var successResponse = new SuccessResponse
             {
@@ -49,7 +60,7 @@ namespace API.Controllers
                     Message = "Lưu thông tin thành công",
                     Details = new List<SuccessDetail>
             {
-                new SuccessDetail { Field = "Id", Issue = currentUserId.ToString() }
+                new SuccessDetail { Field = "Id", Issue = targetPatientId.ToString() }
             }
                 }
             };
@@ -80,14 +91,25 @@ namespace API.Controllers
         }
 
         [Authorize(Roles = "VT-03, VT-04")]
-        [HttpGet]
-        public async Task<IActionResult> GetPatientRecord()
+        [HttpGet("{Id?}")]
+        public async Task<IActionResult> GetPatientRecord(int? Id)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             int currentUserId = Convert.ToInt32(userIdClaim);
 
-            var response = await _patientRecordService.GetPatientRecord(currentUserId);
+            int targetPatientId;
+
+            if (User.IsInRole("VT-04"))
+            {
+                targetPatientId = currentUserId;
+            }
+            else
+            {
+                targetPatientId = Id.Value;
+            }
+
+            var response = await _patientRecordService.GetPatientRecord(targetPatientId);
 
             var successResponse = new SuccessResponse
             {
@@ -99,7 +121,7 @@ namespace API.Controllers
                     {
                         new SuccessDetail
                         {
-                            Field = "Id", Issue = currentUserId.ToString()
+                            Field = "Id", Issue = targetPatientId.ToString()
                         }
                     } 
                 },

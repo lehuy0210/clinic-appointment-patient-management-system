@@ -22,7 +22,7 @@ namespace Repositories
             connectionString = configuration.GetConnectionString("DefaultConnection")
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
-        public void RegisterSpecialty(int userId, string specialtyId)
+        public virtual void RegisterSpecialty(int userId, string specialtyId)
         {
             string nameProc = "sp_registerSpecialty";
             using (SqlConnection conn = new SqlConnection(connectionString))

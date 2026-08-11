@@ -1,7 +1,6 @@
 using BullMQ;
 using Dtos.Appointments;
 using Entities;
-using Repositories.Appointments;
 using StackExchangeRedis = StackExchange.Redis;
 using System;
 using System.Collections.Generic;

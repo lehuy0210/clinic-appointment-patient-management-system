@@ -477,3 +477,55 @@ BEGIN
     END CATCH
 END;
 GO
+CREATE VIEW view_AppointmentInfo
+AS
+SELECT 
+    AppointmentId,
+    PatientId,
+    StatusId,
+    TimeSlotId
+FROM Appointment;
+GO
+
+CREATE PROCEDURE sp_CancelAppointment
+    @AppointmentId NVARCHAR(10),
+    @PatientId NVARCHAR(10),
+    @TimeSlotId NVARCHAR(10),
+    @Id INT, 
+    @Content NVARCHAR(1000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        UPDATE Appointment
+        SET StatusId = 'S-05'
+        WHERE AppointmentId = @AppointmentId 
+          AND PatientId = @PatientId; 
+
+        UPDATE TimeSlot
+        SET BookedSlots = BookedSlots - 1
+        WHERE TimeSlotId = @TimeSlotId 
+          AND BookedSlots > 0;
+
+        DECLARE @NextLogNum INT = 1;
+        SELECT @NextLogNum = ISNULL(MAX(TRY_CAST(SUBSTRING(LogId, 5, LEN(LogId)) AS INT)), 0) + 1
+        FROM SystemLog WITH (UPDLOCK, HOLDLOCK) 
+        WHERE LogId LIKE 'LOG-%';
+        
+        DECLARE @NewLogId NVARCHAR(10) = 'LOG-' + CAST(@NextLogNum AS NVARCHAR(6));
+
+        INSERT INTO SystemLog (LogId, Id, Content, Timestamp)
+        VALUES (@NewLogId, @Id, @Content, SYSDATETIME());
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW; 
+    END CATCH
+END;
+GO

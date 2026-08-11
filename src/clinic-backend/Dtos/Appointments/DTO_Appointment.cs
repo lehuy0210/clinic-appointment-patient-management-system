@@ -33,4 +33,10 @@ namespace Dtos.Appointments
         public string StatusId { get; set; } = string.Empty;
         public string TimeSlotId { get; set; } = string.Empty;
     }
+    public class DTO_UpdateAppointmentRequest
+    {
+        public string OldAppointmentId { get; set; } = string.Empty;
+        public string PatientId { get; set; } = string.Empty;
+        public string NewTimeSlotId { get; set; } = string.Empty;
+    }
 }

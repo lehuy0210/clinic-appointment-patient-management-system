@@ -383,3 +383,96 @@ BEGIN
     END CATCH
 END
 GO
+CREATE PROCEDURE sp_BookingAppointment
+    @AppointmentId NVARCHAR(10),
+    @Id INT = NULL,                  
+    @FullName NVARCHAR(50) = NULL,        
+    @PhoneNumber NVARCHAR(15) = NULL,     
+    @Email NVARCHAR(100) = NULL,         
+    @Gender NVARCHAR(10) = NULL,      
+    @DateOfBirth DATE = NULL,         
+    @Address NVARCHAR(MAX) = NULL,   
+    @TimeSlotId NVARCHAR(10),
+    @StatusId NVARCHAR(10),              
+    @MedicalHistory NVARCHAR(100) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        DECLARE @ResolvedPatientId NVARCHAR(20);
+        
+        IF @Id IS NOT NULL AND @Id > 0
+        BEGIN
+            SELECT @ResolvedPatientId = p.PatientId 
+            FROM [User] u
+            INNER JOIN Patient p ON u.Id = p.Id
+            WHERE u.Id = @Id AND u.RoleId = 'VT-04';
+
+            IF @ResolvedPatientId IS NULL
+            BEGIN
+                THROW 50004, 'UNAUTHORIZED: Tai khoan khong co quyen dat lich hoac chua co ho so benh nhan.', 1;
+            END
+        END
+        ELSE
+        BEGIN
+            IF @PhoneNumber IS NULL OR LTRIM(RTRIM(@PhoneNumber)) = '' 
+               OR @FullName IS NULL OR LTRIM(RTRIM(@FullName)) = ''
+               OR @Email IS NULL OR LTRIM(RTRIM(@Email)) = ''
+            BEGIN
+                THROW 50003, 'MISSING_GUEST_INFO: Vui long cung cap Ho ten, SĐT va Email cho khach vang lai.', 1;
+            END
+
+            SELECT @ResolvedPatientId = PatientId 
+            FROM Patient 
+            WHERE PhoneNumber = @PhoneNumber;
+
+            IF @ResolvedPatientId IS NULL
+            BEGIN
+                INSERT INTO [User] (Username, Password, RoleId, IsActive)
+                VALUES (@PhoneNumber, @PhoneNumber, 'VT-04', 1);
+                
+                DECLARE @NewUserId INT = SCOPE_IDENTITY();
+                
+                DECLARE @NextPatientNum INT = 1;
+                
+                SELECT @NextPatientNum = ISNULL(MAX(TRY_CAST(SUBSTRING(PatientId, 4, LEN(PatientId)) AS INT)), 0) + 1
+                FROM Patient WITH (UPDLOCK, HOLDLOCK) 
+                WHERE PatientId LIKE 'BN-%';
+                
+                SET @ResolvedPatientId = 'BN-' + CAST(@NextPatientNum AS VARCHAR(10));
+                
+                INSERT INTO Patient (PatientId, Id, FullName, PhoneNumber, Email, Gender, DateOfBirth, Address, MedicalHistory)
+                VALUES (@ResolvedPatientId, @NewUserId, @FullName, @PhoneNumber, @Email, @Gender, @DateOfBirth, @Address, @MedicalHistory);
+            END
+        END
+
+        IF EXISTS (SELECT 1 FROM Appointment WHERE PatientId = @ResolvedPatientId AND TimeSlotId = @TimeSlotId)
+        BEGIN
+            THROW 50001, 'SHIFT_OVERLAP: Benh nhan da dat lich trong khung gio nay.', 1;
+        END
+
+        UPDATE TimeSlot
+        SET BookedSlots = BookedSlots + 1
+        WHERE TimeSlotId = @TimeSlotId 
+          AND BookedSlots < MaxSlots;
+
+        IF @@ROWCOUNT = 0
+        BEGIN
+            THROW 50002, 'FULL_SLOT: Khung gio da day', 1;
+        END
+
+        INSERT INTO Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
+        VALUES (@AppointmentId, @TimeSlotId, @ResolvedPatientId, @StatusId);
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW; 
+    END CATCH
+END;
+GO

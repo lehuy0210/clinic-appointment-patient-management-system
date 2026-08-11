@@ -391,10 +391,11 @@ CREATE PROCEDURE sp_BookingAppointment
     @Email NVARCHAR(100) = NULL,         
     @Gender NVARCHAR(10) = NULL,      
     @DateOfBirth DATE = NULL,         
-    @Address NVARCHAR(MAX) = NULL,   
+    @Address NVARCHAR(100) = NULL,   
     @TimeSlotId NVARCHAR(10),
     @StatusId NVARCHAR(10),              
-    @MedicalHistory NVARCHAR(100) = NULL
+    @MedicalHistory NVARCHAR(100) = NULL,
+    @GuestPasswordHash NVARCHAR(100) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -432,7 +433,7 @@ BEGIN
             IF @ResolvedPatientId IS NULL
             BEGIN
                 INSERT INTO [User] (Username, Password, RoleId, IsActive)
-                VALUES (@PhoneNumber, @PhoneNumber, 'VT-04', 1);
+                VALUES (@PhoneNumber, @GuestPasswordHash, 'VT-04', 1);
                 
                 DECLARE @NewUserId INT = SCOPE_IDENTITY();
                 

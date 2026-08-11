@@ -1,13 +1,22 @@
+using BullMQ;
 using Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Repositories;
+using Repositories.Appointments;
 using Services;
+using Services.Appointments;
+using StackExchange.Redis;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var redisConnectionString = builder.Configuration.GetConnectionString("Redis");
+var redisConnection = ConnectionMultiplexer.Connect(redisConnectionString);
+builder.Services.AddSingleton<IConnectionMultiplexer>(redisConnection);
 
 builder.Services.AddDbContext<ClinicDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -20,6 +29,8 @@ builder.Services.AddScoped<AccountManagementRepository>();
 builder.Services.AddScoped<AccountManagementService>();
 builder.Services.AddScoped<WorkScheduleRepository>();
 builder.Services.AddScoped<WorkScheduleService>();
+builder.Services.AddScoped<BookingAppointmentRepository>();
+builder.Services.AddScoped<BookingAppointmentService>();
 
 // Add services to the container.
 builder.Services.AddDistributedMemoryCache();

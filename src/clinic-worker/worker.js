@@ -1,4 +1,3 @@
-//Do AI sinh ra
 if (process.platform === "win32") {
     process.stdout.setDefaultEncoding("utf8");
     process.stderr.setDefaultEncoding("utf8");
@@ -8,6 +7,20 @@ const { Worker } = require("bullmq");
 const IORedis = require("ioredis");
 const sql = require("mssql/msnodesqlv8");
 const bcrypt = require("bcrypt");
+const winston = require("winston");
+
+const logger = winston.createLogger({
+    level: process.env.LOG_LEVEL || 'debug',
+    format: winston.format.combine(
+        winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+        winston.format.printf(({ timestamp, level, message }) => {
+            return `[${timestamp}] [${level.toUpperCase()}] ${message}`;
+        })
+    ),
+    transports: [
+        new winston.transports.Console()
+    ],
+});
 
 const connection = new IORedis({
     host: process.env.REDIS_HOST,
@@ -32,22 +45,19 @@ const dbConfig = {
 const poolPromise = new sql.ConnectionPool(dbConfig)
     .connect()
     .then((pool) => {
-        console.log("✅ Đã kết nối thành công tới SQL Server (Global Pool)!");
+        logger.info("✅ Đã kết nối thành công tới SQL Server (Global Pool)!");
         return pool;
     })
     .catch((err) => {
-        console.error("❌ Lỗi kết nối SQL Server lúc khởi động: ", err);
+        logger.error(`❌ Lỗi kết nối SQL Server lúc khởi động: ${err.message}`);
         process.exit(1);
     });
 
-console.log("🚀 Worker cho BullMQ đã khởi động! Đang chờ job...");
+logger.info("🚀 Worker cho BullMQ đã khởi động! Đang chờ job...");
 
 const worker = new Worker(
     "booking-queue",
     async (job) => {
-        console.log(`\n========================================`);
-        console.log(`[NHẬN JOB MỚI] Job ID: ${job.id}`);
-
         const {
             appointmentId,
             Id,
@@ -61,6 +71,8 @@ const worker = new Worker(
             dateOfBirth,
             address,
         } = job.data;
+
+        logger.info(`[Booking_Create] ⏳ Bắt đầu xử lý JobID: ${job.id} | AppointmentId: ${appointmentId || 'N/A'} | UserId: ${Id || 'Bệnh nhân đăng ký nhanh'}`);
 
         try {
             const pool = await poolPromise;
@@ -90,9 +102,11 @@ const worker = new Worker(
             return {
                 success: true,
                 message: `Ghi CSDL thành công! Id tài khoản: ${Id || "Đã có tài khoản"}`,
+                appointmentId: appointmentId,
+                userId: Id
             };
         } catch (err) {
-            console.error(`❌ Lỗi Database:`, err.message);
+            logger.error(`[Booking_Create] ❌ LỖI DB tại JobID: ${job.id} | AppointmentId: ${appointmentId || 'N/A'} | UserId: ${Id || 'Khách vãng lai'} | Chi tiết: ${err.message}`);
             throw err;
         }
     },
@@ -103,13 +117,17 @@ const worker = new Worker(
 );
 
 worker.on("completed", async (job, returnvalue) => {
-    console.log(`[JOB ${job.id}] ✅ HOÀN THÀNH: ${returnvalue.message}`);
+    logger.info(`[Booking_Create] ✅ HOÀN THÀNH JobID: ${job.id} | AppointmentId: ${returnvalue.appointmentId || 'N/A'} | UserId: ${returnvalue.userId || 'Khách vãng lai'}`);
     await connection.hset(`job-result:${job.id}`, "status", "SUCCESS", "message", returnvalue.message);
     await connection.expire(`job-result:${job.id}`, 30);
 });
 
 worker.on("failed", async (job, err) => {
-    console.log(`[JOB ${job.id || "UNKNOWN"}] ❌ THẤT BẠI: ${err.message}`);
+    const aptId = job?.data?.appointmentId || "N/A";
+    const uId = job?.data?.Id || "Bệnh nhân đăng ký nhanh";
+
+    logger.error(`[Booking_Create] 💥 THẤT BẠI JobID: ${job?.id || "UNKNOWN"} | AppointmentId: ${aptId} | UserId: ${uId} | Nguyên nhân: ${err.message}`);
+
     if (job && job.id) {
         await connection.hset(`job-result:${job.id}`, "status", "FAILED", "message", err.message);
         await connection.expire(`job-result:${job.id}`, 30);

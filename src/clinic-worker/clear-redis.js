@@ -1,5 +1,19 @@
 require('dotenv').config();
 const IORedis = require('ioredis');
+const winston = require('winston');
+
+const logger = winston.createLogger({
+    level: 'info',
+    format: winston.format.combine(
+        winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+        winston.format.printf(({ timestamp, level, message }) => {
+            return `[${timestamp}] [${level.toUpperCase()}] ${message}`;
+        })
+    ),
+    transports: [
+        new winston.transports.Console()
+    ],
+});
 
 const redis = new IORedis({
     host: process.env.REDIS_HOST,
@@ -7,10 +21,17 @@ const redis = new IORedis({
 });
 
 async function clearCache() {
-    console.log("Đang tiến hành dọn rác Redis...");
-    await redis.flushall();
-    console.log("✅ Đã xóa sạch toàn bộ rác trong Redis!");
-    process.exit(0);
+    try {
+        logger.info("Đang tiến hành dọn rác Redis...");
+
+        await redis.flushall();
+
+        logger.info("✅ Đã xóa sạch toàn bộ rác trong Redis!");
+        process.exit(0);
+    } catch (error) {
+        logger.error(`❌ Lỗi khi dọn rác Redis: ${error.message}`);
+        process.exit(1);
+    }
 }
 
 clearCache();

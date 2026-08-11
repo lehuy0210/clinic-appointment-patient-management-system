@@ -32,6 +32,8 @@ builder.Services.AddScoped<WorkScheduleService>();
 builder.Services.AddScoped<BookingAppointmentService>();
 builder.Services.AddScoped<CancelAppointmentService>();
 builder.Services.AddScoped<CancelAppointmentRepository>();
+builder.Services.AddScoped<UpdateAppointmentRepository>();
+builder.Services.AddScoped<UpdateAppointmentService>();
 
 // Add services to the container.
 builder.Services.AddDistributedMemoryCache();

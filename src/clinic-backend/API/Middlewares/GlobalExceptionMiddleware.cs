@@ -84,22 +84,34 @@ namespace API.Middlewares
                     errorCode = "NOT_FOUND";
                     message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
                 }
-                if (exception.Message.StartsWith("DUPLICATE_JOB:"))
+                else if (exception.Message.StartsWith("DUPLICATE_JOB:"))
                 {
                     statusCode = 409; 
                     errorCode = "DUPLICATE_JOB";
                     message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim(); 
                 }
-                if (exception.Message.StartsWith("DAYOFF_CONFLICT:"))
+                else if(exception.Message.StartsWith("DAYOFF_CONFLICT:"))
                 {
                     statusCode = 409;
                     errorCode = "DAYOFF_CONFLICT";
                     message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
                 }
-                if (exception.Message.StartsWith("ALREADY_CANCELED:"))
+                else if(exception.Message.StartsWith("ALREADY_CANCELED:"))
                 {
                     statusCode = 409;
                     errorCode = "ALREADY_CANCELED";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (exception.Message.StartsWith("DATABASE_ERROR:"))
+                {
+                    statusCode = 500;
+                    errorCode = "DATABASE_ERROR";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (exception.Message.StartsWith("TIME_OUT:"))
+                {
+                    statusCode = 408; 
+                    errorCode = "TIME_OUT";
                     message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
                 }
                 else

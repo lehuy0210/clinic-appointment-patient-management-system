@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Repositories;
+using Repositories.Appointments;
 using Services;
 using Services.Appointments;
 using StackExchange.Redis;
@@ -29,6 +30,8 @@ builder.Services.AddScoped<AccountManagementService>();
 builder.Services.AddScoped<WorkScheduleRepository>();
 builder.Services.AddScoped<WorkScheduleService>();
 builder.Services.AddScoped<BookingAppointmentService>();
+builder.Services.AddScoped<CancelAppointmentService>();
+builder.Services.AddScoped<CancelAppointmentRepository>();
 
 // Add services to the container.
 builder.Services.AddDistributedMemoryCache();

@@ -78,11 +78,29 @@ namespace API.Middlewares
             }
             else if (exception is ArgumentException || exception is InvalidOperationException)
             {
-                if (exception.Message.StartsWith("DAYOFF_CONFLICT:") || exception.Message.StartsWith("DUPLICATE_JOB:"))
+                if (exception.Message.StartsWith("NOT_FOUND:"))
+                {
+                    statusCode = 404;
+                    errorCode = "NOT_FOUND";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
+                }
+                if (exception.Message.StartsWith("DUPLICATE_JOB:"))
                 {
                     statusCode = 409; 
                     errorCode = "DUPLICATE_JOB";
                     message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim(); 
+                }
+                if (exception.Message.StartsWith("DAYOFF_CONFLICT:"))
+                {
+                    statusCode = 409;
+                    errorCode = "DAYOFF_CONFLICT";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
+                }
+                if (exception.Message.StartsWith("ALREADY_CANCELED:"))
+                {
+                    statusCode = 409;
+                    errorCode = "ALREADY_CANCELED";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
                 }
                 else
                 {

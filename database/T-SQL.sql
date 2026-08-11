@@ -322,7 +322,7 @@ BEGIN
         BEGIN
             IF NOT EXISTS (SELECT 1 FROM Doctor WITH (UPDLOCK, HOLDLOCK) WHERE DoctorId = @FinalDoctorId)
             BEGIN
-                SET @FinalDoctorId = NULL; -- Đánh dấu không tồn tại
+                SET @FinalDoctorId = NULL;
             END
         END
 
@@ -352,9 +352,20 @@ BEGIN
         SET DayOff = @DayOff
         WHERE DoctorId = @FinalDoctorId;
 
+        DECLARE @Prefix NVARCHAR(20) = @FinalDoctorId + 'TS';
+        DECLARE @PrefixLen INT = LEN(@Prefix);
+        DECLARE @NextSeq INT;
+        
+        SELECT @NextSeq = ISNULL(MAX(CAST(SUBSTRING(TimeSlotId, @PrefixLen + 1, 10) AS INT)), 0) + 1
+        FROM TimeSlot WITH (UPDLOCK, HOLDLOCK)
+        WHERE DoctorId = @FinalDoctorId 
+          AND TimeSlotId LIKE @Prefix + '%';
+
+        DECLARE @NewTimeSlotId NVARCHAR(20) = @Prefix + CAST(@NextSeq AS VARCHAR(10));
+
         INSERT INTO TimeSlot (TimeSlotId, DoctorId, StartTime, EndTime, MaxSlots, BookedSlots, Date)
         VALUES (
-            'TS' + FORMAT(ISNULL((SELECT MAX(CAST(SUBSTRING(TimeSlotId, 3, LEN(TimeSlotId)) AS INT)) FROM TimeSlot WITH (UPDLOCK, HOLDLOCK)), 0) + 1, '00000'), 
+            @NewTimeSlotId, 
             @FinalDoctorId, 
             @StartTime, 
             @EndTime, 

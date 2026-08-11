@@ -18,4 +18,19 @@ namespace Dtos.Appointments
 
         public string? Address { get; set; }
     }
+
+    public class DTO_CancelAppointmentRequest
+    {
+        public required string AppointmentId { get; set; }
+        public required string PatientId { get; set; }
+        public string? Content { get; set; }
+    }
+
+    public class DTO_AppointmentInfo
+    {
+        public string AppointmentId { get; set; } = string.Empty;
+        public string PatientId { get; set; } = string.Empty;
+        public string StatusId { get; set; } = string.Empty;
+        public string TimeSlotId { get; set; } = string.Empty;
+    }
 }

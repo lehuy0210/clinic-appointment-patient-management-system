@@ -57,6 +57,18 @@ namespace API.Middlewares
                     errorCode = DTO_ErrorCode.User_Already_Exists.ToString();
                     message = GetEnumDescription(DTO_ErrorCode.User_Already_Exists);
                 }
+                else if (sqlEx.Number == 50001 || errorCodeFromSql == 50001) 
+                {
+                    statusCode = 409;
+                    errorCode = "SHIFT_OVERLAP";
+                    message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (sqlEx.Number == 50002 || errorCodeFromSql == 50002) 
+                {
+                    statusCode = 409; 
+                    errorCode = "FULL_SLOT";
+                    message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
                 else
                 {
                     statusCode = (int)HttpStatusCode.BadRequest;
@@ -66,11 +78,11 @@ namespace API.Middlewares
             }
             else if (exception is ArgumentException || exception is InvalidOperationException)
             {
-                if (exception.Message.StartsWith("DAYOFF_CONFLICT:"))
+                if (exception.Message.StartsWith("DAYOFF_CONFLICT:") || exception.Message.StartsWith("DUPLICATE_JOB:"))
                 {
-                    statusCode = 409;
-                    errorCode = "DAYOFF_CONFLICT";
-                    message = exception.Message.Replace("DAYOFF_CONFLICT: ", "");
+                    statusCode = 409; 
+                    errorCode = "DUPLICATE_JOB";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim(); 
                 }
                 else
                 {

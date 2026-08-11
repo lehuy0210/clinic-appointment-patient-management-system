@@ -15,10 +15,12 @@ namespace Api.Controllers
     {
         private readonly BookingAppointmentService _bookingAppointmentService;
         private readonly CancelAppointmentService _serviceCancelAppointment;
-        public AppointmentController(BookingAppointmentService bookingAppointmentService, CancelAppointmentService cancelAppointmentService)
+        private readonly UpdateAppointmentService _serviceUpdateAppointment;
+        public AppointmentController(BookingAppointmentService bookingAppointmentService, CancelAppointmentService cancelAppointmentService, UpdateAppointmentService serviceUpdateAppointment)
         {
             _bookingAppointmentService = bookingAppointmentService;
             _serviceCancelAppointment = cancelAppointmentService;
+            _serviceUpdateAppointment = serviceUpdateAppointment;
         }
         [HttpPost]
         [AllowAnonymous]
@@ -78,5 +80,35 @@ namespace Api.Controllers
             return StatusCode(200, successResponse);
         }
 
+        [Authorize(Roles = "VT-03")]
+        [HttpPut("update")]
+        public async Task<IActionResult> UpdateBooking([FromBody] DTO_UpdateAppointmentRequest request)
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int currentUserId = 0;
+
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            {
+                currentUserId = parsedId;
+            }
+
+            var newAppointmentId = await _serviceUpdateAppointment.UpdateAppointment(request, currentUserId);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "UPDATE_APPOINTMENT_SUCCESS",
+                    Message = "Cập nhật lịch khám thành công.",
+                    Details = new List<SuccessDetail>
+                {
+                    new SuccessDetail { Field = "oldAppointmentId", Issue = request.OldAppointmentId },
+                    new SuccessDetail { Field = "newAppointmentId", Issue = newAppointmentId }
+                }
+                }
+            };
+
+            return StatusCode(200, successResponse);
+        }
     }
 }

@@ -57,7 +57,29 @@ namespace Services.Appointments
 
             await db.KeyDeleteAsync(resultKey);
 
-            return appointmentId;
+            int maxAttempts = 50;
+            int delayMs = 100;
+
+            for (int i = 0; i < maxAttempts; i++)
+            {
+                if (await db.KeyExistsAsync(resultKey))
+                {
+                    var status = await db.HashGetAsync(resultKey, "status");
+                    var message = await db.HashGetAsync(resultKey, "message");
+
+                    if (status == "SUCCESS")
+                    {
+                        return appointmentId;
+                    }
+                    else
+                    {
+                        throw new InvalidOperationException($"DATABASE_ERROR: {message}");
+                    }
+                }
+                await Task.Delay(delayMs);
+            }
+
+            throw new InvalidOperationException("TIME_OUT: Hệ thống đang bận, vui lòng thử lại sau.");
         }
     }
 }

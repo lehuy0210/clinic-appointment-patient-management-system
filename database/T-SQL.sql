@@ -529,3 +529,74 @@ BEGIN
     END CATCH
 END;
 GO
+
+CREATE PROCEDURE sp_UpdateAppointment
+    @OldAppointmentId NVARCHAR(10),
+    @PatientId NVARCHAR(10),
+    @NewTimeSlotId NVARCHAR(10),
+    @UpdatedBy INT, 
+    @NewAppointmentId NVARCHAR(10) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        DECLARE @OldStatusId NVARCHAR(10);
+        DECLARE @OldTimeSlotId NVARCHAR(10);
+
+        SELECT 
+            @OldStatusId = StatusId, 
+            @OldTimeSlotId = TimeSlotId
+        FROM dbo.Appointment 
+        WHERE AppointmentId = @OldAppointmentId AND PatientId = @PatientId;
+
+        IF @@ROWCOUNT = 0
+            THROW 50000, 'NOT_FOUND: Không tìm thấy lịch khám hoặc lịch không thuộc về bệnh nhân này.', 1;
+
+        IF LTRIM(RTRIM(@OldStatusId)) = 'S-05'
+            THROW 50000, 'ALREADY_CANCELED: Lịch khám cũ đã bị hủy, không thể cập nhật.', 1;
+
+        DECLARE @BookedSlots INT;
+        DECLARE @MaxSlots INT;
+
+        SELECT @BookedSlots = BookedSlots, @MaxSlots = MaxSlots
+        FROM dbo.TimeSlot 
+        WHERE TimeSlotId = @NewTimeSlotId;
+
+        IF @BookedSlots >= @MaxSlots
+            THROW 50002, 'FULL_SLOT: Khung giờ chọn mới đã kín lượt khám, vui lòng chọn giờ khác.', 1;
+
+        UPDATE dbo.Appointment 
+        SET StatusId = 'S-05' 
+        WHERE AppointmentId = @OldAppointmentId;
+
+        UPDATE dbo.TimeSlot 
+        SET BookedSlots = BookedSlots - 1 
+        WHERE TimeSlotId = @OldTimeSlotId AND BookedSlots > 0;
+
+        SET @NewAppointmentId = LEFT('APT' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+        
+        INSERT INTO dbo.Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
+        VALUES (@NewAppointmentId, @NewTimeSlotId, @PatientId, 'S-01');
+
+        UPDATE dbo.TimeSlot 
+        SET BookedSlots = BookedSlots + 1 
+        WHERE TimeSlotId = @NewTimeSlotId;
+
+        DECLARE @LogId NVARCHAR(10) = LEFT('LOG' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+        DECLARE @LogContent NVARCHAR(1000) = N'Cập nhật lịch khám từ ' + @OldAppointmentId + N' sang ' + @NewAppointmentId;
+
+        INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
+        VALUES (@LogId, @UpdatedBy, @LogContent, SYSDATETIME());
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 
+            ROLLBACK TRANSACTION;
+        
+        THROW;
+    END CATCH
+END

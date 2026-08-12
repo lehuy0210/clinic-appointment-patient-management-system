@@ -16,13 +16,12 @@ namespace Services.Appointments
             _repositoryConfirmAppointment = repositoryConfirmAppointment;
         }
 
-        public async Task ConfirmAppointment(DTO_ConfirmAppointmentRequest request, int currentUserId, string currentDoctorId)
+        public async Task ConfirmAppointment(DTO_ConfirmAppointmentRequest request, int currentUserId)
         {
             await _repositoryConfirmAppointment.ConfirmAppointment(
             request.AppointmentId,
             request.NewStatusId,
-            currentUserId,
-            currentDoctorId
+            currentUserId
             );
         }
     }

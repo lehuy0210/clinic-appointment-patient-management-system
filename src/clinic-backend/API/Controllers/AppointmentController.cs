@@ -126,13 +126,7 @@ namespace Api.Controllers
                 currentUserId = parsedId;
             }
 
-            string doctorIdClaim = "";
-            if (User.IsInRole("VT-02"))
-            {
-                doctorIdClaim = User.FindFirst("doctorId")?.Value ?? "";
-            }
-
-            await _serviceConfirmAppointment.ConfirmAppointment(request, currentUserId, doctorIdClaim);
+            await _serviceConfirmAppointment.ConfirmAppointment(request, currentUserId);
 
             string responseMessage = "";
             if (User.IsInRole("VT-03"))

@@ -668,3 +668,57 @@ BEGIN
         THROW;
     END CATCH
 END
+GO
+CREATE PROCEDURE sp_CreateExaminationForm
+    @AppointmentId NVARCHAR(10),
+    @Diagnosis NVARCHAR(100),
+    @LabTestRequest NVARCHAR(100) = NULL,
+    @LabTestResult NVARCHAR(100) = NULL,
+    @UserId INT, 
+    @NewFormId NVARCHAR(10) OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        DECLARE @CurrentDoctorId NVARCHAR(10);
+        SELECT @CurrentDoctorId = DoctorId FROM dbo.Doctor WHERE Id = @UserId;
+        
+        IF @CurrentDoctorId IS NULL 
+            THROW 50000, 'UNAUTHORIZED_DOCTOR: Tài khoản này chưa được liên kết với hồ sơ bác sĩ.', 1;
+
+        DECLARE @ApptDoctorId NVARCHAR(10);
+        DECLARE @CurrentStatusId NVARCHAR(10);
+        
+        SELECT 
+            @ApptDoctorId = LTRIM(RTRIM(t.DoctorId)), 
+            @CurrentStatusId = LTRIM(RTRIM(a.StatusId))
+        FROM dbo.Appointment a 
+        INNER JOIN dbo.TimeSlot t ON a.TimeSlotId = t.TimeSlotId
+        WHERE a.AppointmentId = @AppointmentId;
+
+        IF @@ROWCOUNT = 0 
+            THROW 50000, 'NOT_FOUND: Không tìm thấy lịch khám trong hệ thống.', 1;
+            
+        IF @CurrentStatusId = 'S-01' 
+            THROW 50000, 'INVALID_STATUS: Lịch khám chưa được xác nhận, không thể ghi phiếu khám.', 1;
+            
+        IF @ApptDoctorId <> @CurrentDoctorId 
+            THROW 50000, 'UNAUTHORIZED_DOCTOR: Bạn không được phép ghi phiếu khám cho bệnh nhân của bác sĩ khác.', 1;
+
+        SET @NewFormId = LEFT('EXM' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+
+        INSERT INTO dbo.ExaminationForm (FormId, AppointmentId, Diagnosis, LabTestRequest, LabTestResult)
+        VALUES (@NewFormId, @AppointmentId, @Diagnosis, @LabTestRequest, @LabTestResult);
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO

@@ -31,9 +31,7 @@ namespace Repositories.Appointments
                 cmd.Parameters.AddWithValue("@AppointmentId", appointmentId);
                 cmd.Parameters.AddWithValue("@NewStatusId", newStatusId);
                 cmd.Parameters.AddWithValue("@UpdatedBy", updatedBy);
-
-                cmd.Parameters.Add("@CurrentDoctorId", System.Data.SqlDbType.NVarChar, 10).Value = string.IsNullOrEmpty(currentDoctorId) ? DBNull.Value : currentDoctorId;
-
+         
                 await conn.OpenAsync();
                 await cmd.ExecuteNonQueryAsync();
 

@@ -604,14 +604,16 @@ GO
 CREATE PROCEDURE sp_ConfirmAppointment
     @AppointmentId NVARCHAR(10),
     @NewStatusId NVARCHAR(10),
-    @UpdatedBy INT,
-    @CurrentDoctorId NVARCHAR(10) = NULL
+    @UpdatedBy INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        DECLARE @CurrentDoctorId NVARCHAR(10);
+        SELECT @CurrentDoctorId = LTRIM(RTRIM(DoctorId)) FROM dbo.Doctor WHERE Id = @UpdatedBy;
 
         DECLARE @OldStatusId NVARCHAR(10);
         DECLARE @ApptDoctorId NVARCHAR(10);

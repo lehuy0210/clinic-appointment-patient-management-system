@@ -600,3 +600,71 @@ BEGIN
         THROW;
     END CATCH
 END
+GO
+CREATE PROCEDURE sp_ConfirmAppointment
+    @AppointmentId NVARCHAR(10),
+    @NewStatusId NVARCHAR(10),
+    @UpdatedBy INT,
+    @CurrentDoctorId NVARCHAR(10) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        DECLARE @OldStatusId NVARCHAR(10);
+        DECLARE @ApptDoctorId NVARCHAR(10);
+
+        SELECT 
+            @OldStatusId = LTRIM(RTRIM(a.StatusId)),
+            @ApptDoctorId = LTRIM(RTRIM(t.DoctorId))
+        FROM dbo.Appointment a
+        LEFT JOIN dbo.TimeSlot t ON a.TimeSlotId = t.TimeSlotId
+        WHERE a.AppointmentId = @AppointmentId;
+
+        IF @@ROWCOUNT = 0
+            THROW 50000, 'NOT_FOUND: Không tìm thấy lịch khám trong hệ thống.', 1;
+
+        SET @NewStatusId = LTRIM(RTRIM(@NewStatusId));
+
+        IF @NewStatusId = 'S-02'
+        BEGIN
+            IF @OldStatusId <> 'S-01'
+                THROW 50000, 'INVALID_STATUS: Lịch khám phải ở trạng thái [Chờ xác nhận] mới có thể chuyển sang [Đã xác nhận].', 1;
+        END
+        
+        ELSE IF @NewStatusId = 'S-03'
+        BEGIN
+            IF @OldStatusId <> 'S-02'
+                THROW 50000, 'INVALID_STATUS: Lịch khám phải ở trạng thái [Đã xác nhận] mới có thể chuyển sang [Đã khám].', 1;
+            
+            IF @CurrentDoctorId IS NOT NULL AND @CurrentDoctorId <> '' AND @ApptDoctorId <> @CurrentDoctorId
+                THROW 50000, 'UNAUTHORIZED_DOCTOR: Bạn không được phép cập nhật lịch hẹn của bác sĩ khác.', 1;
+        END
+
+        ELSE IF @NewStatusId = 'S-04'
+        BEGIN
+            IF @OldStatusId <> 'S-03'
+                THROW 50000, 'INVALID_STATUS: Lịch khám phải ở trạng thái [Đã khám] mới có thể chuyển sang [Hoàn tất].', 1;
+        END
+
+        UPDATE dbo.Appointment
+        SET StatusId = @NewStatusId
+        WHERE AppointmentId = @AppointmentId;
+
+        DECLARE @LogId NVARCHAR(10) = LEFT('LOG' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+        DECLARE @LogContent NVARCHAR(1000) = N'Chuyển trạng thái lịch ' + @AppointmentId + N' từ ' + @OldStatusId + N' sang ' + @NewStatusId;
+
+        INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
+        VALUES (@LogId, @UpdatedBy, @LogContent, SYSDATETIME());
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 
+            ROLLBACK TRANSACTION;
+        
+        THROW;
+    END CATCH
+END

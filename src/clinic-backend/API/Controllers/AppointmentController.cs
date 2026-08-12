@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Services.Appointments;
 using System.Security.Claims;
+using static Dtos.DTO_Role;
 
 namespace Api.Controllers
 {
@@ -16,11 +17,13 @@ namespace Api.Controllers
         private readonly BookingAppointmentService _bookingAppointmentService;
         private readonly CancelAppointmentService _serviceCancelAppointment;
         private readonly UpdateAppointmentService _serviceUpdateAppointment;
-        public AppointmentController(BookingAppointmentService bookingAppointmentService, CancelAppointmentService cancelAppointmentService, UpdateAppointmentService serviceUpdateAppointment)
+        private readonly ConfirmAppointmentService _serviceConfirmAppointment;
+        public AppointmentController(BookingAppointmentService bookingAppointmentService, CancelAppointmentService cancelAppointmentService, UpdateAppointmentService serviceUpdateAppointment, ConfirmAppointmentService serviceConfirmAppointment)
         {
             _bookingAppointmentService = bookingAppointmentService;
             _serviceCancelAppointment = cancelAppointmentService;
             _serviceUpdateAppointment = serviceUpdateAppointment;
+            _serviceConfirmAppointment = serviceConfirmAppointment;
         }
         [HttpPost]
         [AllowAnonymous]
@@ -105,6 +108,53 @@ namespace Api.Controllers
                     new SuccessDetail { Field = "oldAppointmentId", Issue = request.OldAppointmentId },
                     new SuccessDetail { Field = "newAppointmentId", Issue = newAppointmentId }
                 }
+                }
+            };
+
+            return StatusCode(200, successResponse);
+        }
+
+        [Authorize(Roles = "VT-02, VT-03")]
+        [HttpPatch]
+        public async Task<IActionResult> ConfirmAppointment([FromBody] DTO_ConfirmAppointmentRequest request)
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int currentUserId = 0;
+
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            {
+                currentUserId = parsedId;
+            }
+
+            string doctorIdClaim = "";
+            if (User.IsInRole("VT-02"))
+            {
+                doctorIdClaim = User.FindFirst("doctorId")?.Value ?? "";
+            }
+
+            await _serviceConfirmAppointment.ConfirmAppointment(request, currentUserId, doctorIdClaim);
+
+            string responseMessage = "";
+            if (User.IsInRole("VT-03"))
+            {
+                responseMessage = "Xác nhận lịch hẹn thành công.";
+            }
+            else if (User.IsInRole("VT-02"))
+            {
+                responseMessage = "Xác nhận lịch khám thành công.";
+            }
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "CONFIRM_APPOINTMENT_SUCCESS",
+                    Message = responseMessage,
+                    Details = new List<SuccessDetail>
+            {
+                new SuccessDetail { Field = "appointmentId", Issue = request.AppointmentId },
+                new SuccessDetail { Field = "newStatusId", Issue = request.NewStatusId }
+            }
                 }
             };
 

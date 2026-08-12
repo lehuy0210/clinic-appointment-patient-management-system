@@ -7,8 +7,10 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Repositories;
 using Repositories.Appointments;
+using Repositories.Examinations;
 using Services;
 using Services.Appointments;
+using Services.Examinations;
 using StackExchange.Redis;
 using System.Text;
 
@@ -36,6 +38,8 @@ builder.Services.AddScoped<UpdateAppointmentRepository>();
 builder.Services.AddScoped<UpdateAppointmentService>();
 builder.Services.AddScoped<ConfirmAppointmentRepository>();
 builder.Services.AddScoped<ConfirmAppointmentService>();
+builder.Services.AddScoped<CreateExaminationFormRepository>();
+builder.Services.AddScoped<CreateExaminationFormService>();
 
 // Add services to the container.
 builder.Services.AddDistributedMemoryCache();

@@ -423,7 +423,7 @@ BEGIN
                OR @FullName IS NULL OR LTRIM(RTRIM(@FullName)) = ''
                OR @Email IS NULL OR LTRIM(RTRIM(@Email)) = ''
             BEGIN
-                THROW 50003, 'MISSING_GUEST_INFO: Vui long cung cap Ho ten, SĐT va Email cho khach vang lai.', 1;
+                THROW 50003, 'MISSING_GUEST_INFO: Vui long cung cap Ho ten, SĐT va Email cho benh nhan dang ky nhanh.', 1;
             END
 
             SELECT @ResolvedPatientId = PatientId 

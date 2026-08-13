@@ -44,6 +44,43 @@ namespace ApiTest
             _mockWorkScheduleRepository.Verify(repo => repo.RegisterSpecialty(Id, request.SpecialtyId), Times.Once);
         }
 
+        [Fact]
+        public async Task test_dang_ky_lich_lam_viec_thanh_cong()
+        {
+            int? userId = 15;
+            var request = new DTO_WorkScheduleRequest
+            {
+                DoctorId = "BS-01",
+                Date = new DateOnly(2026, 8, 20),
+                DayOff = "",
+                StartTime = new TimeOnly(8, 0, 0),
+                EndTime = new TimeOnly(11, 0, 0),
+                MaxSlots = 20
+            };
+
+            _mockWorkScheduleRepository
+                .Setup(repo => repo.RegisterSchedule(
+                    userId,
+                    request.DoctorId,
+                    request.Date,
+                    It.IsAny<string>(), 
+                    request.StartTime,
+                    request.EndTime,
+                    request.MaxSlots))
+                .Returns(Task.CompletedTask);
+
+            await _workScheduleService.RegisterSchedule(userId, request);
+
+            _mockWorkScheduleRepository.Verify(repo => repo.RegisterSchedule(
+                    userId,
+                    request.DoctorId,
+                    request.Date,
+                    It.IsAny<string>(),
+                    request.StartTime,
+                    request.EndTime,
+                    request.MaxSlots), Times.Once);
+        }
+
     }
 }
 

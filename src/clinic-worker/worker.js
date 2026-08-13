@@ -1,3 +1,4 @@
+//Hàm do AI sinh ra
 if (process.platform === "win32") {
     process.stdout.setDefaultEncoding("utf8");
     process.stderr.setDefaultEncoding("utf8");
@@ -46,7 +47,7 @@ const dbConfig = {
 const poolPromise = new sql.ConnectionPool(dbConfig)
     .connect()
     .then((pool) => {
-        logger.info("✅ Đã kết nối thành công tới SQL Server (Global Pool)!");
+        logger.info("✅ Đã kết nối thành công tới SQL Server");
         return pool;
     })
     .catch((err) => {
@@ -78,7 +79,7 @@ app.post("/api/internal/enqueue", async (req, res) => {
 
 const PORT = process.env.PORT;
 app.listen(PORT, () => {
-    logger.info(`🛡️ API nội bộ đang chạy tại port ${PORT} (Sẵn sàng nhận lệnh từ C#)`);
+    logger.info(`🛡️ API nội bộ đang chạy tại port ${PORT}`);
 });
 
 

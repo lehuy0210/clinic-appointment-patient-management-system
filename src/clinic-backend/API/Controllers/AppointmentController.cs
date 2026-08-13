@@ -18,12 +18,14 @@ namespace Api.Controllers
         private readonly CancelAppointmentService _serviceCancelAppointment;
         private readonly UpdateAppointmentService _serviceUpdateAppointment;
         private readonly ConfirmAppointmentService _serviceConfirmAppointment;
-        public AppointmentController(BookingAppointmentService bookingAppointmentService, CancelAppointmentService cancelAppointmentService, UpdateAppointmentService serviceUpdateAppointment, ConfirmAppointmentService serviceConfirmAppointment)
+        private readonly GetPatientAppointmentService _serviceGetPatientAppointment;
+        public AppointmentController(BookingAppointmentService bookingAppointmentService, CancelAppointmentService cancelAppointmentService, UpdateAppointmentService serviceUpdateAppointment, ConfirmAppointmentService serviceConfirmAppointment, GetPatientAppointmentService serviceGetPatientAppointment)
         {
             _bookingAppointmentService = bookingAppointmentService;
             _serviceCancelAppointment = cancelAppointmentService;
             _serviceUpdateAppointment = serviceUpdateAppointment;
             _serviceConfirmAppointment = serviceConfirmAppointment;
+            _serviceGetPatientAppointment = serviceGetPatientAppointment;
         }
         [HttpPost]
         [AllowAnonymous]
@@ -153,6 +155,40 @@ namespace Api.Controllers
             };
 
             return StatusCode(200, successResponse);
+        }
+
+        [Authorize(Roles = "VT-04")]
+        [HttpGet]
+        public async Task<IActionResult> GetPatientAppointment()
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int currentUserId = 0;
+
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            {
+                currentUserId = parsedId;
+            }
+
+            var appointment = await _serviceGetPatientAppointment.GetPatientAppointment(currentUserId);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_PATIENT_APPOINTMENT_SUCCESS",
+                    Message = "Lấy thông tin lịch khám thành công",
+                    Details = new List<SuccessDetail>
+                    {
+                        new SuccessDetail
+                        {
+                            Field = "Id", Issue = currentUserId.ToString()
+                        }
+                    }
+                },
+                DataReponse = appointment
+            };
+            return StatusCode(200, successResponse);
+
         }
     }
 }

@@ -49,6 +49,8 @@ builder.Services.AddScoped<CreatePrescriptionService>();
 builder.Services.AddScoped<GetExaminationFormRepository>();
 builder.Services.AddScoped<GetExaminationFormService>();
 
+builder.Services.AddHttpClient();
+
 // Add services to the container.
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>

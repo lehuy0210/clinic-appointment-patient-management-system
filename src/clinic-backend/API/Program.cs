@@ -8,9 +8,11 @@ using Microsoft.OpenApi.Models;
 using Repositories;
 using Repositories.Appointments;
 using Repositories.Examinations;
+using Repositories.Prescriptions;
 using Services;
 using Services.Appointments;
 using Services.Examinations;
+using Services.Prescriptions;
 using StackExchange.Redis;
 using System.Text;
 
@@ -42,6 +44,8 @@ builder.Services.AddScoped<CreateExaminationFormRepository>();
 builder.Services.AddScoped<CreateExaminationFormService>();
 builder.Services.AddScoped<GetPatientAppointmentRepository>();
 builder.Services.AddScoped<GetPatientAppointmentService>();
+builder.Services.AddScoped<CreatePrescriptionRepository>();
+builder.Services.AddScoped<CreatePrescriptionService>();
 
 // Add services to the container.
 builder.Services.AddDistributedMemoryCache();

@@ -67,7 +67,8 @@ builder.Services.AddControllers()
     });
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");
-var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]) ?? throw new InvalidOperationException("Key bí mật của JWT không tìm thấy ."); ;
+var jwtKey = jwtSettings["Key"] ?? throw new InvalidOperationException("Key bí mật của JWT không tìm thấy.");
+var key = Encoding.UTF8.GetBytes(jwtKey);
 
 builder.Services.AddAuthentication(options =>
 {

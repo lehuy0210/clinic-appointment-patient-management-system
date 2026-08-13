@@ -80,5 +80,48 @@ namespace ApiTest
             Assert.NotNull(result);
             Assert.StartsWith("APT", result);
         }
+
+        [Fact]
+        public async Task test_dat_lich_nhanh_thanh_cong()
+        {
+            int? userId = null;
+            var request = new DTO_AppointmentRequest
+            {
+                TimeSlotId = "BS-1TS2",
+                FullName = "Nguyen Van FFF",
+                PhoneNumber = "1112345633",
+                Email = "nguyenvanfff@gmail.com",
+                Gender = "Nam",
+                DateOfBirth = new DateOnly(2001, 12, 31),
+                Address = "123 duong ABC quan XYZ tp XXX",
+                MedicalHistory = "Ho 3 ngay lien tuc"
+            };
+
+            _mockHttpMessageHandler
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>()
+                )
+                .ReturnsAsync(new HttpResponseMessage
+                {
+                    StatusCode = HttpStatusCode.OK,
+                    Content = new StringContent("{\"status\":\"ok\"}")
+                });
+
+            _mockDatabase
+                .Setup(db => db.KeyExistsAsync(It.IsAny<RedisKey>(), CommandFlags.None))
+                .ReturnsAsync(true);
+
+            _mockDatabase
+                .Setup(db => db.HashGetAsync(It.IsAny<RedisKey>(), "status", CommandFlags.None))
+                .ReturnsAsync("SUCCESS");
+
+            var result = await _bookingService.EnqueueOrExecuteBooking(userId, request);
+
+            Assert.NotNull(result);
+            Assert.StartsWith("APT", result);
+        }
     }
 }

@@ -1,10 +1,9 @@
-using BullMQ;
 using Dtos.Appointments;
-using Entities;
-using StackExchangeRedis = StackExchange.Redis;
+using Microsoft.Extensions.Configuration;
+using StackExchange.Redis; 
 using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Net.Http.Json;
+using System.Reflection.Metadata;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -13,15 +12,23 @@ namespace Services.Appointments
 {
     public class BookingAppointmentService
     {
-        private readonly StackExchangeRedis.IConnectionMultiplexer _redis;
+        private readonly IConnectionMultiplexer _redis;
+        private readonly IConfiguration _configuration;
 
-        public BookingAppointmentService(StackExchangeRedis.IConnectionMultiplexer redis)
+        public BookingAppointmentService(IConnectionMultiplexer redis, IConfiguration configuration)
         {
             _redis = redis;
+            _configuration = configuration;
         }
 
+        //Hàm do AI sinh ra
         public async Task<string> EnqueueOrExecuteBooking(int? userId, DTO_AppointmentRequest request)
         {
+            if (request == null)
+            {
+                throw new ArgumentNullException(nameof(request), "Dữ liệu request từ Controller đang bị null!");
+            }
+
             string appointmentId = $"APT{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
             string jobId = $"booking-slot-{request.TimeSlotId}-{Guid.NewGuid()}";
 
@@ -36,26 +43,35 @@ namespace Services.Appointments
                 phoneNumber = request.PhoneNumber ?? string.Empty,
                 email = request.Email ?? string.Empty,
                 gender = request.Gender ?? string.Empty,
-                dateOfBirth = request.DateOfBirth?.ToString("yyyy-MM-dd") ?? string.Empty,
+                dateOfBirth = request.DateOfBirth?.ToString("yyyy-MM-dd"),
                 address = request.Address ?? string.Empty
             };
 
-            var db = _redis.GetDatabase();
-            string queueName = "booking-queue";
-            string hashKey = $"bull:{queueName}:{jobId}";
-            string resultKey = $"job-result:{jobId}";
+            string nodeBaseUrl = _configuration["WorkerConfig:InternalNodeUrl"]
+                ?? throw new InvalidOperationException("Thiếu cấu hình WorkerConfig:InternalNodeUrl ở appsettings");
 
-            await db.HashSetAsync(hashKey, new StackExchangeRedis.HashEntry[]
+            using (var httpClient = new HttpClient())
             {
-                new StackExchangeRedis.HashEntry("name", "process-booking"),
-                new StackExchangeRedis.HashEntry("data", JsonSerializer.Serialize(jobData)),
-                new StackExchangeRedis.HashEntry("opts", "{}"),
-                new StackExchangeRedis.HashEntry("timestamp", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
-            });
+                var requestUri = new Uri(new Uri(nodeBaseUrl), "api/internal/enqueue");
 
-            await db.ListRightPushAsync($"bull:{queueName}:wait", jobId);
+                var payload = new { JobId = jobId, Data = jobData };
+                var content = new StringContent(
+                    JsonSerializer.Serialize(payload),
+                    Encoding.UTF8,
+                    "application/json"
+                );
 
-            await db.KeyDeleteAsync(resultKey);
+                var response = await httpClient.PostAsync(requestUri, content);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    string errorDetails = await response.Content.ReadAsStringAsync();
+                    throw new Exception($"NODE_WORKER_ERROR (Status {response.StatusCode}): {errorDetails}");
+                }
+            }
+
+            var db = _redis.GetDatabase();
+            string resultKey = $"job-result:{jobId}";
 
             int maxAttempts = 50;
             int delayMs = 100;
@@ -64,8 +80,8 @@ namespace Services.Appointments
             {
                 if (await db.KeyExistsAsync(resultKey))
                 {
-                    var status = await db.HashGetAsync(resultKey, "status");
-                    var message = await db.HashGetAsync(resultKey, "message");
+                    string? status = (string?)await db.HashGetAsync(resultKey, "status");
+                    string? message = (string?)await db.HashGetAsync(resultKey, "message");
 
                     if (status == "SUCCESS")
                     {

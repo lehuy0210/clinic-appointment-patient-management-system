@@ -46,6 +46,8 @@ builder.Services.AddScoped<GetPatientAppointmentRepository>();
 builder.Services.AddScoped<GetPatientAppointmentService>();
 builder.Services.AddScoped<CreatePrescriptionRepository>();
 builder.Services.AddScoped<CreatePrescriptionService>();
+builder.Services.AddScoped<GetExaminationFormRepository>();
+builder.Services.AddScoped<GetExaminationFormService>();
 
 // Add services to the container.
 builder.Services.AddDistributedMemoryCache();

@@ -36,6 +36,10 @@ namespace API.Controllers
             }
             else
             {
+                if (!Id.HasValue)
+                {
+                    throw new ArgumentException("ID bệnh nhân không được để trống.");
+                }
                 targetPatientId = Id.Value;
             }
 
@@ -106,6 +110,10 @@ namespace API.Controllers
             }
             else
             {
+                if (!Id.HasValue)
+                {
+                    throw new ArgumentException("ID bệnh nhân không được để trống.");
+                }
                 targetPatientId = Id.Value;
             }
 

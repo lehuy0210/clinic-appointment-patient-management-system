@@ -393,7 +393,7 @@ CREATE PROCEDURE sp_BookingAppointment
     @DateOfBirth DATE = NULL,         
     @Address NVARCHAR(100) = NULL,   
     @TimeSlotId NVARCHAR(10),
-    @StatusId NVARCHAR(10),              
+    @StatusId NVARCHAR(10),             
     @MedicalHistory NVARCHAR(100) = NULL,
     @GuestPasswordHash NVARCHAR(100) = NULL
 AS
@@ -411,14 +411,15 @@ BEGIN
             FROM [User] u
             INNER JOIN Patient p ON u.Id = p.Id
             WHERE u.Id = @Id AND u.RoleId = 'VT-04';
-
-            IF @ResolvedPatientId IS NULL
-            BEGIN
-                THROW 50004, 'UNAUTHORIZED: Tai khoan khong co quyen dat lich hoac chua co ho so benh nhan.', 1;
-            END
         END
-        ELSE
+
+        IF @ResolvedPatientId IS NULL
         BEGIN
+            IF @Id IS NOT NULL AND @Id > 0
+            BEGIN
+                THROW 50004, 'UNAUTHORIZED: Tai khoan da dang nhap nhung chua co ho so benh nhan (Patient).', 1;
+            END
+
             IF @PhoneNumber IS NULL OR LTRIM(RTRIM(@PhoneNumber)) = '' 
                OR @FullName IS NULL OR LTRIM(RTRIM(@FullName)) = ''
                OR @Email IS NULL OR LTRIM(RTRIM(@Email)) = ''
@@ -432,6 +433,9 @@ BEGIN
 
             IF @ResolvedPatientId IS NULL
             BEGIN
+                IF @GuestPasswordHash IS NULL 
+                    SET @GuestPasswordHash = 'DEFAULT_HASH_AWAITING_REPLACE'; 
+
                 INSERT INTO [User] (Username, Password, RoleId, IsActive)
                 VALUES (@PhoneNumber, @GuestPasswordHash, 'VT-04', 1);
                 

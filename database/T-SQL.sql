@@ -767,7 +767,7 @@ END
 GO
 CREATE PROCEDURE sp_CreatePrescription
     @FormId NVARCHAR(10),
-    @DoctorId INT, 
+    @UserId INT, 
     @Medicines dbo.PrescriptionDetailType READONLY
 AS
 BEGIN
@@ -780,7 +780,14 @@ BEGIN
             THROW 50004, 'INVALID_QUANTITY: Số lượng thuốc kê đơn bắt buộc phải lớn hơn 0!', 1;
         END
 
-        IF NOT EXISTS (SELECT 1 FROM dbo.ExaminationForm WHERE FormId = @FormId AND DoctorId = @DoctorId)
+        IF NOT EXISTS (
+            SELECT 1 
+            FROM dbo.ExaminationForm ef
+            INNER JOIN dbo.Appointment a ON ef.AppointmentId = a.AppointmentId
+            INNER JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId -- Giả định bảng TimeSlot chứa DoctorId
+            INNER JOIN dbo.Doctor d ON ts.DoctorId = d.DoctorId
+            WHERE ef.FormId = @FormId AND d.Id = @UserId
+        )
         BEGIN
             THROW 50001, 'DOCTOR_NOT_AUTHORIZED: Bạn không được phân công phụ trách phiếu khám này, từ chối truy cập!', 1;
         END
@@ -813,7 +820,71 @@ BEGIN
     BEGIN CATCH
         IF @@TRANCOUNT > 0 
             ROLLBACK TRANSACTION;
-        THROW; 
+        THROW;
+    END CATCH
+END
+GO
+CREATE PROCEDURE sp_GetExaminationForm
+    @FormId NVARCHAR(10),
+    @UserId INT,
+    @RoleId NVARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    BEGIN TRY
+        IF @RoleId = 'VT-02'
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 
+                FROM dbo.ExaminationForm ef
+                INNER JOIN dbo.Appointment a ON ef.AppointmentId = a.AppointmentId
+                INNER JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId 
+                INNER JOIN dbo.Doctor d ON ts.DoctorId = d.DoctorId
+                WHERE ef.FormId = @FormId AND d.Id = @UserId
+            )
+            BEGIN
+                THROW 50001, 'UNAUTHORIZED: Bạn không phải bác sĩ phụ trách phiếu khám này!', 1;
+            END
+        END
+        ELSE IF @RoleId = 'VT-04'
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.ExaminationForm ef
+                INNER JOIN dbo.Appointment a ON ef.AppointmentId = a.AppointmentId
+                INNER JOIN dbo.Patient p ON a.PatientId = p.PatientId
+                WHERE ef.FormId = @FormId AND p.Id = @UserId 
+            )
+            BEGIN
+                THROW 50001, 'UNAUTHORIZED: Bạn không có quyền xem hồ sơ bệnh án của người khác!', 1;
+            END
+        END
+        SELECT 
+            ef.FormId,
+            p.FullName,
+            d.DoctorName, 
+            ef.Diagnosis,
+            ef.LabTestRequest,
+            ef.LabTestResult
+        FROM ExaminationForm ef
+        INNER JOIN dbo.Appointment a ON ef.AppointmentId = a.AppointmentId
+        INNER JOIN dbo.Patient p ON a.PatientId = p.PatientId
+        INNER JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        INNER JOIN dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        WHERE ef.FormId = @FormId;
+
+        SELECT 
+            m.MedicineName,
+            pd.Dosage,
+            pd.PrescribedQuantity
+        FROM Prescription p
+        INNER JOIN dbo.PrescriptionDetail pd ON p.PrescriptionId = pd.PrescriptionId
+        INNER JOIN dbo.Medicine m ON pd.MedicineId = m.MedicineId
+        WHERE p.FormId = @FormId;
+
+    END TRY
+    BEGIN CATCH
+        THROW;
     END CATCH
 END
 GO

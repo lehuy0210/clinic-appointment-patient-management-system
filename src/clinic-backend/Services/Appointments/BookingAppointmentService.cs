@@ -2,6 +2,7 @@ using Dtos.Appointments;
 using Microsoft.Extensions.Configuration;
 using StackExchange.Redis; 
 using System;
+using System.Net.Http;
 using System.Net.Http.Json;
 using System.Reflection.Metadata;
 using System.Text;
@@ -14,11 +15,13 @@ namespace Services.Appointments
     {
         private readonly IConnectionMultiplexer _redis;
         private readonly IConfiguration _configuration;
+        private readonly HttpClient _httpClient;
 
-        public BookingAppointmentService(IConnectionMultiplexer redis, IConfiguration configuration)
+        public BookingAppointmentService(IConnectionMultiplexer redis, IConfiguration configuration, HttpClient httpClient)
         {
             _redis = redis;
             _configuration = configuration;
+            _httpClient = httpClient;
         }
 
         //Hàm do AI sinh ra
@@ -50,25 +53,23 @@ namespace Services.Appointments
             string nodeBaseUrl = _configuration["WorkerConfig:InternalNodeUrl"]
                 ?? throw new InvalidOperationException("Thiếu cấu hình WorkerConfig:InternalNodeUrl ở appsettings");
 
-            using (var httpClient = new HttpClient())
-            {
-                var requestUri = new Uri(new Uri(nodeBaseUrl), "api/internal/enqueue");
+            var requestUri = new Uri(new Uri(nodeBaseUrl), "api/internal/enqueue");
 
-                var payload = new { JobId = jobId, Data = jobData };
-                var content = new StringContent(
+            var payload = new { JobId = jobId, Data = jobData };
+            var content = new StringContent(
                     JsonSerializer.Serialize(payload),
                     Encoding.UTF8,
                     "application/json"
                 );
 
-                var response = await httpClient.PostAsync(requestUri, content);
+            var response = await _httpClient.PostAsync(requestUri, content);
 
-                if (!response.IsSuccessStatusCode)
-                {
+            if (!response.IsSuccessStatusCode)
+            {
                     string errorDetails = await response.Content.ReadAsStringAsync();
                     throw new Exception($"NODE_WORKER_ERROR (Status {response.StatusCode}): {errorDetails}");
-                }
             }
+            
 
             var db = _redis.GetDatabase();
             string resultKey = $"job-result:{jobId}";

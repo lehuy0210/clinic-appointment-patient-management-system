@@ -765,3 +765,55 @@ BEGIN
     END CATCH
 END
 GO
+CREATE PROCEDURE sp_CreatePrescription
+    @FormId NVARCHAR(10),
+    @DoctorId INT, 
+    @Medicines dbo.PrescriptionDetailType READONLY
+AS
+BEGIN
+    SET NOCOUNT ON;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        IF EXISTS (SELECT 1 FROM @Medicines WHERE PrescribedQuantity <= 0)
+        BEGIN
+            THROW 50004, 'INVALID_QUANTITY: Số lượng thuốc kê đơn bắt buộc phải lớn hơn 0!', 1;
+        END
+
+        IF NOT EXISTS (SELECT 1 FROM dbo.ExaminationForm WHERE FormId = @FormId AND DoctorId = @DoctorId)
+        BEGIN
+            THROW 50001, 'DOCTOR_NOT_AUTHORIZED: Bạn không được phân công phụ trách phiếu khám này, từ chối truy cập!', 1;
+        END
+
+        IF EXISTS (SELECT 1 FROM dbo.Prescription WHERE FormId = @FormId)
+        BEGIN
+            THROW 50002, 'PRESCRIPTION_ALREADY_EXISTS: Phiếu khám này đã được kê đơn thuốc!', 1;
+        END
+
+        DECLARE @PrescriptionId NVARCHAR(10) = LEFT('PRE' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+
+        INSERT INTO dbo.Prescription (PrescriptionId, FormId, PrescribedDate)
+        VALUES (@PrescriptionId, @FormId, SYSDATETIME());
+
+        INSERT INTO dbo.PrescriptionDetail (PrescriptionId, MedicineId, Dosage, PrescribedQuantity)
+        SELECT @PrescriptionId, MedicineId, Dosage, PrescribedQuantity FROM @Medicines;
+
+        UPDATE m
+        SET m.StockQuantity = m.StockQuantity - d.PrescribedQuantity
+        FROM dbo.Medicine m
+        INNER JOIN @Medicines d ON m.MedicineId = d.MedicineId;
+
+        IF EXISTS (SELECT 1 FROM dbo.Medicine m INNER JOIN @Medicines d ON m.MedicineId = d.MedicineId WHERE m.StockQuantity < 0)
+        BEGIN
+            THROW 50003, 'OUT_OF_STOCK: Số lượng tồn kho không đủ để kê đơn!', 1;
+        END
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 
+            ROLLBACK TRANSACTION;
+        THROW; 
+    END CATCH
+END
+GO

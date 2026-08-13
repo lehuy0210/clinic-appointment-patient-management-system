@@ -21,7 +21,7 @@ namespace Repositories.Appointments
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
-        public async Task<DTO_AppointmentInfo?> GetAppointmentInfo(string appointmentId)
+        public virtual async Task<DTO_AppointmentInfo?> GetAppointmentInfo(string appointmentId)
         {
             DTO_AppointmentInfo? info = null;
 
@@ -56,7 +56,7 @@ namespace Repositories.Appointments
             return info;
         }
 
-        public async Task CancelAppointment(DTO_CancelAppointmentRequest request, string timeSlotId, int currentUserId)
+        public virtual async Task CancelAppointment(DTO_CancelAppointmentRequest request, string timeSlotId, int currentUserId)
         {
             string nameProc = "sp_CancelAppointment";
 

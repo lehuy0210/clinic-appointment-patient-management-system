@@ -42,7 +42,7 @@ namespace Repositories
 
         }
 
-        public async Task RegisterSchedule(int? Id, string? doctorId,DateOnly date, string? dayOff, TimeOnly startTime, TimeOnly endTime, int maxSlots)
+        public virtual async Task RegisterSchedule(int? Id, string? doctorId,DateOnly date, string? dayOff, TimeOnly startTime, TimeOnly endTime, int maxSlots)
         {
             string nameProc = "sp_registerSchedule";
 

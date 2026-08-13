@@ -150,13 +150,13 @@ namespace API.Middlewares
         }
         private static string GetEnumDescription(Enum value)
         {
-            FieldInfo field = value.GetType().GetField(value.ToString());
+            FieldInfo? field = value.GetType().GetField(value.ToString());
             if (field != null)
             {
-                DescriptionAttribute? attribute = Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) as DescriptionAttribute;
-                if (attribute != null)
+                Attribute? attribute = Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute));
+                if (attribute is DescriptionAttribute descriptionAttribute)
                 {
-                    return attribute.Description;
+                    return descriptionAttribute.Description;
                 }
             }
             return value.ToString();

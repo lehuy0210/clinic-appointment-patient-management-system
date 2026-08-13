@@ -76,7 +76,7 @@ namespace API.Middlewares
                     message = sqlEx.Message;
                 }
             }
-            else if (exception is ArgumentException || exception is InvalidOperationException)
+            else if (exception is ArgumentException || exception is InvalidOperationException || exception.GetType() == typeof(Exception))
             {
                 if (exception.Message.StartsWith("NOT_FOUND:"))
                 {
@@ -113,6 +113,12 @@ namespace API.Middlewares
                     statusCode = 408; 
                     errorCode = "TIME_OUT";
                     message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (exception.Message.Contains("INTERNAL_ERROR") || exception.Message.Contains("NODE_WORKER_ERROR"))
+                {
+                    statusCode = 502; 
+                    errorCode = "WORKER_CONNECTION_ERROR";
+                    message = exception.Message;
                 }
                 else
                 {

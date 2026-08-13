@@ -32,7 +32,7 @@ namespace Services.Appointments
                 throw new ArgumentNullException(nameof(request), "Dữ liệu request từ Controller đang bị null!");
             }
 
-            string appointmentId = $"APT{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
+            string appointmentId = $"APT{Guid.NewGuid().ToString().Substring(0, 7).ToUpper()}";
             string jobId = $"booking-slot-{request.TimeSlotId}-{Guid.NewGuid()}";
 
             var jobData = new

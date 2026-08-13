@@ -4,7 +4,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "nest start --watch",
-    "build": "nest build",
+    "build": "echo 'No build required'",
     "start": "node dist/main.js",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",

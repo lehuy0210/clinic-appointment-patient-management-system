@@ -45,4 +45,15 @@ namespace Dtos.Appointments
         public string AppointmentId { get; set; } = string.Empty;
         public string NewStatusId { get; set; } = string.Empty;
     }
+
+    public class DTO_GetPatientAppointmentResponse
+    {
+        public string AppointmentId { get; set; } = string.Empty;
+        public string DoctorId { get; set; } = string.Empty;
+        public DateTime AppointmentDate { get; set; }
+        public TimeOnly StartTime { get; set; }
+        public TimeOnly EndTime { get; set; }
+        public string StatusId { get; set; } = string.Empty;
+        public string StatusName { get; set; } = string.Empty;
+    }
 }

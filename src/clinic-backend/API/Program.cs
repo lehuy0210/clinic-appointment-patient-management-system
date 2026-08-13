@@ -40,6 +40,8 @@ builder.Services.AddScoped<ConfirmAppointmentRepository>();
 builder.Services.AddScoped<ConfirmAppointmentService>();
 builder.Services.AddScoped<CreateExaminationFormRepository>();
 builder.Services.AddScoped<CreateExaminationFormService>();
+builder.Services.AddScoped<GetPatientAppointmentRepository>();
+builder.Services.AddScoped<GetPatientAppointmentService>();
 
 // Add services to the container.
 builder.Services.AddDistributedMemoryCache();

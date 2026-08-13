@@ -724,3 +724,44 @@ BEGIN
     END CATCH
 END
 GO
+CREATE PROCEDURE sp_GetPatientAppointment
+    @UserId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        DECLARE @CurrentPatientId NVARCHAR(10);
+        
+        SELECT @CurrentPatientId = LTRIM(RTRIM(PatientId)) 
+        FROM dbo.Patient 
+        WHERE Id = @UserId;
+
+        IF @CurrentPatientId IS NULL
+            THROW 50000, 'UNAUTHORIZED_PATIENT: Tài khoản này chưa được liên kết với hồ sơ bệnh nhân.', 1;
+
+        SELECT 
+            a.AppointmentId,
+            ts.DoctorId,
+            ts.[Date] AS AppointmentDate,
+            ts.StartTime,
+            ts.EndTime,
+            a.StatusId,
+            s.StatusName
+        FROM 
+            dbo.Appointment a
+        LEFT JOIN 
+            dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        LEFT JOIN 
+            dbo.Status s ON a.StatusId = s.StatusId
+        WHERE 
+            a.PatientId = @CurrentPatientId
+        ORDER BY 
+            ts.[Date] DESC, ts.StartTime DESC;
+
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO

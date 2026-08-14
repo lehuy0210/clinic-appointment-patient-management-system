@@ -629,7 +629,7 @@ BEGIN
         LEFT JOIN dbo.TimeSlot t ON a.TimeSlotId = t.TimeSlotId
         WHERE a.AppointmentId = @AppointmentId;
 
-        IF @@ROWCOUNT = 0
+        IF @OldStatusId IS NULL
             THROW 50000, 'NOT_FOUND: Không tìm thấy lịch khám trong hệ thống.', 1;
 
         SET @NewStatusId = LTRIM(RTRIM(@NewStatusId));
@@ -639,7 +639,6 @@ BEGIN
             IF @OldStatusId <> 'S-01'
                 THROW 50000, 'INVALID_STATUS: Lịch khám phải ở trạng thái [Chờ xác nhận] mới có thể chuyển sang [Đã xác nhận].', 1;
         END
-        
         ELSE IF @NewStatusId = 'S-03'
         BEGIN
             IF @OldStatusId <> 'S-02'
@@ -648,11 +647,14 @@ BEGIN
             IF @CurrentDoctorId IS NOT NULL AND @CurrentDoctorId <> '' AND @ApptDoctorId <> @CurrentDoctorId
                 THROW 50000, 'UNAUTHORIZED_DOCTOR: Bạn không được phép cập nhật lịch hẹn của bác sĩ khác.', 1;
         END
-
         ELSE IF @NewStatusId = 'S-04'
         BEGIN
             IF @OldStatusId <> 'S-03'
                 THROW 50000, 'INVALID_STATUS: Lịch khám phải ở trạng thái [Đã khám] mới có thể chuyển sang [Hoàn tất].', 1;
+        END
+        ELSE
+        BEGIN
+            THROW 50000, 'INVALID_STATUS: Trạng thái mới không hợp lệ hoặc không tuân thủ đúng quy trình.', 1;
         END
 
         UPDATE dbo.Appointment

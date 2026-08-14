@@ -69,6 +69,12 @@ namespace API.Middlewares
                     errorCode = "FULL_SLOT";
                     message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
                 }
+                else if (sqlEx.Message.Contains("ALREADY_CANCELED:"))
+                {
+                    statusCode = 422;
+                    errorCode = "ALREADY_CANCELED";
+                    message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
                 else
                 {
                     statusCode = (int)HttpStatusCode.BadRequest;
@@ -94,12 +100,6 @@ namespace API.Middlewares
                 {
                     statusCode = 409;
                     errorCode = "DAYOFF_CONFLICT";
-                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
-                }
-                else if(exception.Message.StartsWith("ALREADY_CANCELED:"))
-                {
-                    statusCode = 409;
-                    errorCode = "ALREADY_CANCELED";
                     message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
                 }
                 else if (exception.Message.StartsWith("DATABASE_ERROR:"))

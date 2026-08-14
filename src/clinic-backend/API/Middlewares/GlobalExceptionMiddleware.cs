@@ -75,6 +75,12 @@ namespace API.Middlewares
                     errorCode = "ALREADY_CANCELED";
                     message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
                 }
+                else if (sqlEx.Message.Contains("INVALID_STATUS:"))
+                {
+                    statusCode = 422; 
+                    errorCode = "INVALID_STATUS";
+                    message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
                 else
                 {
                     statusCode = (int)HttpStatusCode.BadRequest;

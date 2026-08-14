@@ -58,5 +58,39 @@ namespace ApiTest
                 request.NewTimeSlotId,
                 currentUserId), Times.Once);
         }
+
+        [Fact]
+        public async Task test_cap_nhat_lich_kham_that_bai_vi_lich_da_bi_huy()
+        {
+            int currentUserId = 17;
+            var request = new DTO_UpdateAppointmentRequest
+            {
+                OldAppointmentId = "APTFE52E87",
+                PatientId = "BN-24",
+                NewTimeSlotId = "BS-1TS2"
+            };
+
+            string expectedErrorMessage = "ALREADY_CANCELED: Lịch khám cũ đã bị hủy, không thể cập nhật.";
+
+            _mockRepo
+                .Setup(repo => repo.UpdateAppointment(
+                    request.OldAppointmentId,
+                    request.PatientId,
+                    request.NewTimeSlotId,
+                    currentUserId))
+                .ThrowsAsync(new System.Exception(expectedErrorMessage));
+
+            var exception = await Assert.ThrowsAsync<System.Exception>(() =>
+                _updateService.UpdateAppointment(request, currentUserId));
+
+            Assert.Contains("ALREADY_CANCELED", exception.Message);
+            Assert.Contains("Lịch khám cũ đã bị hủy", exception.Message);
+
+            _mockRepo.Verify(repo => repo.UpdateAppointment(
+                request.OldAppointmentId,
+                request.PatientId,
+                request.NewTimeSlotId,
+                currentUserId), Times.Once);
+        }
     }
 }

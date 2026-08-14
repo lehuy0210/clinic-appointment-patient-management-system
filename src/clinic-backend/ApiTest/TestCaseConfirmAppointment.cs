@@ -49,5 +49,31 @@ namespace ApiTest
                 request.NewStatusId,
                 currentUserId), Times.Once);
         }
+
+        [Fact]
+        public async Task test_xac_nhan_lich_kham_thanh_cong()
+        {
+            int currentUserId = 15;
+
+            var request = new DTO_ConfirmAppointmentRequest
+            {
+                AppointmentId = "APT045B725",
+                NewStatusId = "S-03"
+            };
+
+            _mockRepo
+                .Setup(repo => repo.ConfirmAppointment(
+                    request.AppointmentId,
+                    request.NewStatusId,
+                    currentUserId))
+                .Returns(Task.CompletedTask);
+
+            await _confirmService.ConfirmAppointment(request, currentUserId);
+
+            _mockRepo.Verify(repo => repo.ConfirmAppointment(
+                request.AppointmentId,
+                request.NewStatusId,
+                currentUserId), Times.Once);
+        }
     }
 }

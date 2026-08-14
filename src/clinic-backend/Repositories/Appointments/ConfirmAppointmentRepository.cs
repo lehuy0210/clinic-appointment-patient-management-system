@@ -19,7 +19,7 @@ namespace Repositories.Appointments
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
-        public async Task ConfirmAppointment(string appointmentId, string newStatusId, int updatedBy)
+        public virtual async Task ConfirmAppointment(string appointmentId, string newStatusId, int updatedBy)
         {
             string nameProc = "sp_ConfirmAppointment";
 

@@ -75,5 +75,36 @@ namespace ApiTest
                 request.NewStatusId,
                 currentUserId), Times.Once);
         }
+
+        [Fact]
+        public async Task test_xac_nhan_lich_kham_that_bai_vi_sai_trinh_tu()
+        {
+            int currentUserId = 15;
+            var request = new DTO_ConfirmAppointmentRequest
+            {
+                AppointmentId = "APT045B725",
+                NewStatusId = "S-05" 
+            };
+
+            string expectedErrorMessage = "INVALID_STATUS: Trạng thái mới không hợp lệ hoặc không tuân thủ đúng quy trình.";
+
+            _mockRepo
+                .Setup(repo => repo.ConfirmAppointment(
+                    request.AppointmentId,
+                    request.NewStatusId,
+                    currentUserId))
+                .ThrowsAsync(new System.Exception(expectedErrorMessage));
+
+            var exception = await Assert.ThrowsAsync<System.Exception>(() =>
+                _confirmService.ConfirmAppointment(request, currentUserId));
+
+            Assert.Contains("INVALID_STATUS", exception.Message);
+            Assert.Contains("Trạng thái mới không hợp lệ hoặc không tuân thủ đúng quy trình.", exception.Message);
+
+            _mockRepo.Verify(repo => repo.ConfirmAppointment(
+                request.AppointmentId,
+                request.NewStatusId,
+                currentUserId), Times.Once);
+        }
     }
 }

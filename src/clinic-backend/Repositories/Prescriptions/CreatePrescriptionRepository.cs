@@ -21,7 +21,7 @@ namespace Repositories.Prescriptions
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
-        public async Task CreatePrescription(string formId, int userId, List<DTO_PrescriptionDetailRequest> medicines)
+        public virtual async Task CreatePrescription(string formId, int userId, List<DTO_PrescriptionDetailRequest> medicines)
         {
             DataTable dtMedicines = new DataTable();
             dtMedicines.Columns.Add("MedicineId", typeof(string));

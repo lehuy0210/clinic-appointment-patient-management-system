@@ -53,7 +53,7 @@ git clone [https://github.com/lehuy0210/clinic-appointment-patient-management-sy
   ```
 
 **Bước 5: Chạy Test Case**
-- Mở **Test Explorer** trong Visual Studio và chạy toàn bộ Test Case để kiểm tra, đảm bảo các module hoạt động chính xác.
+- Mở **ApiTest** trong Visual Studio và chạy toàn bộ Test Case để kiểm tra, đảm bảo các module hoạt động chính xác.
 
 **Bước 6: Khởi chạy dự án**
 - Nhấn `F5` trên Visual Studio để chạy.

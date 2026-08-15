@@ -39,37 +39,143 @@ VALUES
     (N'CK-29', N'Lão khoa'),
     (N'CK-30', N'Y học thể thao');
 GO
-INSERT INTO [User](Username,Password,RoleId)
-VALUES(N'admin',N'admin',1)
+-- 1. Admin
+INSERT INTO [User](Username, Password, RoleId)
+VALUES(N'admin', N'$2a$11$D8QPwm7JsIWcJ8WS5WzcPeBstJCIBKahNvzZm5Mx2D011FB8QX8ci', 1);
 INSERT INTO Admin (AdminId, AdminName, Id)
 VALUES (N'AD-1', N'admin', SCOPE_IDENTITY());
 GO
-INSERT INTO [User](Username,Password,RoleId)
-VALUES(N'bacsi',N'bacsi',2)
+
+-- 2. Doctor (Bác sĩ)
+INSERT INTO [User](Username, Password, RoleId)
+VALUES(N'bacsi', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', 2);
+INSERT INTO Doctor(DoctorId, DoctorName, Id)
+VALUES(N'BS-1', N'bacsi', SCOPE_IDENTITY());
 GO
-INSERT INTO Doctor(DoctorId,DoctorName,Id)
-VALUES(N'BS-1',N'bacsi',SCOPE_IDENTITY())
-GO
-INSERT INTO [User](Username,Password,RoleId)
-VALUES(N'letan',N'letan',3)
-GO
-INSERT INTO RecepReceptionist(ReceptionistId,ReceptionistName,Id)
+
+-- 3. Receptionist (Lễ tân)
+INSERT INTO [User](Username, Password, RoleId)
+VALUES(N'letan', N'$2a$11$nq7IVWiNp8gcqa31VOgmIOaN8UL7SZ3BoIDHP.fmwYJoSXckh1Gcy', 3);
+INSERT INTO RecepReceptionist(ReceptionistId, ReceptionistName, Id)
 VALUES (N'LT-1', N'letan', SCOPE_IDENTITY());
 GO
-INSERT INTO [User](Username,Password,RoleId)
-VALUES(N'nguyenvana',N'123456',4)
-GO
+
+-- 4. Patient (Bệnh nhân)
+INSERT INTO [User](Username, Password, RoleId) VALUES(N'nguyenvana', N'$2a$11$VnvGnm9.gm28mg2ediLgmut.gjBXi/whGoQQvz.rCnC0x6QMhr5VW', 4);
 INSERT INTO Patient(PatientId, FullName, Email, PhoneNumber, MedicalHistory, Gender, Address, DateOfBirth, Allergies, Id)
-VALUES(
-    N'BN-1', 
-    N'Nguyen Van A', 
-    N'nguyenvana@gmail.com', 
-    N'1111111111', 
-    N'Khoe manh', 
-    N'Nam', 
-    N'TP. Hồ Chí Minh', 
-    '2000-01-01', 
-    N'Khong', 
-    SCOPE_IDENTITY()
-);
+VALUES(N'BN-1', N'Nguyen Van A', N'nguyenvana@gmail.com', N'0901111111', N'Khoe manh', N'Nam', N'TP. Hồ Chí Minh', '2000-01-01', N'Khong', SCOPE_IDENTITY());
+
+
+INSERT INTO PatientRecord(RecordId, PatientId, CreatedDate, IsActive)
+VALUES
+(N'HSBN-1', N'BN-1', GETDATE(), 1)
+GO
+
+INSERT INTO Status (StatusId, StatusName) VALUES 
+('S-01', N'Chờ xác nhận'),
+('S-02', N'Đã xác nhận'),
+('S-03', N'Đã khám'),
+('S-04', N'Hoàn tất'),
+('S-05', N'Đã hủy'),
+('S-06', N'Bỏ hẹn');
+GO
+
+INSERT INTO dbo.Medicine (MedicineId, MedicineName, StockQuantity)
+VALUES 
+    -- CK-01: Tim mạch (Thuốc huyết áp, mỡ máu, tim)
+    ('MED001', N'Amlodipine 5mg', 600),
+    ('MED002', N'Bisoprolol 5mg', 450),
+    ('MED003', N'Rosuvastatin 10mg', 500),
+
+    -- CK-02: Thần kinh (Thuốc bổ não, động kinh)
+    ('MED004', N'Citicoline 500mg', 300),
+    ('MED005', N'Piracetam 800mg', 400),
+    ('MED006', N'Gabapentin 300mg', 250),
+
+    -- CK-03: Tiêu hóa - Gan mật (Thuốc dạ dày, giải độc gan)
+    ('MED007', N'Omeprazole 20mg', 800),
+    ('MED008', N'Silymarin 140mg (Bổ gan)', 650),
+    ('MED009', N'Loperamide 2mg', 700),
+
+    -- CK-04: Hô hấp (Thuốc ho, hen suyễn)
+    ('MED010', N'Salbutamol 2mg', 400),
+    ('MED011', N'Budesonide (Khí dung)', 200),
+    ('MED012', N'Acetylcysteine 200mg', 900),
+
+    -- CK-05: Nội tiết (Thuốc tiểu đường, tuyến giáp)
+    ('MED013', N'Metformin 850mg', 550),
+    ('MED014', N'Gliclazide 30mg', 450),
+    ('MED015', N'Levothyroxine 50mcg', 300),
+
+    -- CK-06: Cơ xương khớp (Thuốc giảm đau, kháng viêm, sụn)
+    ('MED016', N'Meloxicam 7.5mg', 500),
+    ('MED017', N'Glucosamine 1500mg', 600),
+    ('MED018', N'Celecoxib 200mg', 400),
+
+    -- CK-07: Thận - Tiết niệu (Thuốc lợi tiểu, phì đại tuyến tiền liệt)
+    ('MED019', N'Furosemide 40mg', 350),
+    ('MED020', N'Tamsulosin 0.4mg', 280),
+
+    -- CK-08: Nhi khoa (Thuốc hạ sốt, bù nước cho trẻ em)
+    ('MED021', N'Hapacol 250 (Gói hạ sốt)', 1500),
+    ('MED022', N'Oresol vị cam', 2000),
+
+    -- CK-09: Sản phụ khoa (Vitamin bà bầu, thuốc đặt)
+    ('MED023', N'Sắt + Acid Folic', 800),
+    ('MED024', N'Clotrimazole 100mg (Viên đặt)', 300),
+
+    -- CK-10: Da liễu (Thuốc bôi ngoài da, trị mụn, nấm)
+    ('MED025', N'Ketoconazole 2% (Kem bôi)', 450),
+    ('MED026', N'Acyclovir 5% (Trị Herpes)', 350),
+    ('MED027', N'Fusidic acid 2%', 400),
+
+    -- CK-11: Tai Mũi Họng (Thuốc nhỏ mũi, kháng viêm)
+    ('MED028', N'Xylometazoline 0.1% (Nhỏ mũi)', 850),
+    ('MED029', N'Otrivin 0.05%', 600),
+
+    -- CK-12: Răng Hàm Mặt (Kháng sinh nha khoa)
+    ('MED030', N'Rodogyl (Spiramycin + Metronidazole)', 750),
+
+    -- CK-13: Mắt (Thuốc nhỏ mắt)
+    ('MED031', N'Tobramycin 0.3% (Nhỏ mắt)', 900),
+    ('MED032', N'V.Rohto Vitamin', 1200),
+
+    -- CK-15: Tâm thần (Thuốc an thần, trầm cảm)
+    ('MED033', N'Sertraline 50mg', 200),
+    ('MED034', N'Diazepam 5mg', 150),
+
+    -- CK-16: Truyền nhiễm (Kháng sinh mạnh, kháng virus)
+    ('MED035', N'Amoxicillin + Clavulanate 1g', 600),
+    ('MED036', N'Tenofovir 300mg', 250),
+
+    -- CK-26: Nam khoa
+    ('MED037', N'Sildenafil 50mg', 150),
+
+    -- CK-27: Dị ứng - Miễn dịch lâm sàng
+    ('MED038', N'Cetirizine 10mg', 700),
+    ('MED039', N'Methylprednisolone 16mg', 550),
+
+    -- CK-28: Dinh dưỡng
+    ('MED040', N'Vitamin Tổng Hợp Centrum', 400);
+GO
+
+UPDATE Doctor
+SET SpecialtyId = N'CK-01'
+WHERE DoctorId = N'BS-1'
+
+GO
+
+INSERT INTO TimeSlot(TimeSlotId, DoctorId, StartTime, EndTime, MaxSlots, BookedSlots, Date)
+VALUES
+-- Ca khám ngày 15/08/2026
+(N'TS-01', N'BS-1', '07:30:00', '09:30:00', 10, 3, '2026-08-15'),
+(N'TS-02', N'BS-1', '09:30:00', '11:30:00', 10, 10, '2026-08-15'), 
+(N'TS-03', N'BS-1', '13:30:00', '15:30:00', 10, 5, '2026-08-15'),
+(N'TS-04', N'BS-1', '15:30:00', '17:30:00', 10, 2, '2026-08-15'),
+
+-- Ca khám ngày 16/08/2026
+(N'TS-05', N'BS-1', '07:30:00', '09:30:00', 10, 1, '2026-08-16'),
+(N'TS-06', N'BS-1', '09:30:00', '11:30:00', 10, 0, '2026-08-16'),
+(N'TS-07', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-08-16'),
+(N'TS-08', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-08-16');
 GO

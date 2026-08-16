@@ -21,10 +21,44 @@ namespace Repositories.Appointments
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
-        public async Task<List<DTO_GetPatientAppointmentResponse>> GetPatientAppointment(int userId)
+        public async Task<DTO_GetPatientAppointmentResponse?> GetPatientAppointment(string appointmentId, int userId)
         {
             string nameProc = "sp_GetPatientAppointment";
-            var appointment = new List<DTO_GetPatientAppointmentResponse>();
+            DTO_GetPatientAppointmentResponse? appointment = null;
+
+            using (var conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(nameProc, conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.Add("@AppointmentId", SqlDbType.NVarChar).Value = appointmentId;
+                cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+
+                await conn.OpenAsync();
+
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        appointment = new DTO_GetPatientAppointmentResponse
+                        {
+                            AppointmentId = reader["AppointmentId"]?.ToString() ?? "",
+                            DoctorName = reader["DoctorName"]?.ToString() ?? "",
+                            AppointmentDate = Convert.ToDateTime(reader["AppointmentDate"]),
+                            StartTime = TimeOnly.FromTimeSpan((TimeSpan)reader["StartTime"]),
+                            EndTime = TimeOnly.FromTimeSpan((TimeSpan)reader["EndTime"]),
+                            StatusName = reader["StatusName"]?.ToString() ?? ""
+                        };
+                    }
+                }
+            }
+            return appointment;
+        }
+
+        public async Task<List<DTO_PatientAppointmentListItemResponse>> GetAllPatientAppointments(int userId)
+        {
+            string nameProc = "sp_GetAllPatientAppointments";
+            var appointments = new List<DTO_PatientAppointmentListItemResponse>();
 
             using (var conn = new SqlConnection(_connectionString))
             {
@@ -38,20 +72,17 @@ namespace Repositories.Appointments
                 {
                     while (await reader.ReadAsync())
                     {
-                        appointment.Add(new DTO_GetPatientAppointmentResponse
+                        appointments.Add(new DTO_PatientAppointmentListItemResponse
                         {
                             AppointmentId = reader["AppointmentId"]?.ToString() ?? "",
-                            DoctorId = reader["DoctorId"]?.ToString() ?? "",
+                            DoctorName = reader["DoctorName"]?.ToString() ?? "",
                             AppointmentDate = Convert.ToDateTime(reader["AppointmentDate"]),
-                            StartTime = (TimeOnly)reader["StartTime"],
-                            EndTime = (TimeOnly)reader["EndTime"],
-                            StatusId = reader["StatusId"]?.ToString() ?? "",
-                            StatusName = reader["StatusName"]?.ToString() ?? ""
+                            StartTime = TimeOnly.FromTimeSpan((TimeSpan)reader["StartTime"])
                         });
                     }
                 }
             }
-            return appointment;
+            return appointments;
         }
     }
 

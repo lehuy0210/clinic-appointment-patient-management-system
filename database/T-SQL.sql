@@ -731,39 +731,42 @@ BEGIN
 END
 GO
 CREATE PROCEDURE sp_GetPatientAppointment
-    @UserId INT
+    @AppointmentId NVARCHAR(10), 
+    @UserId INT                  
 AS
 BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        DECLARE @CurrentPatientId NVARCHAR(10);
-        
-        SELECT @CurrentPatientId = LTRIM(RTRIM(PatientId)) 
-        FROM dbo.Patient 
-        WHERE Id = @UserId;
+        DECLARE @OwnerId INT;
 
-        IF @CurrentPatientId IS NULL
-            THROW 50000, 'UNAUTHORIZED_PATIENT: Tài khoản này chưa được liên kết với hồ sơ bệnh nhân.', 1;
+        SELECT @OwnerId = p.Id
+        FROM dbo.Appointment a
+        INNER JOIN dbo.Patient p ON a.PatientId = p.PatientId
+        WHERE a.AppointmentId = @AppointmentId;
+
+        IF @OwnerId IS NOT NULL AND @OwnerId <> @UserId
+        BEGIN
+            THROW 50001, 'UNAUTHORIZED: Bạn không có quyền xem chi tiết lịch khám của người khác!', 1;
+        END
 
         SELECT 
             a.AppointmentId,
-            ts.DoctorId,
+            d.DoctorName, 
             ts.[Date] AS AppointmentDate,
             ts.StartTime,
             ts.EndTime,
-            a.StatusId,
             s.StatusName
         FROM 
             dbo.Appointment a
         LEFT JOIN 
             dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
         LEFT JOIN 
+            dbo.Doctor d ON ts.DoctorId = d.DoctorId -- 👈 Join thêm bảng Doctor
+        LEFT JOIN 
             dbo.Status s ON a.StatusId = s.StatusId
         WHERE 
-            a.PatientId = @CurrentPatientId
-        ORDER BY 
-            ts.[Date] DESC, ts.StartTime DESC;
+            a.AppointmentId = @AppointmentId; 
 
     END TRY
     BEGIN CATCH
@@ -887,6 +890,95 @@ BEGIN
         INNER JOIN dbo.PrescriptionDetail pd ON p.PrescriptionId = pd.PrescriptionId
         INNER JOIN dbo.Medicine m ON pd.MedicineId = m.MedicineId
         WHERE p.FormId = @FormId;
+
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO
+CREATE PROCEDURE sp_GetAllPatientAppointments
+    @UserId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF NOT EXISTS (
+            SELECT 1 
+            FROM dbo.Patient 
+            WHERE Id = @UserId
+        )
+        BEGIN
+            THROW 50001, 'UNAUTHORIZED: Bạn không có quyền xem danh sách lịch khám này!', 1;
+        END
+        SELECT 
+            a.AppointmentId,
+            d.DoctorName,
+            ts.[Date] AS AppointmentDate,
+            ts.StartTime
+        FROM 
+            dbo.Appointment a
+        INNER JOIN 
+            dbo.Patient p ON a.PatientId = p.PatientId
+        LEFT JOIN 
+            dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        LEFT JOIN 
+            dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        WHERE 
+            p.Id = @UserId  
+        ORDER BY 
+            ts.[Date] DESC, ts.StartTime DESC; 
+
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO
+CREATE PROCEDURE sp_GetAllExaminationForms
+    @UserId INT,
+    @RoleId NVARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF @RoleId = 'VT-02'
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM dbo.Doctor WHERE Id = @UserId)
+            BEGIN
+                THROW 50001, 'UNAUTHORIZED: Tài khoản bác sĩ không tồn tại!', 1;
+            END
+        END
+        ELSE IF @RoleId = 'VT-04'
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM dbo.Patient WHERE Id = @UserId)
+            BEGIN
+                THROW 50002, 'UNAUTHORIZED: Bạn không có quyền xem danh sách phiếu khám này!', 1;
+            END
+        END
+        ELSE
+        BEGIN
+            THROW 50003, 'UNAUTHORIZED: Vai trò không được phép truy cập!', 1;
+        END
+
+        SELECT 
+            ef.FormId,
+            p.FullName,
+            d.DoctorName
+        FROM 
+            dbo.ExaminationForm ef
+        INNER JOIN dbo.Appointment a ON ef.AppointmentId = a.AppointmentId
+        INNER JOIN dbo.Patient p ON a.PatientId = p.PatientId
+        INNER JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId 
+        INNER JOIN dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        WHERE 
+            (@RoleId = 'VT-02' AND d.Id = @UserId) 
+            OR 
+            (@RoleId = 'VT-04' AND p.Id = @UserId)
+        ORDER BY 
+            ef.FormId DESC;
 
     END TRY
     BEGIN CATCH

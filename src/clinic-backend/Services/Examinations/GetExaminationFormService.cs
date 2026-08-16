@@ -22,7 +22,24 @@ namespace Services.Examinations
         {
             var data = await _repositoryGetExaminationForm.GetExaminationForm(formId, userId, roleId);
 
+            if(data == null)
+            {
+                throw new Exception("NOT_FOUND: Không tìm thấy phiếu khám.");
+            }
+
             return data;
+        }
+
+        public async Task<List<DTO_ExaminationFormListItemResponse>> GetAllExaminationForms(int userId, string roleId)
+        {
+            var list = await _repositoryGetExaminationForm.GetAllExaminationForms(userId, roleId);
+
+            if (list == null || list.Count == 0)
+            {
+                throw new Exception("NOT_FOUND: Không tìm thấy danh sách phiếu khám.");
+            }
+
+            return list;
         }
     }
 }

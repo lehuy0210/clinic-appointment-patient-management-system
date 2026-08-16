@@ -52,8 +52,8 @@ namespace Api.Controllers
         }
 
         [Authorize(Roles = "VT-02,VT-04")]
-        [HttpGet("{formId}")]
-        public async Task<IActionResult> GetExaminationForm(string formId)
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetExaminationForm(string id)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             int currentUserId = 0;
@@ -75,7 +75,7 @@ namespace Api.Controllers
                 currentRoleId = "VT-04";
             }
 
-            var formDetail = await _GetExaminationFormService.GetExaminationForm(formId, currentUserId, currentRoleId);
+            var formDetail = await _GetExaminationFormService.GetExaminationForm(id, currentUserId, currentRoleId);
 
             var successResponse = new SuccessResponse
             {
@@ -85,7 +85,7 @@ namespace Api.Controllers
                     Message = "Lấy thông tin phiếu khám thành công.",
                     Details = new List<SuccessDetail>
                     {
-                        new SuccessDetail { Field = "FormId", Issue = formId }
+                        new SuccessDetail { Field = "FormId", Issue = id}
                     }
                 },
                 DataReponse = formDetail
@@ -93,6 +93,46 @@ namespace Api.Controllers
 
             return StatusCode(200, successResponse);
 
+        }
+
+        [Authorize(Roles = "VT-02, VT-04")]
+        [HttpGet] 
+        public async Task<IActionResult> GetAllExaminationForms()
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int currentUserId))
+            {
+                throw new Exception("UNAUTHORIZED: Không thể xác thực danh tính người dùng hoặc Token không hợp lệ.");
+            }
+
+            string currentRoleId = string.Empty;
+            if (User.IsInRole("VT-02"))
+            {
+                currentRoleId = "VT-02";
+            }
+            else if (User.IsInRole("VT-04"))
+            {
+                currentRoleId = "VT-04";
+            }
+
+            var forms = await _GetExaminationFormService.GetAllExaminationForms(currentUserId, currentRoleId);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_ALL_EXAMINATION_FORMS_SUCCESS",
+                    Message = "Lấy danh sách phiếu khám thành công.",
+                    Details = new List<SuccessDetail>
+            {
+                new SuccessDetail { Field = "UserId", Issue = currentUserId.ToString() }
+            }
+                },
+                DataReponse = forms
+            };
+
+            return StatusCode(200, successResponse);
         }
     }
 }

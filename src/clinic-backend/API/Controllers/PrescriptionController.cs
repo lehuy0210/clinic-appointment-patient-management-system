@@ -42,6 +42,7 @@ namespace Api.Controllers
                     Message = "Kê đơn thuốc thành công.",
                     Details = new List<SuccessDetail>
                     {
+                        new SuccessDetail { Field = "Id", Issue = currentUserId.ToString() },
                         new SuccessDetail { Field = "FormId", Issue = request.FormId }
                     }
                 }

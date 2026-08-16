@@ -19,8 +19,8 @@ namespace Entities
 
         public DateOnly Date { get; set; }
 
-        public TimeSpan? StartTime { get; set; }
-        public TimeSpan? EndTime { get; set; }
+        public TimeOnly? StartTime { get; set; }
+        public TimeOnly? EndTime { get; set; }
         public int? MaxSlots { get; set; }
         public int? BookedSlots { get; set; }
 

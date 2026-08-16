@@ -49,7 +49,23 @@ namespace API.Controllers
         [HttpPost]
         public async Task<IActionResult> RegisterSchedule([FromBody] DTO_WorkScheduleRequest request)
         {
-            await _workScheduleService.RegisterSchedule(request);
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            int currentUserId = Convert.ToInt32(userIdClaim);
+
+            int? targetUserId = null;
+            string? targetDoctorId = null;
+
+            if (User.IsInRole("VT-02"))
+            {
+                targetUserId = currentUserId;
+            }
+            else
+            {
+                targetDoctorId = request.DoctorId;
+            }
+
+            await _workScheduleService.RegisterSchedule(targetUserId, request);
 
             var successResponse = new SuccessResponse
             {
@@ -59,7 +75,7 @@ namespace API.Controllers
                     Message = "Đăng ký lịch làm việc thành công",
                     Details = new List<SuccessDetail>
                     {
-                        new SuccessDetail { Field = "DoctorId", Issue = request.DoctorId }
+                        new SuccessDetail { Field = "Id", Issue = targetDoctorId ?? targetUserId.ToString() }
                     }
                 }
             };

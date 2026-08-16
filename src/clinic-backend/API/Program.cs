@@ -1,13 +1,26 @@
+using BullMQ;
 using Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Repositories;
+using Repositories.Appointments;
+using Repositories.Examinations;
+using Repositories.Prescriptions;
 using Services;
+using Services.Appointments;
+using Services.Examinations;
+using Services.Prescriptions;
+using StackExchange.Redis;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var redisConnectionString = builder.Configuration.GetConnectionString("Redis") ?? throw new InvalidOperationException("Chuỗi kết nối Redis không tìm thấy."); ;
+var redisConnection = ConnectionMultiplexer.Connect(redisConnectionString);
+builder.Services.AddSingleton<IConnectionMultiplexer>(redisConnection);
 
 builder.Services.AddDbContext<ClinicDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -20,6 +33,23 @@ builder.Services.AddScoped<AccountManagementRepository>();
 builder.Services.AddScoped<AccountManagementService>();
 builder.Services.AddScoped<WorkScheduleRepository>();
 builder.Services.AddScoped<WorkScheduleService>();
+builder.Services.AddScoped<BookingAppointmentService>();
+builder.Services.AddScoped<CancelAppointmentService>();
+builder.Services.AddScoped<CancelAppointmentRepository>();
+builder.Services.AddScoped<UpdateAppointmentRepository>();
+builder.Services.AddScoped<UpdateAppointmentService>();
+builder.Services.AddScoped<ConfirmAppointmentRepository>();
+builder.Services.AddScoped<ConfirmAppointmentService>();
+builder.Services.AddScoped<CreateExaminationFormRepository>();
+builder.Services.AddScoped<CreateExaminationFormService>();
+builder.Services.AddScoped<GetPatientAppointmentRepository>();
+builder.Services.AddScoped<GetPatientAppointmentService>();
+builder.Services.AddScoped<CreatePrescriptionRepository>();
+builder.Services.AddScoped<CreatePrescriptionService>();
+builder.Services.AddScoped<GetExaminationFormRepository>();
+builder.Services.AddScoped<GetExaminationFormService>();
+
+builder.Services.AddHttpClient();
 
 // Add services to the container.
 builder.Services.AddDistributedMemoryCache();
@@ -37,7 +67,8 @@ builder.Services.AddControllers()
     });
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");
-var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]);
+var jwtKey = jwtSettings["Key"] ?? throw new InvalidOperationException("Key bí mật của JWT không tìm thấy.");
+var key = Encoding.UTF8.GetBytes(jwtKey);
 
 builder.Services.AddAuthentication(options =>
 {

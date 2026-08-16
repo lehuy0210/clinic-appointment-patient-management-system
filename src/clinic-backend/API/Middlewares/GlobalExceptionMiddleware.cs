@@ -57,6 +57,30 @@ namespace API.Middlewares
                     errorCode = DTO_ErrorCode.User_Already_Exists.ToString();
                     message = GetEnumDescription(DTO_ErrorCode.User_Already_Exists);
                 }
+                else if (sqlEx.Number == 50001 || errorCodeFromSql == 50001) 
+                {
+                    statusCode = 409;
+                    errorCode = "SHIFT_OVERLAP";
+                    message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (sqlEx.Number == 50002 || errorCodeFromSql == 50002) 
+                {
+                    statusCode = 409; 
+                    errorCode = "FULL_SLOT";
+                    message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (sqlEx.Message.Contains("ALREADY_CANCELED:"))
+                {
+                    statusCode = 422;
+                    errorCode = "ALREADY_CANCELED";
+                    message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (sqlEx.Message.Contains("INVALID_STATUS:"))
+                {
+                    statusCode = 422; 
+                    errorCode = "INVALID_STATUS";
+                    message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
                 else
                 {
                     statusCode = (int)HttpStatusCode.BadRequest;
@@ -64,13 +88,43 @@ namespace API.Middlewares
                     message = sqlEx.Message;
                 }
             }
-            else if (exception is ArgumentException || exception is InvalidOperationException)
+            else if (exception is ArgumentException || exception is InvalidOperationException || exception.GetType() == typeof(Exception))
             {
-                if (exception.Message.StartsWith("DAYOFF_CONFLICT:"))
+                if (exception.Message.StartsWith("NOT_FOUND:"))
+                {
+                    statusCode = 404;
+                    errorCode = "NOT_FOUND";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (exception.Message.StartsWith("DUPLICATE_JOB:"))
+                {
+                    statusCode = 409; 
+                    errorCode = "DUPLICATE_JOB";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim(); 
+                }
+                else if(exception.Message.StartsWith("DAYOFF_CONFLICT:"))
                 {
                     statusCode = 409;
                     errorCode = "DAYOFF_CONFLICT";
-                    message = exception.Message.Replace("DAYOFF_CONFLICT: ", "");
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (exception.Message.StartsWith("DATABASE_ERROR:"))
+                {
+                    statusCode = 500;
+                    errorCode = "DATABASE_ERROR";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (exception.Message.StartsWith("TIME_OUT:"))
+                {
+                    statusCode = 408; 
+                    errorCode = "TIME_OUT";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (exception.Message.Contains("INTERNAL_ERROR") || exception.Message.Contains("NODE_WORKER_ERROR"))
+                {
+                    statusCode = 502; 
+                    errorCode = "WORKER_CONNECTION_ERROR";
+                    message = exception.Message;
                 }
                 else
                 {
@@ -102,13 +156,13 @@ namespace API.Middlewares
         }
         private static string GetEnumDescription(Enum value)
         {
-            FieldInfo field = value.GetType().GetField(value.ToString());
+            FieldInfo? field = value.GetType().GetField(value.ToString());
             if (field != null)
             {
-                var attribute = Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) as DescriptionAttribute;
-                if (attribute != null)
+                Attribute? attribute = Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute));
+                if (attribute is DescriptionAttribute descriptionAttribute)
                 {
-                    return attribute.Description;
+                    return descriptionAttribute.Description;
                 }
             }
             return value.ToString();

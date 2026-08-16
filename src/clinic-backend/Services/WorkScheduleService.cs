@@ -59,7 +59,7 @@ namespace Services
             return null;
         }
 
-        public async Task RegisterSchedule(DTO_WorkScheduleRequest request)
+        public async Task RegisterSchedule(int? userId, DTO_WorkScheduleRequest request)
         {
             string? checkedDayOff = InsertDayOff(request.DayOff);
 
@@ -82,18 +82,18 @@ namespace Services
                 {
                     throw new InvalidOperationException("DAYOFF_CONFLICT: Ngày đăng ký trùng với ngày nghỉ");
                 }
-
-                await _workScheduleRepository.RegisterSchedule
-                (
-                    request.DoctorId,
-                    request.Date,
-                    checkedDayOff,
-                    request.StartTime,
-                    request.EndTime,
-                    request.MaxSlots
-                );
-
             }
+
+            await _workScheduleRepository.RegisterSchedule
+             (
+                 userId,
+                 request.DoctorId,
+                 request.Date,
+                 checkedDayOff,
+                 request.StartTime,
+                 request.EndTime,
+                 request.MaxSlots
+             );
         }
 
 

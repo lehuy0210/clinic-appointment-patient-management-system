@@ -8,11 +8,11 @@ namespace Dtos
 {
     public class DTO_WorkScheduleRequest
     {
-        public string DoctorId { get; set; } = string.Empty;
+        public string? DoctorId { get; set; }
         public DateOnly Date { get; set; }
         public string? DayOff { get; set; }
-        public TimeSpan StartTime { get; set; }
-        public TimeSpan EndTime { get; set; }
+        public TimeOnly StartTime { get; set; }
+        public TimeOnly EndTime { get; set; }
         public int MaxSlots { get; set; }
 
     }

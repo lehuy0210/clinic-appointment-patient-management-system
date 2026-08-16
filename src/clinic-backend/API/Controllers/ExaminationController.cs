@@ -1,0 +1,98 @@
+using Dtos;
+using Dtos.Examinations;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Services.Examinations;
+using System.Security.Claims;
+
+namespace Api.Controllers
+{
+    [Authorize]
+    [ApiController]
+    [Route("api/v1/[controller]")]
+    public class ExaminationController : ControllerBase
+    {
+        private readonly CreateExaminationFormService _createExaminationFormService;
+        private readonly GetExaminationFormService _GetExaminationFormService;
+        public ExaminationController(CreateExaminationFormService createExaminationFormService, GetExaminationFormService getExaminationFormService)
+        {
+            _createExaminationFormService = createExaminationFormService;
+            _GetExaminationFormService = getExaminationFormService;
+        }
+
+        [Authorize(Roles = "VT-02")]
+        [HttpPost]
+        public async Task<IActionResult> CreateExaminationForm([FromBody] DTO_CreateExaminationFormRequest request)
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int currentUserId = 0;
+
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            {
+                currentUserId = parsedId;
+            }
+
+            var formId = await _createExaminationFormService.CreateExaminationForm(request, currentUserId);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "CREATE_EXAM_FORM_SUCCESS",
+                    Message = "Ghi phiếu khám thành công.",
+                    Details = new List<SuccessDetail>
+                {
+                    new SuccessDetail { Field = "formId", Issue = formId },
+                    new SuccessDetail { Field = "appointmentId", Issue = request.AppointmentId }
+                }
+                }
+            };
+
+            return StatusCode(201, successResponse);
+        }
+
+        [Authorize(Roles = "VT-02,VT-04")]
+        [HttpGet("{formId}")]
+        public async Task<IActionResult> GetExaminationForm(string formId)
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int currentUserId = 0;
+
+
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            {
+                currentUserId = parsedId;
+            }
+
+            string currentRoleId = "";
+
+            if (User.IsInRole("VT-02"))
+            {
+                currentRoleId = "VT-02";
+            }
+            else if (User.IsInRole("VT-04"))
+            {
+                currentRoleId = "VT-04";
+            }
+
+            var formDetail = await _GetExaminationFormService.GetExaminationForm(formId, currentUserId, currentRoleId);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_EXAMINATION_FORM_SUCCESS",
+                    Message = "Lấy thông tin phiếu khám thành công.",
+                    Details = new List<SuccessDetail>
+                    {
+                        new SuccessDetail { Field = "FormId", Issue = formId }
+                    }
+                },
+                DataReponse = formDetail
+            };
+
+            return StatusCode(200, successResponse);
+
+        }
+    }
+}

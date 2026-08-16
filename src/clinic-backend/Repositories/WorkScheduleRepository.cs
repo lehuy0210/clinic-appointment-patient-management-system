@@ -1,3 +1,4 @@
+using Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using System;
@@ -22,7 +23,7 @@ namespace Repositories
             connectionString = configuration.GetConnectionString("DefaultConnection")
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
-        public void RegisterSpecialty(int userId, string specialtyId)
+        public virtual void RegisterSpecialty(int userId, string specialtyId)
         {
             string nameProc = "sp_registerSpecialty";
             using (SqlConnection conn = new SqlConnection(connectionString))
@@ -41,7 +42,7 @@ namespace Repositories
 
         }
 
-        public async Task RegisterSchedule(string doctorId, DateOnly date, string? dayOff, TimeSpan startTime, TimeSpan endTime, int maxSlots)
+        public virtual async Task RegisterSchedule(int? Id, string? doctorId,DateOnly date, string? dayOff, TimeOnly startTime, TimeOnly endTime, int maxSlots)
         {
             string nameProc = "sp_registerSchedule";
 
@@ -50,7 +51,8 @@ namespace Repositories
                     SqlCommand cmd = new SqlCommand(nameProc, conn);
                     cmd.CommandType = CommandType.StoredProcedure;
 
-                    cmd.Parameters.AddWithValue("@DoctorId", doctorId);
+                    cmd.Parameters.AddWithValue("@UserId", Id);
+                    cmd.Parameters.AddWithValue("@DoctorId", string.IsNullOrEmpty(doctorId) ? DBNull.Value : (object)doctorId);
                     cmd.Parameters.AddWithValue("@Date", date);
                     if (string.IsNullOrEmpty(dayOff))
                     {

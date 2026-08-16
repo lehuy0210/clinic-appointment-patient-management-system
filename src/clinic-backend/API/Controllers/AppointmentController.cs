@@ -158,8 +158,8 @@ namespace Api.Controllers
         }
 
         [Authorize(Roles = "VT-04")]
-        [HttpGet]
-        public async Task<IActionResult> GetPatientAppointment()
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetPatientAppointment(string id)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             int currentUserId = 0;
@@ -169,7 +169,7 @@ namespace Api.Controllers
                 currentUserId = parsedId;
             }
 
-            var appointment = await _serviceGetPatientAppointment.GetPatientAppointment(currentUserId);
+            var appointment = await _serviceGetPatientAppointment.GetPatientAppointment(id,currentUserId);
 
             var successResponse = new SuccessResponse
             {
@@ -182,6 +182,10 @@ namespace Api.Controllers
                         new SuccessDetail
                         {
                             Field = "Id", Issue = currentUserId.ToString()
+                        },
+                        new SuccessDetail
+                        {
+                            Field = "AppointmentId", Issue = id
                         }
                     }
                 },
@@ -189,6 +193,37 @@ namespace Api.Controllers
             };
             return StatusCode(200, successResponse);
 
+        }
+
+        [Authorize(Roles = "VT-04")]
+        [HttpGet]
+        public async Task<IActionResult> GetAllPatientAppointments()
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int currentUserId = 0;
+
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            {
+                currentUserId = parsedId;
+            }
+
+            var appointments = await _serviceGetPatientAppointment.GetAllPatientAppointments(currentUserId);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_ALL_APPOINTMENTS_SUCCESS",
+                    Message = "Lấy danh sách lịch khám thành công",
+                    Details = new List<SuccessDetail>
+            {
+                new SuccessDetail { Field = "UserId", Issue = currentUserId.ToString() }
+            }
+                },
+                DataReponse = appointments
+            };
+
+            return StatusCode(200, successResponse);
         }
     }
 }

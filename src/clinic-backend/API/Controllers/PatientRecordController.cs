@@ -95,8 +95,8 @@ namespace API.Controllers
         }
 
         [Authorize(Roles = "VT-03, VT-04")]
-        [HttpGet("{Id?}")]
-        public async Task<IActionResult> GetPatientRecord(int? Id)
+        [HttpGet("{id?}")]
+        public async Task<IActionResult> GetPatientRecord(int? id)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
@@ -106,15 +106,20 @@ namespace API.Controllers
 
             if (User.IsInRole("VT-04"))
             {
+                if (id.HasValue && id.Value != currentUserId)
+                {
+                    throw new Exception("UNAUTHORIZED: Bạn không có quyền xem hồ sơ bệnh án của người khác!");
+                }
+
                 targetPatientId = currentUserId;
             }
             else
             {
-                if (!Id.HasValue)
+                if (!id.HasValue)
                 {
                     throw new ArgumentException("ID bệnh nhân không được để trống.");
                 }
-                targetPatientId = Id.Value;
+                targetPatientId = id.Value;
             }
 
             var response = await _patientRecordService.GetPatientRecord(targetPatientId);

@@ -32,4 +32,11 @@ namespace Dtos.Examinations
         public string Dosage { get; set; } = string.Empty;
         public int PrescribedQuantity { get; set; }
     }
+
+    public class DTO_ExaminationFormListItemResponse
+    {
+        public string FormId { get; set; } = string.Empty;
+        public string FullName { get; set; } = string.Empty;
+        public string DoctorName { get; set; } = string.Empty;
+    }
 }

@@ -36,7 +36,7 @@ namespace Services.Examinations
 
             if (list == null || list.Count == 0)
             {
-                throw new Exception("NOT_FOUND: Không tìm thấy danh sách phiếu khám.");
+                throw new Exception("NOT_FOUND: Danh sách phiếu khám rỗng");
             }
 
             return list;

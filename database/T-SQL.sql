@@ -904,29 +904,23 @@ BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        IF NOT EXISTS (
-            SELECT 1 
-            FROM dbo.Patient 
-            WHERE Id = @UserId
-        )
-        BEGIN
-            THROW 50001, 'UNAUTHORIZED: Bạn không có quyền xem danh sách lịch khám này!', 1;
-        END
         SELECT 
             a.AppointmentId,
             d.DoctorName,
             ts.[Date] AS AppointmentDate,
             ts.StartTime
         FROM 
-            dbo.Appointment a
+            dbo.[User] u
         INNER JOIN 
-            dbo.Patient p ON a.PatientId = p.PatientId
+            dbo.Patient p ON u.Id = p.Id
+        INNER JOIN 
+            dbo.Appointment a ON p.PatientId = a.PatientId
         LEFT JOIN 
             dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
         LEFT JOIN 
             dbo.Doctor d ON ts.DoctorId = d.DoctorId
         WHERE 
-            p.Id = @UserId  
+            u.Id = @UserId  
         ORDER BY 
             ts.[Date] DESC, ts.StartTime DESC; 
 

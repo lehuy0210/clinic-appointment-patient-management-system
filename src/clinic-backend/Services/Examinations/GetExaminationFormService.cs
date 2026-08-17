@@ -18,7 +18,7 @@ namespace Services.Examinations
             _repositoryGetExaminationForm = getExaminationFormRepository;
         }
 
-        public async Task<DTO_ExaminationFormResponse?> GetExaminationForm(string formId, int userId, string roleId)
+        public virtual async Task<DTO_ExaminationFormResponse?> GetExaminationForm(string formId, int userId, string roleId)
         {
             var data = await _repositoryGetExaminationForm.GetExaminationForm(formId, userId, roleId);
 

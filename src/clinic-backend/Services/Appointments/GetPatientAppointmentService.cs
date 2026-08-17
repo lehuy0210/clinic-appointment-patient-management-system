@@ -18,7 +18,7 @@ namespace Services.Appointments
             _repositoryGetPatientAppointment = repositoryGetPatientAppointment;
         }
 
-        public async Task<DTO_GetPatientAppointmentResponse> GetPatientAppointment(string appointmentId, int userId)
+        public virtual async Task<DTO_GetPatientAppointmentResponse> GetPatientAppointment(string appointmentId, int userId)
         {
             var appointment = await _repositoryGetPatientAppointment.GetPatientAppointment(appointmentId, userId);
 
@@ -36,7 +36,7 @@ namespace Services.Appointments
 
             if (appointments == null || appointments.Count == 0)
             {
-                throw new Exception("NOT_FOUND: Bệnh nhân chưa có lịch hẹn nào trong hệ thống.");
+                throw new Exception("NOT_FOUND: Danh sách lịch khám rỗng");
             }
 
             return appointments;

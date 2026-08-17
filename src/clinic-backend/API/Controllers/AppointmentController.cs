@@ -216,9 +216,9 @@ namespace Api.Controllers
                     Code = "GET_ALL_APPOINTMENTS_SUCCESS",
                     Message = "Lấy danh sách lịch khám thành công",
                     Details = new List<SuccessDetail>
-            {
-                new SuccessDetail { Field = "UserId", Issue = currentUserId.ToString() }
-            }
+                    {
+                         new SuccessDetail { Field = "UserId", Issue = currentUserId.ToString() }
+                    }
                 },
                 DataReponse = appointments
             };

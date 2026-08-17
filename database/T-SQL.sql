@@ -938,21 +938,7 @@ BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        IF @RoleId = 'VT-02'
-        BEGIN
-            IF NOT EXISTS (SELECT 1 FROM dbo.Doctor WHERE Id = @UserId)
-            BEGIN
-                THROW 50001, 'UNAUTHORIZED: Tài khoản bác sĩ không tồn tại!', 1;
-            END
-        END
-        ELSE IF @RoleId = 'VT-04'
-        BEGIN
-            IF NOT EXISTS (SELECT 1 FROM dbo.Patient WHERE Id = @UserId)
-            BEGIN
-                THROW 50002, 'UNAUTHORIZED: Bạn không có quyền xem danh sách phiếu khám này!', 1;
-            END
-        END
-        ELSE
+        IF @RoleId NOT IN ('VT-02', 'VT-04')
         BEGIN
             THROW 50003, 'UNAUTHORIZED: Vai trò không được phép truy cập!', 1;
         END

@@ -7,10 +7,12 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Repositories;
 using Repositories.Appointments;
+using Repositories.AvailableSlot;
 using Repositories.Examinations;
 using Repositories.Prescriptions;
 using Services;
 using Services.Appointments;
+using Services.AvailableSlot;
 using Services.Examinations;
 using Services.Prescriptions;
 using StackExchange.Redis;
@@ -48,6 +50,8 @@ builder.Services.AddScoped<CreatePrescriptionRepository>();
 builder.Services.AddScoped<CreatePrescriptionService>();
 builder.Services.AddScoped<GetExaminationFormRepository>();
 builder.Services.AddScoped<GetExaminationFormService>();
+builder.Services.AddScoped<AvailableSlotRepository>();
+builder.Services.AddScoped<AvailableSlotService>();
 
 builder.Services.AddHttpClient();
 

@@ -62,5 +62,7 @@ namespace Dtos.Appointments
         public string DoctorName { get; set; } = string.Empty;
         public DateTime AppointmentDate { get; set; }
         public TimeOnly StartTime { get; set; }
+        public TimeOnly EndTime { get; set; }
+        public string StatusName { get; set; } = string.Empty;
     }
 }

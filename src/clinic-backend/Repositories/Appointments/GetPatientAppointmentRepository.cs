@@ -76,8 +76,20 @@ namespace Repositories.Appointments
                         {
                             AppointmentId = reader["AppointmentId"]?.ToString() ?? "",
                             DoctorName = reader["DoctorName"]?.ToString() ?? "",
-                            AppointmentDate = Convert.ToDateTime(reader["AppointmentDate"]),
-                            StartTime = TimeOnly.FromTimeSpan((TimeSpan)reader["StartTime"])
+
+                            AppointmentDate = reader["AppointmentDate"] != DBNull.Value
+                                ? Convert.ToDateTime(reader["AppointmentDate"])
+                                : DateTime.MinValue,
+
+                            StartTime = reader["StartTime"] != DBNull.Value
+                                ? TimeOnly.FromTimeSpan((TimeSpan)reader["StartTime"])
+                                : default,
+
+                            EndTime = reader["EndTime"] != DBNull.Value
+                                ? TimeOnly.FromTimeSpan((TimeSpan)reader["EndTime"])
+                                : default,
+
+                            StatusName = reader["StatusName"]?.ToString() ?? ""
                         });
                     }
                 }

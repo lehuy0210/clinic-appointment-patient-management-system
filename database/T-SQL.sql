@@ -762,7 +762,7 @@ BEGIN
         LEFT JOIN 
             dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
         LEFT JOIN 
-            dbo.Doctor d ON ts.DoctorId = d.DoctorId -- 👈 Join thêm bảng Doctor
+            dbo.Doctor d ON ts.DoctorId = d.DoctorId 
         LEFT JOIN 
             dbo.Status s ON a.StatusId = s.StatusId
         WHERE 
@@ -793,7 +793,7 @@ BEGIN
             SELECT 1 
             FROM dbo.ExaminationForm ef
             INNER JOIN dbo.Appointment a ON ef.AppointmentId = a.AppointmentId
-            INNER JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId -- Giả định bảng TimeSlot chứa DoctorId
+            INNER JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId 
             INNER JOIN dbo.Doctor d ON ts.DoctorId = d.DoctorId
             WHERE ef.FormId = @FormId AND d.Id = @UserId
         )
@@ -908,7 +908,9 @@ BEGIN
             a.AppointmentId,
             d.DoctorName,
             ts.[Date] AS AppointmentDate,
-            ts.StartTime
+            ts.StartTime,
+            ts.EndTime,   
+            s.StatusName  
         FROM 
             dbo.[User] u
         INNER JOIN 
@@ -919,6 +921,8 @@ BEGIN
             dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
         LEFT JOIN 
             dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        LEFT JOIN 
+            dbo.Status s ON a.StatusId = s.StatusId 
         WHERE 
             u.Id = @UserId  
         ORDER BY 

@@ -966,3 +966,41 @@ BEGIN
     END CATCH
 END
 GO
+CREATE PROCEDURE sp_GetAvailableSlotsByDoctor
+    @DoctorId NVARCHAR(10),
+    @UserId INT, 
+    @RoleId NVARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF @RoleId NOT IN ('VT-04', '')
+        BEGIN
+            THROW 50003, 'UNAUTHORIZED: Vai trò của bạn không được phép xem lịch khám!', 1;
+        END
+
+        SELECT 
+            ts.TimeSlotId,
+            ts.Date,
+            ts.StartTime,
+            ts.EndTime,
+            d.DayOff,
+            (ISNULL(ts.MaxSlots, 0) - ISNULL(ts.BookedSlots, 0)) AS RemainingSlots
+        FROM 
+            dbo.TimeSlot ts
+        INNER JOIN 
+            dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        WHERE 
+            ts.DoctorId = @DoctorId 
+            AND ts.Date >= CAST(GETDATE() AS DATE) 
+            AND ISNULL(ts.BookedSlots, 0) < ISNULL(ts.MaxSlots, 1) 
+        ORDER BY 
+            ts.Date ASC, 
+            ts.StartTime ASC;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO

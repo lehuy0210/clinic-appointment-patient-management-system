@@ -72,6 +72,18 @@ BEGIN
 		RETURN;
 	END
 
+    IF EXISTS (SELECT 1 FROM Patient WHERE Email = @Email AND Id <> @Id)
+    BEGIN
+        THROW 51001, N'Email này đã được sử dụng bởi bệnh nhân khác. Vui lòng nhập email khác.', 1;
+        RETURN;
+    END
+
+    IF EXISTS (SELECT 1 FROM Patient WHERE PhoneNumber = @PhoneNumber AND Id <> @Id)
+    BEGIN
+        THROW 51002, N'Số điện thoại này đã được sử dụng bởi bệnh nhân khác. Vui lòng nhập số điện thoại khác.', 1;
+        RETURN;
+    END
+
     DECLARE @GeneratedPatientId NVARCHAR(10);
 	SET @GeneratedPatientId = 'BN-' + CAST(@Id AS NVARCHAR(10));
 

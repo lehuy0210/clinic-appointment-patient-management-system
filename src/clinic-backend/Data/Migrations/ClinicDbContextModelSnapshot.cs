@@ -42,7 +42,7 @@ namespace Data.Migrations
                         .IsUnique()
                         .HasFilter("[Id] IS NOT NULL");
 
-                    b.ToTable("Admin", (string)null);
+                    b.ToTable("Admin");
                 });
 
             modelBuilder.Entity("Entities.Appointment", b =>
@@ -71,7 +71,7 @@ namespace Data.Migrations
 
                     b.HasIndex("TimeSlotId");
 
-                    b.ToTable("Appointment", (string)null);
+                    b.ToTable("Appointment");
                 });
 
             modelBuilder.Entity("Entities.Doctor", b =>
@@ -104,7 +104,7 @@ namespace Data.Migrations
 
                     b.HasIndex("SpecialtyId");
 
-                    b.ToTable("Doctor", (string)null);
+                    b.ToTable("Doctor");
                 });
 
             modelBuilder.Entity("Entities.ExaminationForm", b =>
@@ -134,7 +134,7 @@ namespace Data.Migrations
 
                     b.HasIndex("AppointmentId");
 
-                    b.ToTable("ExaminationForm", (string)null);
+                    b.ToTable("ExaminationForm");
                 });
 
             modelBuilder.Entity("Entities.Medicine", b =>
@@ -152,7 +152,7 @@ namespace Data.Migrations
 
                     b.HasKey("MedicineId");
 
-                    b.ToTable("Medicine", (string)null);
+                    b.ToTable("Medicine");
                 });
 
             modelBuilder.Entity("Entities.Patient", b =>
@@ -209,7 +209,10 @@ namespace Data.Migrations
                         .IsUnique()
                         .HasFilter("[Id] IS NOT NULL");
 
-                    b.ToTable("Patient", (string)null);
+                    b.HasIndex("PhoneNumber")
+                        .IsUnique();
+
+                    b.ToTable("Patient");
                 });
 
             modelBuilder.Entity("Entities.PatientRecord", b =>
@@ -232,7 +235,7 @@ namespace Data.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("PatientRecord", (string)null);
+                    b.ToTable("PatientRecord");
                 });
 
             modelBuilder.Entity("Entities.Prescription", b =>
@@ -252,7 +255,7 @@ namespace Data.Migrations
 
                     b.HasIndex("FormId");
 
-                    b.ToTable("Prescription", (string)null);
+                    b.ToTable("Prescription");
                 });
 
             modelBuilder.Entity("Entities.PrescriptionDetail", b =>
@@ -279,7 +282,7 @@ namespace Data.Migrations
 
                     b.HasIndex("MedicineId");
 
-                    b.ToTable("PrescriptionDetail", (string)null);
+                    b.ToTable("PrescriptionDetail");
                 });
 
             modelBuilder.Entity("Entities.Receptionist", b =>
@@ -302,7 +305,7 @@ namespace Data.Migrations
                         .IsUnique()
                         .HasFilter("[Id] IS NOT NULL");
 
-                    b.ToTable("Receptionist", (string)null);
+                    b.ToTable("Receptionist");
                 });
 
             modelBuilder.Entity("Entities.Role", b =>
@@ -317,7 +320,7 @@ namespace Data.Migrations
 
                     b.HasKey("RoleId");
 
-                    b.ToTable("Role", (string)null);
+                    b.ToTable("Role");
                 });
 
             modelBuilder.Entity("Entities.Specialty", b =>
@@ -333,7 +336,7 @@ namespace Data.Migrations
 
                     b.HasKey("SpecialtyId");
 
-                    b.ToTable("Specialty", (string)null);
+                    b.ToTable("Specialty");
                 });
 
             modelBuilder.Entity("Entities.Status", b =>
@@ -348,7 +351,7 @@ namespace Data.Migrations
 
                     b.HasKey("StatusId");
 
-                    b.ToTable("Status", (string)null);
+                    b.ToTable("Status");
                 });
 
             modelBuilder.Entity("Entities.SystemLog", b =>
@@ -371,7 +374,7 @@ namespace Data.Migrations
 
                     b.HasIndex("Id");
 
-                    b.ToTable("SystemLog", (string)null);
+                    b.ToTable("SystemLog");
                 });
 
             modelBuilder.Entity("Entities.TimeSlot", b =>
@@ -390,20 +393,20 @@ namespace Data.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
-                    b.Property<TimeSpan?>("EndTime")
+                    b.Property<TimeOnly?>("EndTime")
                         .HasColumnType("time");
 
                     b.Property<int?>("MaxSlots")
                         .HasColumnType("int");
 
-                    b.Property<TimeSpan?>("StartTime")
+                    b.Property<TimeOnly?>("StartTime")
                         .HasColumnType("time");
 
                     b.HasKey("TimeSlotId");
 
                     b.HasIndex("DoctorId");
 
-                    b.ToTable("TimeSlot", (string)null);
+                    b.ToTable("TimeSlot");
                 });
 
             modelBuilder.Entity("Entities.User", b =>
@@ -435,7 +438,7 @@ namespace Data.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("User", (string)null);
+                    b.ToTable("User");
                 });
 
             modelBuilder.Entity("Entities.Admin", b =>

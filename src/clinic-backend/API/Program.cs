@@ -147,6 +147,19 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowViteFrontend", policy =>
+    {
+        policy.SetIsOriginAllowed(origin => true)
+               .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -164,6 +177,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseMiddleware<API.Middlewares.GlobalExceptionMiddleware>();
+
+app.UseCors("AllowViteFrontend");
 
 app.UseHttpsRedirection();
 

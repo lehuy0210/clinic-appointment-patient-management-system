@@ -73,10 +73,30 @@ namespace API.Controllers
         }
 
         [Authorize(Roles = "VT-03, VT-04")]
-        [HttpPost]
-        public async Task<IActionResult> CreatePatientRecord([FromBody] DTO_CreatePatientRecordRequest request)
+        [HttpPost("{Id?}")]
+        public async Task<IActionResult> CreatePatientRecord(int? Id, [FromBody] DTO_CreatePatientRecordRequest request)
         {
-            int? Id = await _patientRecordService.CreatePatientRecord(request);
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int currentUserId = Convert.ToInt32(userIdClaim);
+
+            int targetPatientId;
+
+            if (User.IsInRole("VT-04"))
+            {
+                targetPatientId = currentUserId;
+            }
+            else
+            {
+                if (!Id.HasValue)
+                {
+                    throw new ArgumentException("ID bệnh nhân không được để trống.");
+                }
+                targetPatientId = Id.Value;
+            }
+
+            request.Id = targetPatientId;
+
+            int? recordId = await _patientRecordService.CreatePatientRecord(request);
 
             var successResponse = new SuccessResponse
             {
@@ -86,7 +106,7 @@ namespace API.Controllers
                     Message = "Tạo hồ sơ khám thành công",
                     Details = new List<SuccessDetail>
                 {
-                    new SuccessDetail { Field = "Id", Issue = Id.ToString() }
+                    new SuccessDetail { Field = "Id", Issue = recordId.ToString() }
                 }
                 }
             };

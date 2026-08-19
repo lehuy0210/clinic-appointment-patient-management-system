@@ -1,6 +1,8 @@
 using BullMQ;
 using Data;
+using Dtos;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
@@ -8,11 +10,13 @@ using Microsoft.OpenApi.Models;
 using Repositories;
 using Repositories.Appointments;
 using Repositories.AvailableSlot;
+using Repositories.Doctor;
 using Repositories.Examinations;
 using Repositories.Prescriptions;
 using Services;
 using Services.Appointments;
 using Services.AvailableSlot;
+using Services.Doctor;
 using Services.Examinations;
 using Services.Prescriptions;
 using StackExchange.Redis;
@@ -52,6 +56,10 @@ builder.Services.AddScoped<GetExaminationFormRepository>();
 builder.Services.AddScoped<GetExaminationFormService>();
 builder.Services.AddScoped<AvailableSlotRepository>();
 builder.Services.AddScoped<AvailableSlotService>();
+builder.Services.AddScoped<GetDoctorRepository>();
+builder.Services.AddScoped<GetDoctorService>();
+builder.Services.AddScoped<GetSpecialtyRepository>();
+builder.Services.AddScoped<GetSpecialtyService>();
 
 builder.Services.AddHttpClient();
 
@@ -67,7 +75,7 @@ builder.Services.AddSession(options =>
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
     {
-        options.SuppressModelStateInvalidFilter = true;
+        options.SuppressModelStateInvalidFilter = true; 
     });
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -98,18 +106,38 @@ builder.Services.AddAuthentication(options =>
     {
         OnMessageReceived = context =>
         {
-            context.Token = context.Request.Cookies["access_token"];
+            var token = context.Request.Cookies["access_token"];
+            if (!string.IsNullOrEmpty(token))
+            {
+                context.Token = token;
+            }
             return Task.CompletedTask;
         },
 
-            OnChallenge = context =>
+        OnAuthenticationFailed = context =>
+        {
+            if (context.Request.Cookies.ContainsKey("access_token"))
             {
-                context.HandleResponse();
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                context.Response.ContentType = "application/json";
-                var result = System.Text.Json.JsonSerializer.Serialize(new { message = "Unauthorized: Bạn chưa đăng nhập hoặc token không hợp lệ." });
-                return context.Response.WriteAsync(result);
-            },
+                context.Response.Cookies.Delete("access_token", new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = false, 
+                    SameSite = SameSiteMode.Lax
+                });
+            }
+
+            context.NoResult();
+            return Task.CompletedTask;
+        },
+
+        OnChallenge = context =>
+        {
+            context.HandleResponse();
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.ContentType = "application/json";
+            var result = System.Text.Json.JsonSerializer.Serialize(new { message = "Unauthorized: Bạn chưa đăng nhập hoặc token không hợp lệ." });
+            return context.Response.WriteAsync(result);
+        },
 
         OnForbidden = context =>
         {
@@ -176,14 +204,14 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseMiddleware<API.Middlewares.GlobalExceptionMiddleware>();
-
 app.UseCors("AllowViteFrontend");
 
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseMiddleware<API.Middlewares.GlobalExceptionMiddleware>();
 
 app.MapControllers();
 

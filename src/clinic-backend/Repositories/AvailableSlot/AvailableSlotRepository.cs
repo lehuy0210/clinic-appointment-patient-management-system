@@ -66,11 +66,11 @@ namespace Repositories.AvailableSlot
             if (!string.IsNullOrWhiteSpace(doctorDayOffStr))
             {
                 var offDaysList = doctorDayOffStr
-                                    .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
-                                    .Select(d => d.Trim())
-                                    .ToList();
+                    .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(d => d.Trim())
+                    .ToList();
 
-                slots = slots.Where(s => !offDaysList.Contains(s.Date)).ToList();
+                slots = slots.Where(s => !offDaysList.Any(off => s.Date.Contains(off))).ToList();
             }
 
             response.Slots = slots;

@@ -1,5 +1,6 @@
+// src/pages/patients/PatientRecord.jsx (hoặc đường dẫn tương ứng của bạn)
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '../../services/api';
 import PatientRecordDetail from '../../components/patients/patient-record-detail';
 
@@ -8,12 +9,24 @@ import Footer from '../../components/common/footer';
 
 export default function PatientRecord() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [record, setRecord] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    const token =
+      localStorage.getItem('token') ||
+      localStorage.getItem('accessToken') ||
+      localStorage.getItem('userToken') ||
+      localStorage.getItem('user');
+
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+
     const fetchPatientRecord = async () => {
       try {
         setLoading(true);
@@ -32,7 +45,7 @@ export default function PatientRecord() {
     };
 
     fetchPatientRecord();
-  }, [id]);
+  }, [id, navigate]);
 
   const renderContent = () => {
     if (loading) {
@@ -51,7 +64,8 @@ export default function PatientRecord() {
       );
     }
 
-    return <PatientRecordDetail record={record} />;
+    if (!record) return null;
+    return <PatientRecordDetail key={record.id} record={record} />;
   };
 
   return (
@@ -61,7 +75,6 @@ export default function PatientRecord() {
     >
       <Navbar />
       <main style={{ flex: 1 }}>{renderContent()}</main>
-
       <Footer />
     </div>
   );

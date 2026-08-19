@@ -432,13 +432,6 @@ BEGIN
                 THROW 50004, 'UNAUTHORIZED: Tai khoan da dang nhap nhung chua co ho so benh nhan (Patient).', 1;
             END
 
-            IF @PhoneNumber IS NULL OR LTRIM(RTRIM(@PhoneNumber)) = '' 
-               OR @FullName IS NULL OR LTRIM(RTRIM(@FullName)) = ''
-               OR @Email IS NULL OR LTRIM(RTRIM(@Email)) = ''
-            BEGIN
-                THROW 50003, 'MISSING_GUEST_INFO: Vui long cung cap Ho ten, SĐT va Email cho benh nhan dang ky nhanh.', 1;
-            END
-
             SELECT @ResolvedPatientId = PatientId 
             FROM Patient 
             WHERE PhoneNumber = @PhoneNumber;
@@ -1011,6 +1004,10 @@ BEGIN
             ts.DoctorId = @DoctorId 
             AND ts.Date >= CAST(GETDATE() AS DATE) 
             AND ISNULL(ts.BookedSlots, 0) < ISNULL(ts.MaxSlots, 1) 
+            AND (
+                d.DayOff IS NULL 
+                OR CHARINDEX(CONVERT(VARCHAR(10), ts.Date, 120), REPLACE(d.DayOff, ' ', '')) = 0
+            )
         ORDER BY 
             ts.Date ASC, 
             ts.StartTime ASC;
@@ -1019,4 +1016,20 @@ BEGIN
         THROW;
     END CATCH
 END
-GO
+GOCREATE PROC sp_GetDoctorsBySpecialtyId
+(
+    @SpecialtyId nvarchar(10)
+)
+AS
+BEGIN
+    SELECT d.DoctorId, d.DoctorName
+    FROM Doctor d
+    INNER JOIN Specialty s ON d.SpecialtyId = s.SpecialtyId
+    WHERE d.SpecialtyId = @SpecialtyId
+END
+CREATE PROC sp_GetSpecialtyList
+AS
+BEGIN
+    SELECT SpecialtyId, SpecialtyName
+    FROM Specialty
+END

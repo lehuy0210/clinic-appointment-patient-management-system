@@ -1,69 +1,49 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiClient } from '../../services/api';
 import '../../css/common/navbar.css';
 
 export default function Navbar() {
-  const getUser = () => {
-    try {
-      const savedUser = localStorage.getItem('user');
-      if (!savedUser || savedUser === 'undefined') return null;
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem('user');
+    if (savedUser && savedUser !== 'undefined') {
       return JSON.parse(savedUser);
-    } catch (error) {
-      console.error('Lỗi đọc thông tin user từ localStorage:', error);
-      return null;
     }
-  };
+    return null;
+  });
 
-  const user = getUser();
-
-  const handleLogout = async () => {
-    try {
-      const response = await apiClient.post('/api/v1/users/logout');
-
-      const resData = response.data;
-      const successMessage = resData?.success?.message || resData?.message || 'Đăng xuất thành công.';
-
-      localStorage.removeItem('user');
-
-      sessionStorage.setItem(
-        'toastMessage',
-        JSON.stringify({
-          type: 'success',
-          text: successMessage,
-        })
-      );
-
-      window.location.reload();
-    } catch (err) {
-      console.error('Lỗi khi đăng xuất:', err);
-    }
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+    setUser(null);
+    window.location.href = '/home';
   };
 
   return (
     <nav className="navbar-container">
-      <Link to="/home" className="navbar-logo">
-        ClinicBooking
-      </Link>
+      <div className="navbar-brand">
+        <Link to="/home">
+          <span className="logo-text">ClinicCare</span>
+        </Link>
+      </div>
 
-      <div className="navbar-links">
+      <div className="navbar-center">
+        <Link to="/booking-appointment" className="btn-nav-booking">
+          Đặt lịch khám
+        </Link>
+      </div>
+
+      <div className="navbar-actions">
         {user ? (
-          <div className="user-menu">
-            <span className="user-greeting">
-              Xin chào, <strong>{user.username || 'Người dùng'}</strong>
-            </span>
-            <button onClick={handleLogout} className="btn-logout">
+          <div className="user-dropdown">
+            <span className="welcome-text">Chào, {user.fullName || user.username}</span>
+            <button onClick={handleLogout} className="btn-nav-logout">
               Đăng xuất
             </button>
           </div>
         ) : (
-          <>
-            <Link to="/login" className="btn-login">
-              Đăng nhập
-            </Link>
-            <Link to="/register" className="btn-register">
-              Đăng ký
-            </Link>
-          </>
+          <Link to="/login" className="btn-nav-login">
+            Đăng nhập
+          </Link>
         )}
       </div>
     </nav>

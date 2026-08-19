@@ -7,6 +7,9 @@ import AvailableSlotList from '../../components/appointments/available-slot-list
 import { formatDateVN } from '../../utils/date-formatter';
 import '../../css/appointments/booking.css';
 
+import Navbar from '../../components/common/navbar';
+import Footer from '../../components/common/footer';
+
 export default function BookingAppointment() {
   const [user] = useState(() => {
     const savedUser = localStorage.getItem('user');
@@ -197,45 +200,67 @@ export default function BookingAppointment() {
   };
 
   return (
-    <div className="wizard-container booking-fade-in">
-      <div className="wizard-header">
-        <h2>Clinic Booking</h2>
-      </div>
+    <div
+      className="page-layout"
+      style={{ backgroundColor: '#f9fafb', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
+    >
+      <Navbar />
 
-      {serverMessage && (
-        <Alert type={serverMessage.type} message={serverMessage.text} onClose={() => setServerMessage(null)} />
-      )}
-
-      <div className="wizard-body">
-        <div className="wizard-left-panel">{renderStepContent()}</div>
-
-        {step < 5 && (
-          <div className="wizard-right-panel">
-            <div className="summary-box">
-              <h4>Thông tin đặt</h4>
-              <ul>
-                <li>
-                  <strong>Chuyên khoa:</strong> {bookingData.specialty?.name || '...'}
-                </li>
-                <li>
-                  <strong>Bác sĩ:</strong> {bookingData.doctor?.fullName || '...'}
-                </li>
-                <li>
-                  <strong>Ngày khám:</strong> {bookingData.date ? formatDateVN(bookingData.date) : '...'}
-                </li>
-                <li>
-                  <strong>Giờ khám:</strong> {bookingData.slot?.startTime || '...'}
-                </li>
-                {step === 4 && (user?.username || user?.fullName || bookingData.fullName) && (
-                  <li>
-                    <strong>Khách:</strong> {user ? user.fullName || user.username : bookingData.fullName}
-                  </li>
-                )}
-              </ul>
-            </div>
+      {/* 👇 Đã thêm alignItems: 'center' để căn giữa tuyệt đối theo chiều ngang */}
+      <main
+        style={{
+          flex: 1,
+          padding: '40px 20px',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          width: '100%',
+        }}
+      >
+        {/* 👇 Đã xóa bỏ style margin: '0' để nhường quyền căn giữa cho CSS */}
+        <div className="wizard-container booking-fade-in" style={{ width: '100%', maxWidth: '900px' }}>
+          <div className="wizard-header">
+            <h2>Clinic Booking</h2>
           </div>
-        )}
-      </div>
+
+          {serverMessage && (
+            <Alert type={serverMessage.type} message={serverMessage.text} onClose={() => setServerMessage(null)} />
+          )}
+
+          <div className="wizard-body">
+            <div className="wizard-left-panel">{renderStepContent()}</div>
+
+            {step < 5 && (
+              <div className="wizard-right-panel">
+                <div className="summary-box">
+                  <h4>Thông tin đặt</h4>
+                  <ul>
+                    <li>
+                      <strong>Chuyên khoa:</strong> {bookingData.specialty?.name || '...'}
+                    </li>
+                    <li>
+                      <strong>Bác sĩ:</strong> {bookingData.doctor?.fullName || '...'}
+                    </li>
+                    <li>
+                      <strong>Ngày khám:</strong> {bookingData.date ? formatDateVN(bookingData.date) : '...'}
+                    </li>
+                    <li>
+                      <strong>Giờ khám:</strong> {bookingData.slot?.startTime || '...'}
+                    </li>
+                    {step === 4 && (user?.username || user?.fullName || bookingData.fullName) && (
+                      <li>
+                        <strong>Khách:</strong> {user ? user.fullName || user.username : bookingData.fullName}
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+
+      <Footer />
     </div>
   );
 }

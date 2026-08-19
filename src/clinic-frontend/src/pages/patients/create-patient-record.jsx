@@ -7,6 +7,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import '../../css/patients/create-patient-record.css';
 
+//Tất cả do AI sinh ra
 export default function CreatePatientRecord() {
   const [form, setForm] = useState({
     fullName: '',
@@ -73,7 +74,6 @@ export default function CreatePatientRecord() {
       newErrors.dateOfBirth = 'Vui lòng chọn ngày sinh';
     }
 
-    // Bổ sung bắt lỗi Địa chỉ
     if (!form.address.trim()) {
       newErrors.address = 'Vui lòng nhập địa chỉ';
     }
@@ -171,7 +171,7 @@ export default function CreatePatientRecord() {
 
         <form onSubmit={handlePreSubmit} noValidate>
           <div className="form-group">
-            <label>Họ và tên</label>
+            <label>Họ và tên(*)</label>
             <input
               type="text"
               name="fullName"
@@ -185,7 +185,7 @@ export default function CreatePatientRecord() {
 
           <div className="form-row">
             <div className="form-group">
-              <label>Số điện thoại</label>
+              <label>Số điện thoại(*)</label>
               <input
                 type="text"
                 name="phoneNumber"
@@ -197,7 +197,7 @@ export default function CreatePatientRecord() {
               {errors.phoneNumber && <span className="error-text">{errors.phoneNumber}</span>}
             </div>
             <div className="form-group">
-              <label>Email</label>
+              <label>Email(*)</label>
               <input
                 type="text"
                 name="email"
@@ -212,7 +212,7 @@ export default function CreatePatientRecord() {
 
           <div className="form-row">
             <div className="form-group">
-              <label>Giới tính</label>
+              <label>Giới tính(*)</label>
               <div className="gender-options" style={{ display: 'flex', gap: '24px', marginTop: '10px' }}>
                 <label
                   style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 'normal' }}
@@ -249,7 +249,7 @@ export default function CreatePatientRecord() {
             </div>
 
             <div className="form-group">
-              <label>Ngày sinh</label>
+              <label>Ngày sinh(*)</label>
               <DatePicker
                 selected={form.dateOfBirth}
                 onChange={handleDateChange}
@@ -269,7 +269,7 @@ export default function CreatePatientRecord() {
           </div>
 
           <div className="form-group">
-            <label>Địa chỉ</label>
+            <label>Địa chỉ(*)</label>
             <input
               type="text"
               name="address"
@@ -288,7 +288,7 @@ export default function CreatePatientRecord() {
               className="form-input"
               value={form.medicalHistory}
               onChange={handleChange}
-              placeholder="Nhập tiền sử bệnh"
+              placeholder="Nhập tiền sử bệnh. Không có thì để trống"
               rows="3"
             />
           </div>
@@ -301,7 +301,7 @@ export default function CreatePatientRecord() {
               className="form-input"
               value={form.allergies}
               onChange={handleChange}
-              placeholder="Nhập thông tin dị ứng"
+              placeholder="Nhập thông tin dị ứng. Không có thì để trống"
             />
           </div>
 
@@ -327,16 +327,16 @@ export default function CreatePatientRecord() {
                 <strong>Số điện thoại:</strong> {form.phoneNumber}
               </p>
               <p>
-                <strong>Email:</strong> {form.email || 'Chưa cập nhật'}
+                <strong>Email:</strong> {form.email}
               </p>
               <p>
-                <strong>Giới tính:</strong> {form.gender || 'Chưa chọn'}
+                <strong>Giới tính:</strong> {form.gender}
               </p>
               <p>
                 <strong>Ngày sinh:</strong> {getDisplayDate()}
               </p>
               <p>
-                <strong>Địa chỉ:</strong> {form.address || 'Chưa cập nhật'}
+                <strong>Địa chỉ:</strong> {form.address}
               </p>
               <p>
                 <strong>Tiền sử bệnh:</strong> {form.medicalHistory || 'Không có'}

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -10,12 +11,24 @@ namespace Dtos.Appointments
     {
         public string TimeSlotId { get; set; } = string.Empty;
         public string? MedicalHistory { get; set; }
+
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Vui lòng nhập họ và tên.")]
         public string? FullName { get; set; }
+
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Vui lòng nhập số điện thoại.")]
+        [RegularExpression(@"^[0-9]{10,15}$", ErrorMessage = "Số điện thoại không hợp lệ.")]
         public string? PhoneNumber { get; set; }
+
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Vui lòng nhập email.")]
+        [EmailAddress(ErrorMessage = "Định dạng email không hợp lệ.")]
         public string? Email { get; set; }
+
         public string? Gender { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng chọn ngày sinh.")]
         public DateOnly? DateOfBirth { get; set; }
 
+        [Required(AllowEmptyStrings = false, ErrorMessage = "Vui lòng nhập địa chỉ.")]
         public string? Address { get; set; }
     }
 

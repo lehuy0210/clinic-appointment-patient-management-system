@@ -5,6 +5,7 @@ import Login from './pages/auth/login';
 import Register from './pages/auth/register';
 import CreatePatientRecord from './pages/patients/create-patient-record';
 import BookingAppointment from './pages/appointments/booking-appointment';
+import PatientRecordDetail from './pages/patients/get-patient-record-detail';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/create-patient-record" element={<CreatePatientRecord />} />
+        <Route path="/patient-record/:id?" element={<PatientRecordDetail />} />
 
         <Route
           path="*"

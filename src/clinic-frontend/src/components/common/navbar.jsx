@@ -11,6 +11,8 @@ export default function Navbar() {
     return null;
   });
 
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
   const handleLogout = () => {
     localStorage.removeItem('user');
     localStorage.removeItem('token');
@@ -27,18 +29,30 @@ export default function Navbar() {
       </div>
 
       <div className="navbar-center">
-        <Link to="/booking-appointment" className="btn-nav-booking">
-          Đặt lịch khám
-        </Link>
+        {user && user.roleId === 'VT-04' && (
+          <Link to="/booking-appointment" className="btn-nav-booking">
+            Đặt lịch khám
+          </Link>
+        )}
       </div>
 
       <div className="navbar-actions">
         {user ? (
-          <div className="user-dropdown">
-            <span className="welcome-text">Chào, {user.fullName || user.username}</span>
-            <button onClick={handleLogout} className="btn-nav-logout">
-              Đăng xuất
-            </button>
+          <div className="user-dropdown" onClick={() => setIsDropdownOpen(!isDropdownOpen)}>
+            <span className="welcome-text" style={{ cursor: 'pointer', userSelect: 'none' }}>
+              Chào, {user.fullName || user.username} ▼
+            </span>
+
+            {isDropdownOpen && (
+              <div className="dropdown-menu show-menu">
+                <Link to="/patient-record" className="dropdown-item">
+                  Xem thông tin hồ sơ
+                </Link>
+                <button onClick={handleLogout} className="btn-nav-logout">
+                  Đăng xuất
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <Link to="/login" className="btn-nav-login">

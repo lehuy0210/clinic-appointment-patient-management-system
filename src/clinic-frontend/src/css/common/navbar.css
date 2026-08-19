@@ -8,7 +8,7 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  position: relative;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .navbar-brand a {
@@ -110,6 +110,63 @@
   border-color: #0077b6;
   box-shadow: 0 4px 6px rgba(0, 119, 182, 0.3);
 }
+
+.user-dropdown {
+  position: relative;
+}
+
+.dropdown-menu.show-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 15px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  z-index: 1001;
+  animation: slideDown 0.2s ease-out forwards;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-item {
+  padding: 12px 20px;
+  color: #334155;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+  display: block;
+}
+
+.dropdown-item:hover {
+  background-color: #f1f5f9;
+  color: #0284c7;
+}
+
+.dropdown-menu .btn-nav-logout {
+  margin: 8px 12px 4px 12px;
+  width: calc(100% - 24px);
+  text-align: center;
+  border-width: 2px;
+}
+/* ============================================================ */
 
 @media (max-width: 768px) {
   .navbar-container {

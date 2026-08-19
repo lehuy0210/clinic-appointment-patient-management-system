@@ -1,5 +1,5 @@
 .wizard-container {
-  max-width: 1150px;
+  width: 900px;
   margin: 40px auto;
   background-color: #ffffff;
   overflow: hidden;
@@ -7,7 +7,6 @@
   border: 1px solid #e2e8f0;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
 }
-
 .wizard-header {
   background-color: #0284c7;
   color: #ffffff;

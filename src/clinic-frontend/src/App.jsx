@@ -4,6 +4,7 @@ import Home from './pages/home';
 import Login from './pages/auth/login';
 import Register from './pages/auth/register';
 import CreatePatientRecord from './pages/patients/create-patient-record';
+import BookingAppointment from './pages/appointments/booking-appointment';
 
 export default function App() {
   return (
@@ -11,9 +12,21 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
+
+        <Route path="/booking-appointment" element={<BookingAppointment />} />
+
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/create-patient-record" element={<CreatePatientRecord />} />
+
+        <Route
+          path="*"
+          element={
+            <div style={{ textAlign: 'center', padding: '100px' }}>
+              <h2>404 - Không tìm thấy trang</h2>
+            </div>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

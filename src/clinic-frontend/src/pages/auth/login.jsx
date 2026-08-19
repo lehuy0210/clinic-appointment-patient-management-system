@@ -4,6 +4,7 @@ import { apiClient } from '../../services/api';
 import Alert from '../../components/common/alert.jsx';
 import '../../css/auth/login.css';
 
+//Tất cả do AI sinh ra
 export default function Login() {
   const [form, setForm] = useState({ username: '', password: '' });
   const [errors, setErrors] = useState({});
@@ -36,15 +37,22 @@ export default function Login() {
       const response = await apiClient.post('/api/v1/users/login', form);
       const resData = response.data;
 
-      const token = resData?.token || resData?.accessToken || resData?.data?.token;
-      const userData = resData?.user || resData?.data || { username: form.username };
+      const detailsArray = resData?.success?.details || resData?.Success?.Details || [];
 
-      if (token) {
-        localStorage.setItem('token', token);
-      }
+      const getValueByField = (fieldName) => {
+        const item = detailsArray.find((d) => d.field === fieldName || d.Field === fieldName);
+        return item ? item.issue || item.Issue : null;
+      };
+
+      const userData = {
+        id: getValueByField('id'),
+        username: getValueByField('username') || form.username,
+        roleId: getValueByField('roleId'),
+      };
+
       localStorage.setItem('user', JSON.stringify(userData));
 
-      const successMessage = resData?.success?.message || resData?.message || 'Đăng nhập thành công.';
+      const successMessage = resData?.success?.message || resData?.Success?.Message || 'Đăng nhập thành công.';
 
       sessionStorage.setItem(
         'toastMessage',

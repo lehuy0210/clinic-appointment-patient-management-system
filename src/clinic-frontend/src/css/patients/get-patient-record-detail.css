@@ -1,9 +1,5 @@
-/* ============================================================
-   GIAO DIỆN HỒ SƠ KHÁM (Clean & Minimalist Layout)
-   ============================================================ */
-
 .pr-page-wrapper {
-  max-width: 1150px; /* 👈 Đã mở rộng sang hai bên cho bề thế và đồng bộ */
+  max-width: 1150px;
   margin: 50px auto 80px auto;
   padding: 50px;
   background-color: #ffffff;
@@ -55,7 +51,6 @@
   color: #6b7280;
 }
 
-/* Khu vực lưới Grid */
 .pr-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -64,9 +59,12 @@
   margin-bottom: 40px;
 }
 
-/* Các lớp hỗ trợ mở rộng cho trường dữ liệu dài */
-.address-field {
+.email-field {
   grid-column: span 2;
+}
+
+.address-field {
+  grid-column: span 3;
 }
 
 .long-field {
@@ -81,7 +79,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 0; /* Quan trọng: Ngăn không cho grid bị đẩy phình ra khi gặp chuỗi dài */
+  min-width: 0;
 }
 
 .pr-field label {
@@ -94,8 +92,38 @@
   font-size: 15px;
   color: #111827;
   font-weight: 400;
-  word-wrap: break-word; /* Tự động xuống dòng khi chữ quá dài */
+  word-wrap: break-word;
   word-break: break-word;
+}
+
+.pr-input,
+.pr-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #111827;
+  background-color: #ffffff;
+  outline: none;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.pr-input:focus,
+.pr-textarea:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+.pr-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.react-datepicker-wrapper {
+  width: 100%;
 }
 
 .pr-actions {
@@ -103,23 +131,51 @@
   justify-content: flex-end;
   padding-top: 30px;
   border-top: 1px solid #f3f4f6;
+  gap: 12px;
 }
 
-.btn-edit-info {
+.btn-edit-info,
+.btn-cancel {
   background-color: #ffffff;
   border: 1px solid #d1d5db;
   color: #374151;
   padding: 10px 24px;
   font-size: 14px;
   font-weight: 500;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
+  font-family: inherit;
 }
 
-.btn-edit-info:hover {
+.btn-edit-info:hover,
+.btn-cancel:hover {
   background-color: #f9fafb;
   border-color: #9ca3af;
+}
+
+.btn-confirm-save {
+  background-color: #0284c7;
+  border: 1px solid #0284c7;
+  color: #ffffff;
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.btn-confirm-save:hover {
+  background-color: #0369a1;
+  border-color: #0369a1;
+}
+
+.btn-confirm-save:disabled,
+.btn-cancel:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 @media (max-width: 768px) {

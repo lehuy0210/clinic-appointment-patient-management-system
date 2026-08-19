@@ -2,7 +2,6 @@
   position: fixed;
   top: 80px;
   right: 20px;
-  left: 20px;
   z-index: 9999;
 }
 
@@ -17,7 +16,6 @@
   animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   gap: 15px;
   max-width: 350px;
-  margin-left: auto;
 }
 
 .alert-success {

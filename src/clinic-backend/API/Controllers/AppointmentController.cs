@@ -40,6 +40,37 @@ namespace Api.Controllers
                 currentUserId = parsedId;
             }
 
+            if (!ModelState.IsValid)
+            {
+                var fieldOrder = new[] { "fullName", "phoneNumber", "email", "gender", "dateOfBirth", "address", "timeSlotId" };
+
+                string? firstErrorMessage = null;
+
+                foreach (var field in fieldOrder)
+                {
+                    if (ModelState.TryGetValue(field, out var entry) && entry?.Errors?.Count > 0)
+                    {
+                        firstErrorMessage = entry.Errors[0].ErrorMessage;
+                        break;
+                    }
+                }
+
+                firstErrorMessage ??= ModelState.Values
+                    .Where(v => v?.Errors?.Count > 0)
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .FirstOrDefault() ?? "Dữ liệu không hợp lệ.";
+
+                return BadRequest(new ErrorResponse
+                {
+                    Error = new ErrorDetailInfo
+                    {
+                        Code = "VALIDATION_ERROR",
+                        Message = firstErrorMessage
+                    }
+                });
+            }
+
             var appointmentId = await _bookingAppointmentService.EnqueueOrExecuteBooking(currentUserId, request);
 
             var successResponse = new SuccessResponse

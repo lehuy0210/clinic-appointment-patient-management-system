@@ -17,4 +17,10 @@ namespace Dtos.Doctor
         public string SpecialtyId { get; set; } = string.Empty;
         public string SpecialtyName { get; set; } = string.Empty;
     }
+
+    public class DTO_MonthlyScheduleResponse
+    {
+        public List<string> WorkDates { get; set; } = new List<string>();
+        public List<string> DayOffs { get; set; } = new List<string>();
+    }
 }

@@ -65,6 +65,41 @@ namespace API.Controllers
                 targetDoctorId = request.DoctorId;
             }
 
+            if (!ModelState.IsValid)
+            {
+                var errorMessage = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .FirstOrDefault()?.ErrorMessage ?? "Dữ liệu không hợp lệ.";
+
+                var errorResponse = new
+                {
+                    error = new
+                    {
+                        code = "VALIDATION_ERROR",
+                        message = errorMessage
+                    }
+                };
+
+                return BadRequest(errorResponse);
+            }
+
+            bool isRegisteringDayOff = !string.IsNullOrEmpty(request.DayOff);
+
+            if (isRegisteringDayOff)
+            {
+                if (string.IsNullOrEmpty(request.DayOff))
+                {
+                    return BadRequest(new { error = new { code = "VALIDATION_ERROR", message = "Danh sách ngày nghỉ không được để trống." } });
+                }
+            }
+            else
+            {
+                if (request.Date == null || request.StartTime == null || request.EndTime == null || request.MaxSlots == null)
+                {
+                    return BadRequest(new { error = new { code = "VALIDATION_ERROR", message = "Vui lòng chọn đầy đủ Ngày làm việc, Khung giờ và Số lượng khám tối đa." } });
+                }
+            }
+
             await _workScheduleService.RegisterSchedule(targetUserId, request);
 
             var successResponse = new SuccessResponse

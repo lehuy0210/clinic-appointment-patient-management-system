@@ -7,6 +7,7 @@ import CreatePatientRecord from './pages/patients/create-patient-record';
 import BookingAppointment from './pages/appointments/booking-appointment';
 import PatientRecordDetail from './pages/patients/get-patient-record-detail';
 import AppointmentManagementPage from './pages/management/page-appointment-management';
+import PageRegisterSchedule from './pages/work-schedule/page-register-schedule';
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/create-patient-record" element={<CreatePatientRecord />} />
         <Route path="/patient-record/:id?" element={<PatientRecordDetail />} />
+        <Route path="/register-schedule" element={<PageRegisterSchedule />} />
 
         <Route
           path="*"

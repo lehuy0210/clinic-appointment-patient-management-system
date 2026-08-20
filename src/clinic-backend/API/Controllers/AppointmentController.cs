@@ -11,7 +11,7 @@ namespace Api.Controllers
 {
     [Authorize]
     [ApiController]
-    [Route("api/v1/[controller]")]
+    [Route("api/v1/appointments")]
     public class AppointmentController : ControllerBase
     {
         private readonly BookingAppointmentService _bookingAppointmentService;
@@ -96,7 +96,11 @@ namespace Api.Controllers
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            int currentUserId = Convert.ToInt32(userIdClaim);
+            int currentUserId = 0;
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            {
+                currentUserId = parsedId;
+            }
 
             await _serviceCancelAppointment.CancelAppointment(request, currentUserId);
 
@@ -250,6 +254,26 @@ namespace Api.Controllers
                     {
                          new SuccessDetail { Field = "UserId", Issue = currentUserId.ToString() }
                     }
+                },
+                DataReponse = appointments
+            };
+
+            return StatusCode(200, successResponse);
+        }
+
+        [Authorize(Roles = "VT-02,VT-03")]
+        [HttpGet("all")]
+        public async Task<IActionResult> GetAllAppointments()
+        {
+            var appointments = await _serviceGetPatientAppointment.GetAllAppointments();
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_ALL_APPOINTMENTS_SUCCESS",
+                    Message = "Lấy toàn bộ danh sách lịch khám thành công",
+                    Details = new List<SuccessDetail>()
                 },
                 DataReponse = appointments
             };

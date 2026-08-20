@@ -466,3 +466,16 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+CREATE UNIQUE INDEX [IX_Patient_PhoneNumber] ON [Patient] ([PhoneNumber]);
+GO
+
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260818063914_AddUniqueToPhoneNumber', N'8.0.29');
+GO
+
+COMMIT;
+GO
+

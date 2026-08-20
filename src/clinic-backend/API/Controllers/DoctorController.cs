@@ -81,7 +81,7 @@ namespace API.Controllers
                 return Unauthorized(new { message = "Không xác định được danh tính bác sĩ. Vui lòng đăng nhập lại." });
             }
 
-            string doctorId = currentUserId.ToString();
+            string? doctorId = currentUserId.ToString();
 
             var scheduleData = await _getMonthlyScheduleService.GetMyMonthSchedule(currentUserId.Value, month, year);
 

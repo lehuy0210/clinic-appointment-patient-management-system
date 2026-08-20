@@ -12,11 +12,13 @@ namespace API.Controllers
     {
         private readonly GetDoctorService _getDoctorService;
         private readonly GetSpecialtyService _getSpecialtyService;
+        private readonly GetMonthlyScheduleService _getMonthlyScheduleService;
 
-        public DoctorController(GetDoctorService getDoctorService, GetSpecialtyService getSpecialtyService)
+        public DoctorController(GetDoctorService getDoctorService, GetSpecialtyService getSpecialtyService, GetMonthlyScheduleService getMonthlyScheduleService)
         {
             _getDoctorService = getDoctorService;
             _getSpecialtyService = getSpecialtyService;
+            _getMonthlyScheduleService = getMonthlyScheduleService;
         }
 
         [HttpGet]
@@ -57,6 +59,44 @@ namespace API.Controllers
                     Details = new List<SuccessDetail>()
                 },
                 DataReponse = specialties
+            };
+
+            return StatusCode(200, successResponse);
+        }
+
+        [Authorize(Roles = "VT-01, VT-02")]
+        [HttpGet("my-schedule")]
+        public async Task<IActionResult> GetMySchedule([FromQuery] int month, [FromQuery] int year)
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            int? currentUserId = null;
+
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            {
+                currentUserId = parsedId;
+            }
+
+            if (currentUserId == null)
+            {
+                return Unauthorized(new { message = "Không xác định được danh tính bác sĩ. Vui lòng đăng nhập lại." });
+            }
+
+            string doctorId = currentUserId.ToString();
+
+            var scheduleData = await _getMonthlyScheduleService.GetMyMonthSchedule(currentUserId.Value, month, year);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_SCHEDULE_SUCCESS",
+                    Message = "Lấy lịch làm việc và ngày nghỉ thành công",
+                    Details = new List<SuccessDetail>
+                    {
+                        new SuccessDetail { Field = "MonthYear", Issue = $"{month}/{year}" }
+                    }
+                },
+                DataReponse = scheduleData
             };
 
             return StatusCode(200, successResponse);

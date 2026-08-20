@@ -21,7 +21,7 @@ namespace Services.Appointments
         {
             var appointment = await _repositoryCancelAppointment.GetAppointmentInfo(request.AppointmentId);
 
-            if(appointment == null)
+            if (appointment == null)
             {
                 throw new ArgumentException("NOT_FOUND: Không tìm thấy thông tin lịch khám");
             }
@@ -31,7 +31,7 @@ namespace Services.Appointments
                 throw new InvalidOperationException("ALREADY_CANCELED: Đã hủy lịch rồi thì không được cập nhật gì cả.");
             }
 
-            await _repositoryCancelAppointment.CancelAppointment(request, appointment.TimeSlotId, currentUserId);
+            await _repositoryCancelAppointment.CancelAppointment(appointment.AppointmentId, appointment.TimeSlotId, currentUserId);
         }
 
     }

@@ -364,6 +364,23 @@ BEGIN
         SET DayOff = @DayOff
         WHERE DoctorId = @FinalDoctorId;
 
+        IF EXISTS (
+            SELECT 1 FROM TimeSlot WITH (UPDLOCK, HOLDLOCK)
+            WHERE DoctorId = @FinalDoctorId
+              AND Date = @Date
+              AND (
+                  -- Kiểm tra giao nhau giữa các khoảng thời gian (Overlap check)
+                  (@StartTime >= StartTime AND @StartTime < EndTime) OR
+                  (@EndTime > StartTime AND @EndTime <= EndTime) OR
+                  (@StartTime <= StartTime AND @EndTime >= EndTime)
+              )
+        )
+        BEGIN
+            ROLLBACK TRANSACTION;
+            THROW 50003, 'TIMESLOT_CONFLICT: Khung giờ làm việc này đã được đăng ký trước đó trong ngày.', 1;
+            RETURN;
+        END
+
         DECLARE @Prefix NVARCHAR(20) = @FinalDoctorId + 'TS';
         DECLARE @PrefixLen INT = LEN(@Prefix);
         DECLARE @NextSeq INT;
@@ -1072,3 +1089,30 @@ GO
 
 CREATE NONCLUSTERED INDEX IX_Appointment_AppointmentId 
 ON dbo.Appointment (AppointmentId);
+GO
+
+CREATE PROCEDURE sp_GetDoctorMonthlySchedule
+    @UserId INT,
+    @Month INT,
+    @Year INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @DoctorId VARCHAR(50);
+
+    SELECT @DoctorId = DoctorId 
+    FROM Doctor 
+    WHERE Id = @UserId;
+
+    SELECT DISTINCT CAST([Date] AS DATE) AS WorkDate
+    FROM TimeSlot
+    WHERE DoctorId = @DoctorId
+      AND MONTH([Date]) = @Month
+      AND YEAR([Date]) = @Year;
+
+    SELECT DayOff
+    FROM Doctor
+    WHERE DoctorId = @DoctorId;
+END
+GO

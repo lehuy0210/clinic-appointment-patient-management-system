@@ -35,7 +35,6 @@ namespace Dtos.Appointments
     public class DTO_CancelAppointmentRequest
     {
         public required string AppointmentId { get; set; }
-        public required string PatientId { get; set; }
         public string? Content { get; set; }
     }
 
@@ -72,6 +71,19 @@ namespace Dtos.Appointments
     public class DTO_PatientAppointmentListItemResponse
     {
         public string AppointmentId { get; set; } = string.Empty;
+        public string DoctorName { get; set; } = string.Empty;
+        public DateTime AppointmentDate { get; set; }
+        public TimeOnly StartTime { get; set; }
+        public TimeOnly EndTime { get; set; }
+        public string StatusName { get; set; } = string.Empty;
+    }
+
+    public class DTO_PatientAppointmentManagementListItemResponse
+    {
+        public string AppointmentId { get; set; } = string.Empty;
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
         public string DoctorName { get; set; } = string.Empty;
         public DateTime AppointmentDate { get; set; }
         public TimeOnly StartTime { get; set; }

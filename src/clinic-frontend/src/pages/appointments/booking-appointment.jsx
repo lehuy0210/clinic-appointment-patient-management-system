@@ -99,11 +99,6 @@ export default function BookingAppointment() {
             <div className="booking-specialty-wrapper">
               <SpecialtyList selectedSpecialty={bookingData.specialty} onSelectSpecialty={handleSpecialtyChange} />
             </div>
-            <div className="step-actions">
-              <button className="btn-next" onClick={nextStep} disabled={!bookingData.specialty}>
-                Tiếp tục
-              </button>
-            </div>
           </div>
         );
       case 2:
@@ -115,14 +110,6 @@ export default function BookingAppointment() {
               selectedDoctor={bookingData.doctor}
               onSelectDoctor={(doc) => handleChange('doctor', doc)}
             />
-            <div className="step-actions">
-              <button className="btn-back" onClick={prevStep}>
-                Quay lại
-              </button>
-              <button className="btn-next" onClick={nextStep} disabled={!bookingData.doctor}>
-                Tiếp tục
-              </button>
-            </div>
           </div>
         );
       case 3:
@@ -136,14 +123,6 @@ export default function BookingAppointment() {
               selectedSlot={bookingData.slot}
               onSelectSlot={(slot) => handleChange('slot', slot)}
             />
-            <div className="step-actions">
-              <button className="btn-back" onClick={prevStep}>
-                Quay lại
-              </button>
-              <button className="btn-next" onClick={nextStep} disabled={!bookingData.date || !bookingData.slot}>
-                Tiếp tục
-              </button>
-            </div>
           </div>
         );
       case 4:
@@ -176,14 +155,6 @@ export default function BookingAppointment() {
               value={bookingData.symptoms}
               onChange={(e) => handleChange('symptoms', e.target.value)}
             />
-            <div className="step-actions">
-              <button className="btn-back" onClick={prevStep}>
-                Quay lại
-              </button>
-              <button className="btn-confirm" onClick={handleSubmit} disabled={loading}>
-                {loading ? 'Đang xử lý...' : 'Xác nhận'}
-              </button>
-            </div>
           </div>
         );
       default:
@@ -206,7 +177,6 @@ export default function BookingAppointment() {
     >
       <Navbar />
 
-      {/* 👇 Đã thêm alignItems: 'center' để căn giữa tuyệt đối theo chiều ngang */}
       <main
         style={{
           flex: 1,
@@ -217,7 +187,6 @@ export default function BookingAppointment() {
           width: '100%',
         }}
       >
-        {/* 👇 Đã xóa bỏ style margin: '0' để nhường quyền căn giữa cho CSS */}
         <div className="wizard-container booking-fade-in" style={{ width: '100%', maxWidth: '900px' }}>
           <div className="wizard-header">
             <h2>Clinic Booking</h2>
@@ -253,6 +222,32 @@ export default function BookingAppointment() {
                       </li>
                     )}
                   </ul>
+                </div>
+
+                <div className="step-actions">
+                  {step > 1 && (
+                    <button className="btn-back" onClick={prevStep} disabled={loading}>
+                      Quay lại
+                    </button>
+                  )}
+
+                  {step < 4 ? (
+                    <button
+                      className="btn-next"
+                      onClick={nextStep}
+                      disabled={
+                        (step === 1 && !bookingData.specialty) ||
+                        (step === 2 && !bookingData.doctor) ||
+                        (step === 3 && (!bookingData.date || !bookingData.slot))
+                      }
+                    >
+                      Tiếp tục
+                    </button>
+                  ) : (
+                    <button className="btn-confirm" onClick={handleSubmit} disabled={loading}>
+                      {loading ? 'Đang xử lý...' : 'Xác nhận'}
+                    </button>
+                  )}
                 </div>
               </div>
             )}

@@ -62,11 +62,11 @@ namespace ApiTest
                 .Setup(repo => repo.RegisterSchedule(
                     userId,
                     request.DoctorId,
-                    request.Date,
-                    It.IsAny<string>(), 
-                    request.StartTime,
-                    request.EndTime,
-                    request.MaxSlots))
+                    request.Date.Value,  
+                    It.IsAny<string>(),
+                    request.StartTime.Value,  
+                    request.EndTime.Value, 
+                    request.MaxSlots.Value))
                 .Returns(Task.CompletedTask);
 
             await _workScheduleService.RegisterSchedule(userId, request);
@@ -74,11 +74,11 @@ namespace ApiTest
             _mockWorkScheduleRepository.Verify(repo => repo.RegisterSchedule(
                     userId,
                     request.DoctorId,
-                    request.Date,
+                    request.Date.Value,   
                     It.IsAny<string>(),
-                    request.StartTime,
-                    request.EndTime,
-                    request.MaxSlots), Times.Once);
+                    request.StartTime.Value,
+                    request.EndTime.Value, 
+                    request.MaxSlots.Value), Times.Once);
         }
 
     }

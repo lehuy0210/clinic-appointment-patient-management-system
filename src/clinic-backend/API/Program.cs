@@ -60,6 +60,8 @@ builder.Services.AddScoped<GetDoctorRepository>();
 builder.Services.AddScoped<GetDoctorService>();
 builder.Services.AddScoped<GetSpecialtyRepository>();
 builder.Services.AddScoped<GetSpecialtyService>();
+builder.Services.AddScoped<GetMonthlyScheduleRepository>();
+builder.Services.AddScoped<GetMonthlyScheduleService>();
 
 builder.Services.AddHttpClient();
 

@@ -63,9 +63,9 @@ namespace Services
         {
             string? checkedDayOff = InsertDayOff(request.DayOff);
 
-            if (checkedDayOff != null)
+            if (checkedDayOff != null && request.Date.HasValue)
             {
-                string requestDateStr = request.Date.ToString("yyyy-MM-dd");
+                string requestDateStr = request.Date.Value.ToString("yyyy-MM-dd");
                 string[] disabledDays = checkedDayOff.Split(',');
                 bool isDayOff = false;
 
@@ -85,15 +85,18 @@ namespace Services
             }
 
             await _workScheduleRepository.RegisterSchedule
-             (
-                 userId,
-                 request.DoctorId,
-                 request.Date,
-                 checkedDayOff,
-                 request.StartTime,
-                 request.EndTime,
-                 request.MaxSlots
-             );
+            (
+                userId,
+                request.DoctorId ?? "",
+                request.Date.GetValueOrDefault(),
+
+                checkedDayOff ?? "", 
+
+                request.StartTime.GetValueOrDefault(),
+                request.EndTime.GetValueOrDefault(),
+
+                request.MaxSlots ?? 0
+            );
         }
 
 

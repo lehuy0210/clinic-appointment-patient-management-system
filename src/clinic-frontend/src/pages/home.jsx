@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/common/navbar.jsx';
 import Footer from '../components/common/footer.jsx';
 import Alert from '../components/common/alert.jsx';
@@ -8,6 +9,8 @@ import DoctorList from '../components/doctors/doctor-list.jsx';
 import '../css/home.css';
 
 export default function Home() {
+  const navigate = useNavigate();
+
   const [user] = useState(() => {
     const savedUser = localStorage.getItem('user');
     if (savedUser && savedUser !== 'undefined') {
@@ -38,7 +41,23 @@ export default function Home() {
     }
   }, [toast]);
 
-  const isPatient = user?.roleId === 'VT-04';
+  const roleId = user?.roleId || localStorage.getItem('roleId');
+  const isPatient = roleId === 'VT-04';
+  const isAdmin = ['VT-01', 'VT-02', 'VT-03'].includes(roleId);
+
+  const getRoleName = (id) => {
+    switch (id) {
+      case 'VT-01':
+        return 'Quản trị viên';
+      case 'VT-02':
+        return 'Bác sĩ';
+      case 'VT-03':
+        return 'Lễ tân';
+      default:
+        return 'Nhân viên';
+    }
+  };
+
   const [selectedSpecialty, setSelectedSpecialty] = useState(null);
 
   return (
@@ -46,11 +65,7 @@ export default function Home() {
       <Navbar />
 
       <main>
-        {toast && (
-          <div className="alert-wrapper" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center' }}>
-            <Alert type={toast.type} message={toast.text} onClose={() => setToast(null)} />
-          </div>
-        )}
+        {toast && <Alert type={toast.type} message={toast.text} onClose={() => setToast(null)} />}
 
         <section className="home-hero">
           <h1>Hệ thống Quản lý Phòng khám Y Tế</h1>
@@ -58,7 +73,7 @@ export default function Home() {
         </section>
 
         <section id="main-content-section" className="home-content-section" style={{ padding: '40px 20px' }}>
-          {isPatient ? (
+          {isPatient && (
             <div
               className="patient-view"
               style={{ maxWidth: '1150px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '40px' }}
@@ -89,9 +104,46 @@ export default function Home() {
                 </div>
               )}
             </div>
-          ) : (
-            <Booking />
           )}
+
+          {isAdmin && (
+            <div
+              style={{
+                maxWidth: '800px',
+                margin: '0 auto',
+                textAlign: 'center',
+                padding: '60px 20px',
+                backgroundColor: '#f0f9ff',
+                borderRadius: '16px',
+                border: '1px solid #bae6fd',
+              }}
+            >
+              <h2 style={{ color: '#0369a1', marginBottom: '16px' }}>Chào mừng {getRoleName(roleId)}!</h2>
+
+              <p style={{ color: '#475569', marginBottom: '32px', fontSize: '16px' }}>
+                Bạn đang đăng nhập với quyền điều hành. Nhấn vào nút bên dưới để đi đến phân hệ quản lý.
+              </p>
+
+              <button
+                onClick={() => navigate('/page-appointment-management')}
+                style={{
+                  backgroundColor: '#0284c7',
+                  color: 'white',
+                  padding: '12px 30px',
+                  fontSize: '16px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontWeight: '500',
+                  boxShadow: '0 4px 6px -1px rgba(2, 132, 199, 0.2)',
+                }}
+              >
+                Chuyển đến Quản lý Lịch khám →
+              </button>
+            </div>
+          )}
+
+          {!user && <Booking />}
         </section>
       </main>
 

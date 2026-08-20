@@ -35,7 +35,6 @@ namespace ApiTest
             var request = new DTO_CancelAppointmentRequest
             {
                 AppointmentId = "APTFE52E87",
-                PatientId = "BN-24",
                 Content = "Xóa APT123456"
             };
 
@@ -43,7 +42,7 @@ namespace ApiTest
             {
                 AppointmentId = "APTFE52E87",
                 PatientId = "BN-24",
-                StatusId = "S-01",
+                StatusId = "S-01", 
                 TimeSlotId = "TS8100003"
             };
 
@@ -53,7 +52,7 @@ namespace ApiTest
 
             _mockRepo
                 .Setup(repo => repo.CancelAppointment(
-                    It.IsAny<DTO_CancelAppointmentRequest>(),
+                    It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.IsAny<int>()))
                 .Returns(Task.CompletedTask);
@@ -61,9 +60,9 @@ namespace ApiTest
             await _cancelService.CancelAppointment(request, currentUserId);
 
             _mockRepo.Verify(repo => repo.CancelAppointment(
-                It.IsAny<DTO_CancelAppointmentRequest>(),
-                mockAppointmentInfo.TimeSlotId,
-                currentUserId), Times.Once);
+                It.Is<string>(id => id == request.AppointmentId),
+                It.Is<string>(tsId => tsId == mockAppointmentInfo.TimeSlotId),
+                It.Is<int>(uid => uid == currentUserId)), Times.Once);
         }
     }
 }

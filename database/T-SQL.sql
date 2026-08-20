@@ -498,7 +498,6 @@ GO
 
 CREATE PROCEDURE sp_CancelAppointment
     @AppointmentId NVARCHAR(10),
-    @PatientId NVARCHAR(10),
     @TimeSlotId NVARCHAR(10),
     @Id INT, 
     @Content NVARCHAR(1000)
@@ -511,8 +510,7 @@ BEGIN
 
         UPDATE Appointment
         SET StatusId = 'S-05'
-        WHERE AppointmentId = @AppointmentId 
-          AND PatientId = @PatientId; 
+        WHERE AppointmentId = @AppointmentId; 
 
         UPDATE TimeSlot
         SET BookedSlots = BookedSlots - 1
@@ -1033,3 +1031,44 @@ BEGIN
     SELECT SpecialtyId, SpecialtyName
     FROM Specialty
 END
+GO
+CREATE PROC sp_GetAllAppointments
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT 
+            a.AppointmentId,
+            p.FullName AS FullName,
+            p.Email,        
+            p.PhoneNumber,           
+            d.DoctorName,
+            ts.[Date] AS AppointmentDate,
+            ts.StartTime,
+            ts.EndTime,   
+            s.StatusName  
+        FROM 
+            dbo.[User] u
+        INNER JOIN 
+            dbo.Patient p ON u.Id = p.Id
+        INNER JOIN 
+            dbo.Appointment a ON p.PatientId = a.PatientId
+        LEFT JOIN 
+            dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        LEFT JOIN 
+            dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        LEFT JOIN 
+            dbo.Status s ON a.StatusId = s.StatusId 
+        ORDER BY 
+            ts.[Date] DESC, ts.StartTime DESC; 
+
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO
+
+CREATE NONCLUSTERED INDEX IX_Appointment_AppointmentId 
+ON dbo.Appointment (AppointmentId);

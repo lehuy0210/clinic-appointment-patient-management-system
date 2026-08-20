@@ -41,5 +41,10 @@ namespace Services.Appointments
 
             return appointments;
         }
+
+        public async Task<List<DTO_PatientAppointmentManagementListItemResponse>> GetAllAppointments()
+        {
+            return await _repositoryGetPatientAppointment.GetAllAppointments();
+        }
     }
 }

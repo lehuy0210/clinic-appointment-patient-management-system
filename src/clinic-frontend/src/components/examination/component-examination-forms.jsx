@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { apiClient } from '../../services/api';
 import Alert from '../common/alert';
 import { formatDateVN } from '../../utils/date-formatter';
-import ExaminationFormDetailModal from './examination-form-detail-modal.jsx'; // 🌟 Import component modal vừa tạo
+import ExaminationFormDetailModal from './examination-form-detail-modal.jsx';
 import '../../css/examination/examination-forms.css';
 
 export default function ExaminationFormsList() {
@@ -36,6 +36,7 @@ export default function ExaminationFormsList() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchForms();
   }, [fetchForms]);
 

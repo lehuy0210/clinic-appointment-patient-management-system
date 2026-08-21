@@ -1137,3 +1137,36 @@ BEGIN
     END CATCH
 END
 GO
+CREATE PROCEDURE sp_GetUsersIsActiveList
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT 
+            u.Id,
+            u.Username,
+            u.RoleId,
+            r.RoleName,
+            u.IsActive,
+            COALESCE(a.AdminName, d.DoctorName, rc.ReceptionistName, u.Username) AS FullName
+        FROM 
+            dbo.[User] u
+        INNER JOIN 
+            dbo.[Role] r ON u.RoleId = r.RoleId
+        LEFT JOIN 
+            dbo.[Admin] a ON u.Id = a.Id
+        LEFT JOIN 
+            dbo.[Doctor] d ON u.Id = d.Id
+        LEFT JOIN 
+            dbo.[Receptionist] rc ON u.Id = rc.Id
+        WHERE 
+            u.IsActive = 1
+        ORDER BY 
+            u.Id DESC;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END;
+GO

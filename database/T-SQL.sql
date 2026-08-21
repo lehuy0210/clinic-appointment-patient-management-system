@@ -970,13 +970,16 @@ BEGIN
         SELECT 
             ef.FormId,
             p.FullName,
-            d.DoctorName
+            d.DoctorName,
+            ts.[Date] AS ExaminationDate,
+            st.StatusName AS Status
         FROM 
             dbo.ExaminationForm ef
         INNER JOIN dbo.Appointment a ON ef.AppointmentId = a.AppointmentId
         INNER JOIN dbo.Patient p ON a.PatientId = p.PatientId
-        INNER JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId 
-        INNER JOIN dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        LEFT JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId 
+        LEFT JOIN dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        LEFT JOIN dbo.Status st ON a.StatusId = st.StatusId
         WHERE 
             (@RoleId = 'VT-02' AND d.Id = @UserId) 
             OR 

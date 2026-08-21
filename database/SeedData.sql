@@ -179,3 +179,44 @@ VALUES
 (N'TS-07', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-08-16'),
 (N'TS-08', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-08-16');
 GO
+-- 1. Thêm lịch hẹn (Appointment)
+-- Bệnh nhân BN-1 khám ca TS-01 (Đã hoàn tất khám - Trạng thái S-04)
+INSERT INTO dbo.Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
+VALUES 
+(N'APT-01', N'TS-01', N'BN-1', N'S-04');
+GO
+
+-- 2. Thêm phiếu khám bệnh (ExaminationForm)
+-- Bác sĩ tim mạch ghi nhận chẩn đoán cho lịch hẹn APT-01
+INSERT INTO dbo.ExaminationForm (FormId, AppointmentId, Diagnosis, LabTestRequest, LabTestResult)
+VALUES 
+(N'EXM-01', N'APT-01', N'Tăng huyết áp vô căn, mỡ máu cao', N'Đo điện tâm đồ (ECG), Xét nghiệm sinh hóa máu', N'Cholesterol cao, ECG bình thường');
+GO
+
+-- 3. Thêm đơn thuốc (Prescription)
+-- Cấp đơn thuốc cho phiếu khám EXM-01
+INSERT INTO dbo.Prescription (PrescriptionId, FormId, PrescribedDate)
+VALUES 
+(N'PRE-01', N'EXM-01', GETDATE());
+GO
+
+-- 4. Thêm chi tiết đơn thuốc (PrescriptionDetail)
+-- Kê thuốc Tim mạch (MED001, MED003) lấy từ danh mục của bạn
+INSERT INTO dbo.PrescriptionDetail (PrescriptionId, MedicineId, Dosage, PrescribedQuantity)
+VALUES 
+(N'PRE-01', N'MED001', N'Uống 1 viên vào buổi sáng sau khi ăn', 30),
+(N'PRE-01', N'MED003', N'Uống 1 viên vào buổi tối sau khi ăn', 30);
+GO
+
+-- 5. Cập nhật lại tồn kho thuốc (Trừ đi số lượng đã kê)
+UPDATE dbo.Medicine SET StockQuantity = StockQuantity - 30 WHERE MedicineId = N'MED001';
+UPDATE dbo.Medicine SET StockQuantity = StockQuantity - 30 WHERE MedicineId = N'MED003';
+GO
+
+-- 6. Thêm nhật ký hệ thống (SystemLog)
+-- Ghi nhận thao tác của Bác sĩ (Id = 2)
+INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
+VALUES 
+(N'LOG-01', 2, N'Bác sĩ BS-1 đã hoàn tất khám cho bệnh nhân BN-1 (Mã lịch: APT-01)', GETDATE()),
+(N'LOG-02', 2, N'Hệ thống ghi nhận đơn thuốc PRE-01 được xuất cho phiếu khám EXM-01', GETDATE());
+GO

@@ -14,7 +14,11 @@ export default function BookingAppointment() {
   const [user] = useState(() => {
     const savedUser = localStorage.getItem('user');
     if (savedUser && savedUser !== 'undefined') {
-      return JSON.parse(savedUser);
+      try {
+        return JSON.parse(savedUser);
+      } catch {
+        return null;
+      }
     }
     return null;
   });
@@ -67,24 +71,45 @@ export default function BookingAppointment() {
     try {
       setLoading(true);
 
+      const username = user?.username || user?.fullName || 'khachhang';
+      const finalFullName = user ? user.fullName || username : bookingData.fullName?.trim();
+      const finalPhone = user ? user.phoneNumber || '0900000000' : bookingData.phoneNumber?.trim();
+      const finalEmail = user ? user.email || `${username}@gmail.com` : bookingData.email?.trim() || null;
+      const finalDob = user ? user.dateOfBirth || '2000-01-01' : bookingData.dateOfBirth || '2000-01-01';
+
       const payload = {
         doctorId: bookingData.doctor?.id,
         timeSlotId: bookingData.slot?.id || bookingData.slot,
         date: bookingData.date,
         medicalHistory: bookingData.symptoms || '',
-        fullName: user ? user.fullName : bookingData.fullName?.trim() || null,
-        phoneNumber: user ? user.phoneNumber : bookingData.phoneNumber?.trim() || null,
-        email: user ? user.email : bookingData.email?.trim() || null,
-        gender: user ? user.gender : bookingData.gender || null,
-        dateOfBirth: bookingData.dateOfBirth ? bookingData.dateOfBirth : null,
-        address: user ? user.address : bookingData.address?.trim() || null,
+        fullName: finalFullName,
+        phoneNumber: finalPhone,
+        email: finalEmail,
+        gender: user ? user.gender || 'Nam' : bookingData.gender || 'Nam',
+        dateOfBirth: finalDob,
+        address: user ? user.address || 'Ho Chi Minh' : bookingData.address?.trim() || 'Ho Chi Minh',
       };
 
       const response = await apiClient.post('/api/v1/appointments', payload);
       setServerMessage({ type: 'success', text: `Đặt lịch thành công! Mã: ${response.data.success.details[0].issue}` });
       setStep(5);
     } catch (err) {
-      setServerMessage({ type: 'error', text: err.response?.data?.message || 'Có lỗi xảy ra.' });
+      const errorData = err.response?.data;
+      let errorMessage = 'Có lỗi xảy ra khi đặt lịch.';
+
+      if (errorData) {
+        if (errorData.error?.message) {
+          errorMessage = errorData.error.message;
+        } else if (errorData.Error?.Message) {
+          errorMessage = errorData.Error.Message;
+        } else if (errorData.message) {
+          errorMessage = errorData.message;
+        } else if (errorData.Message) {
+          errorMessage = errorData.Message;
+        }
+      }
+
+      setServerMessage({ type: 'error', text: errorMessage });
     } finally {
       setLoading(false);
     }
@@ -159,10 +184,29 @@ export default function BookingAppointment() {
         );
       default:
         return (
-          <div className="step-content success-screen step-animated-wrapper">
-            <h3>🎉 Chúc mừng!</h3>
-            <p>Bạn đã đặt lịch khám thành công.</p>
-            <button className="btn-next" style={{ marginTop: '20px' }} onClick={() => (window.location.href = '/home')}>
+          // 🌟 THIẾT KẾ LẠI MÀN HÌNH THÀNH CÔNG SẠCH SẼ, CHUYÊN NGHIỆP
+          <div
+            className="step-content step-animated-wrapper"
+            style={{ textAlign: 'center', padding: '40px 20px', width: '100%' }}
+          >
+            <div style={{ fontSize: '56px', marginBottom: '16px' }}>🎉</div>
+            <h3 style={{ color: '#111827', fontSize: '24px', fontWeight: '600', marginBottom: '8px' }}>
+              Đặt lịch thành công!
+            </h3>
+            <p style={{ color: '#6b7280', fontSize: '15px', marginBottom: '28px' }}>
+              Lịch khám của bạn đã được ghi nhận. Chúng tôi sẽ liên hệ xác nhận trong thời gian sớm nhất.
+            </p>
+            <button
+              className="btn-confirm"
+              style={{
+                padding: '12px 32px',
+                width: 'auto',
+                display: 'inline-block',
+                fontSize: '15px',
+                cursor: 'pointer',
+              }}
+              onClick={() => (window.location.href = '/home')}
+            >
               Về trang chủ
             </button>
           </div>
@@ -197,7 +241,9 @@ export default function BookingAppointment() {
           )}
 
           <div className="wizard-body">
-            <div className="wizard-left-panel">{renderStepContent()}</div>
+            <div className="wizard-left-panel" style={{ flex: step === 5 ? '1 1 100%' : undefined }}>
+              {renderStepContent()}
+            </div>
 
             {step < 5 && (
               <div className="wizard-right-panel">

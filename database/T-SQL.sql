@@ -1116,3 +1116,21 @@ BEGIN
     WHERE DoctorId = @DoctorId;
 END
 GO
+CREATE PROC sp_GetMedicineList
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT 
+            MedicineId, 
+            MedicineName, 
+            StockQuantity
+        FROM 
+            Medicine
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO

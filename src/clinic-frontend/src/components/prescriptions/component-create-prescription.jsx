@@ -105,7 +105,6 @@ export default function CreatePrescriptionComponent() {
   };
 
   const handleAddMedicine = () => {
-
     const nextId = medicines.length > 0 ? Math.max(...medicines.map((m) => m.id)) + 1 : 1;
     setMedicines([
       ...medicines,

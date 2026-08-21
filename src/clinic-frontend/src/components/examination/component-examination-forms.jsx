@@ -1,12 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiClient } from '../../services/api';
 import Alert from '../common/alert';
+import { formatDateVN } from '../../utils/date-formatter';
+import ExaminationFormDetailModal from './examination-form-detail-modal.jsx'; // 🌟 Import component modal vừa tạo
 import '../../css/examination/examination-forms.css';
 
 export default function ExaminationFormsList() {
   const [forms, setForms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState({ type: '', message: '' });
+
+  const [selectedFormId, setSelectedFormId] = useState(null);
 
   const fetchForms = useCallback(async () => {
     try {
@@ -32,7 +36,6 @@ export default function ExaminationFormsList() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchForms();
   }, [fetchForms]);
 
@@ -56,32 +59,60 @@ export default function ExaminationFormsList() {
                 <th>Mã phiếu</th>
                 <th>Bệnh nhân</th>
                 <th>Bác sĩ</th>
-                <th>Chuyên khoa</th>
                 <th>Ngày khám</th>
                 <th>Trạng thái</th>
+                <th style={{ textAlign: 'center' }}>Thao tác</th>
               </tr>
             </thead>
             <tbody>
-              {forms.map((form, index) => (
-                <tr key={form.id || index}>
-                  <td>#{form.id || form.appointmentId || 'N/A'}</td>
-                  <td>{form.patientName || 'N/A'}</td>
-                  <td>{form.doctorName || 'N/A'}</td>
-                  <td>{form.specialtyName || 'N/A'}</td>
-                  <td>{form.examinationDate || form.appointmentDate || 'N/A'}</td>
-                  <td>
-                    <span className={`ef-status ${form.status?.toLowerCase() || 'active'}`}>
-                      {form.status || 'Hoàn thành'}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {forms.map((form, index) => {
+                const formId = form.formId || form.FormId || 'N/A';
+                const patientName = form.fullName || form.FullName || 'N/A';
+                const doctorName = form.doctorName || form.DoctorName || 'N/A';
+
+                const rawDate = form.examinationDate || form.ExaminationDate;
+                const formattedDate = rawDate ? formatDateVN(rawDate) : 'N/A';
+
+                const statusText = form.status || form.Status || 'Hoàn thành';
+
+                return (
+                  <tr key={formId !== 'N/A' ? formId : index}>
+                    <td>{formId}</td>
+                    <td>{patientName}</td>
+                    <td>{doctorName}</td>
+                    <td>{formattedDate}</td>
+                    <td>
+                      <span className={`ef-status ${statusText.toLowerCase().replace(/\s+/g, '-')}`}>{statusText}</span>
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <button
+                        onClick={() => setSelectedFormId(formId)}
+                        style={{
+                          padding: '6px 14px',
+                          backgroundColor: '#0284c7',
+                          color: '#fff',
+                          border: 'none',
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                          fontSize: '13px',
+                          fontWeight: '500',
+                          transition: 'background 0.2s',
+                        }}
+                      >
+                        Xem chi tiết
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         ) : (
           <div className="ef-no-data">Không có phiếu khám nào được tìm thấy.</div>
         )}
       </div>
+
+      <ExaminationFormDetailModal formId={selectedFormId} onClose={() => setSelectedFormId(null)} />
     </div>
   );
 }

@@ -46,5 +46,36 @@ namespace Repositories
             }
         }
 
+        public async Task<List<DTO_UserListItemResponse>> GetUsersIsActiveListAsync()
+        {
+            string nameProc = "sp_GetUsersIsActiveList";
+            var list = new List<DTO_UserListItemResponse>();
+
+            using (var conn = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(nameProc, conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                await conn.OpenAsync();
+
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        list.Add(new DTO_UserListItemResponse
+                        {
+                            Id = reader["Id"] != DBNull.Value ? Convert.ToInt32(reader["Id"]) : 0,
+                            Username = reader["Username"]?.ToString() ?? "",
+                            RoleId = reader["RoleId"]?.ToString() ?? "",
+                            RoleName = reader["RoleName"]?.ToString() ?? "",
+                            IsActive = reader["IsActive"] != DBNull.Value && Convert.ToBoolean(reader["IsActive"]),
+                            FullName = reader["FullName"]?.ToString() ?? ""
+                        });
+                    }
+                }
+            }
+            return list;
+        }
+
     }
 }

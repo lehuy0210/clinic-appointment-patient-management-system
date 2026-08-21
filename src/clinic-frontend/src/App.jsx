@@ -12,6 +12,7 @@ import PageExaminationForms from './pages/examination/page-examination-forms';
 import PagePatientAppointments from './pages/appointments/page-patient-appointments';
 import PageCreateExamination from './pages/examination/page-create-examination';
 import PageCreatePrescription from './pages/prescriptions/page-create-prescription';
+import PageAccountManagement from './pages/management/page-management-account';
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="/patient-record/:id?" element={<PatientRecordDetail />} />
 
         <Route path="/register-schedule" element={<PageRegisterSchedule />} />
+        <Route path="/account-management" element={<PageAccountManagement />} />
 
         <Route
           path="*"

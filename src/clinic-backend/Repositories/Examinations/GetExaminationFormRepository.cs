@@ -91,7 +91,13 @@ namespace Repositories.Examinations
                         {
                             FormId = reader["FormId"]?.ToString() ?? "",
                             FullName = reader["FullName"]?.ToString() ?? "",
-                            DoctorName = reader["DoctorName"]?.ToString() ?? ""
+                            DoctorName = reader["DoctorName"]?.ToString() ?? "",
+
+                            ExaminationDate = reader["ExaminationDate"] != DBNull.Value
+                                ? Convert.ToDateTime(reader["ExaminationDate"])
+                                : (DateTime?)null,
+
+                            Status = reader["Status"]?.ToString() ?? "Hoàn thành"
                         });
                     }
                 }

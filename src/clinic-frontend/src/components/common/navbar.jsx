@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import '../../css/common/navbar.css';
 
 export default function Navbar() {
@@ -12,6 +12,7 @@ export default function Navbar() {
   });
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const location = useLocation();
 
   const handleLogout = () => {
     localStorage.removeItem('user');
@@ -20,19 +21,32 @@ export default function Navbar() {
     window.location.href = '/home';
   };
 
+  const isActive = (path) => location.pathname === path;
+
   return (
     <nav className="navbar-container">
       <div className="navbar-brand">
-        <Link to="/home">
-          <span className="logo-text">ClinicCare</span>
+        <Link to="/home" className="logo-text">
+          ClinicCare
         </Link>
       </div>
 
       <div className="navbar-center">
         {user && user.roleId === 'VT-04' && (
-          <Link to="/booking-appointment" className="btn-nav-booking">
-            Đặt lịch khám
-          </Link>
+          <div className="navbar-nav-links">
+            <Link to="/booking-appointment" className={`nav-link ${isActive('/booking-appointment') ? 'active' : ''}`}>
+              Đặt lịch khám
+            </Link>
+            <Link
+              to="/patient-appointments"
+              className={`nav-link ${isActive('/patient-appointments') ? 'active' : ''}`}
+            >
+              Xem lịch khám
+            </Link>
+            <Link to="/examination-forms" className={`nav-link ${isActive('/examination-forms') ? 'active' : ''}`}>
+              Xem phiếu khám
+            </Link>
+          </div>
         )}
       </div>
 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../../services/api';
 import Alert from '../common/alert';
 import { formatDateVN } from '../../utils/date-formatter';
@@ -38,6 +39,7 @@ const getStatusBadgeClass = (status) => {
 };
 
 export default function AppointmentManager() {
+  const navigate = useNavigate();
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -137,6 +139,11 @@ export default function AppointmentManager() {
 
   const handleUpdate = (appointmentId) => {
     alert(`Mở form cập nhật cho lịch khám: ${appointmentId}`);
+  };
+
+  // 🌟 Hàm điều hướng sang trang lập phiếu khám kèm appointmentId
+  const handleCreateExaminationForm = (appointmentId) => {
+    navigate(`/create-examination?appointmentId=${appointmentId}`);
   };
 
   const validAppointments = isStaff
@@ -241,7 +248,7 @@ export default function AppointmentManager() {
                 <th>Bác sĩ</th>
                 <th>Thời gian</th>
                 <th className="text-center">Trạng thái</th>
-                {(canConfirm || canCancelOrUpdate) && <th className="text-center">Hành động</th>}
+                <th className="text-center">Cập nhật | Hành động</th>
               </tr>
             </thead>
             <tbody>
@@ -269,7 +276,9 @@ export default function AppointmentManager() {
                 const badgeClass = getStatusBadgeClass(appt.statusName);
                 const showConfirmBtn = canConfirm && appt.statusName !== 'Hoàn thành';
                 const showUpdateCancelBtn = canCancelOrUpdate && !isFinishedOrCancelled;
-                const hasAnyAction = showConfirmBtn || showUpdateCancelBtn;
+                
+                const showExamFormBtn = userRole === Role.DOCTOR_VT02 && appt.statusName === 'Đã khám';
+                const hasAnyAction = showConfirmBtn || showUpdateCancelBtn || showExamFormBtn;
 
                 return (
                   <tr key={appt.appointmentId}>
@@ -288,44 +297,70 @@ export default function AppointmentManager() {
                       <span className={`status-badge ${badgeClass}`}>{appt.statusName}</span>
                     </td>
 
-                    {(canConfirm || canCancelOrUpdate) && (
-                      <td className="action-cell">
-                        {!hasAnyAction ? (
-                          <span className="action-empty">-</span>
-                        ) : (
-                          <div className="action-btn-group">
-                            {showConfirmBtn && (
-                              <button
-                                onClick={() => handleConfirm(appt.appointmentId, appt.statusName)}
-                                disabled={isRowLoading || !canClickConfirmBtn}
-                                className={`btn-action ${btnClass}`}
-                              >
-                                {isRowLoading ? '...' : btnText}
-                              </button>
-                            )}
+                    <td className="action-cell">
+                      {!hasAnyAction ? (
+                        <span className="action-empty">-</span>
+                      ) : (
+                        <div
+                          className="action-btn-group"
+                          style={{
+                            display: 'flex',
+                            gap: '6px',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          {showExamFormBtn && (
+                            <button
+                              onClick={() => handleCreateExaminationForm(appt.appointmentId)}
+                              className="btn-action"
+                              style={{
+                                backgroundColor: '#0284c7',
+                                color: '#ffffff',
+                                border: 'none',
+                                padding: '6px 12px',
+                                borderRadius: '4px',
+                                fontSize: '13px',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Lập phiếu khám
+                            </button>
+                          )}
 
-                            {showUpdateCancelBtn && (
-                              <>
-                                <button
-                                  onClick={() => handleUpdate(appt.appointmentId)}
-                                  disabled={isRowLoading}
-                                  className="btn-action btn-update"
-                                >
-                                  Sửa
-                                </button>
-                                <button
-                                  onClick={() => handleCancel(appt.appointmentId)}
-                                  disabled={isRowLoading}
-                                  className="btn-action btn-cancel"
-                                >
-                                  Hủy
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        )}
-                      </td>
-                    )}
+                          {showConfirmBtn && (
+                            <button
+                              onClick={() => handleConfirm(appt.appointmentId, appt.statusName)}
+                              disabled={isRowLoading || !canClickConfirmBtn}
+                              className={`btn-action ${btnClass}`}
+                            >
+                              {isRowLoading ? '...' : btnText}
+                            </button>
+                          )}
+
+                          {showUpdateCancelBtn && (
+                            <>
+                              <button
+                                onClick={() => handleUpdate(appt.appointmentId)}
+                                disabled={isRowLoading}
+                                className="btn-action btn-update"
+                              >
+                                Sửa
+                              </button>
+                              <button
+                                onClick={() => handleCancel(appt.appointmentId)}
+                                disabled={isRowLoading}
+                                className="btn-action btn-cancel"
+                              >
+                                Hủy
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </td>
                   </tr>
                 );
               })}

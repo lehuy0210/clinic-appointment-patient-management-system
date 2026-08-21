@@ -68,8 +68,8 @@ export default function Home() {
         {toast && <Alert type={toast.type} message={toast.text} onClose={() => setToast(null)} />}
 
         <section className="home-hero">
-          <h1>Hệ thống Quản lý Phòng khám Y Tế</h1>
-          <p>Giải pháp tối ưu kết nối bệnh nhân, đặt lịch khám và quản lý hồ sơ y tế chuyên nghiệp, nhanh chóng.</p>
+          <h1>HỆ THỐNG QUẢN LÝ ĐẶT LỊCH KHÁM</h1>
+          <p>Giải pháp tối ưu kết nối bệnh nhân, đặt lịch khám nhanh chóng.</p>
         </section>
 
         <section id="main-content-section" className="home-content-section" style={{ padding: '40px 20px' }}>

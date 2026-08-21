@@ -276,7 +276,7 @@ export default function AppointmentManager() {
                 const badgeClass = getStatusBadgeClass(appt.statusName);
                 const showConfirmBtn = canConfirm && appt.statusName !== 'Hoàn thành';
                 const showUpdateCancelBtn = canCancelOrUpdate && !isFinishedOrCancelled;
-                
+
                 const showExamFormBtn = userRole === Role.DOCTOR_VT02 && appt.statusName === 'Đã khám';
                 const hasAnyAction = showConfirmBtn || showUpdateCancelBtn || showExamFormBtn;
 

@@ -1170,3 +1170,32 @@ BEGIN
     END CATCH
 END;
 GO
+CREATE PROC sp_GetSystemLogs
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT 
+            l.LogId,
+            COALESCE(a.AdminName, d.DoctorName, r.ReceptionistName, p.FullName, N'Hệ thống') AS UserName,
+            l.Content,
+            l.Timestamp
+        FROM 
+            dbo.SystemLog l
+        LEFT JOIN 
+            dbo.Admin a ON l.Id = a.Id
+        LEFT JOIN 
+            dbo.Doctor d ON l.Id = d.Id
+        LEFT JOIN 
+            dbo.Receptionist r ON l.Id = r.Id
+        LEFT JOIN 
+            dbo.Patient p ON l.Id = p.Id
+        ORDER BY 
+            l.Timestamp DESC;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO

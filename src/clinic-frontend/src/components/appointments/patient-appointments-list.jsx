@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiClient } from '../../services/api';
 import Alert from '../common/alert';
+import { formatDateVN } from '../../utils/date-formatter';
 import '../../css/appointments/patient-appointments.css';
 
 export default function PatientAppointmentsList() {
@@ -60,19 +61,39 @@ export default function PatientAppointmentsList() {
               </tr>
             </thead>
             <tbody>
-              {appointments.map((item, index) => (
-                <tr key={item.id || index}>
-                  <td>#{item.id || item.appointmentId || 'N/A'}</td>
-                  <td>{item.doctorName || 'N/A'}</td>
-                  <td>{item.appointmentDate || item.date || 'N/A'}</td>
-                  <td>{item.timeSlot || item.time || 'N/A'}</td>
-                  <td>
-                    <span className={`pa-status ${item.status?.toLowerCase() || 'pending'}`}>
-                      {item.status || 'Đang xử lý'}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {appointments.map((item, index) => {
+                const rawDate = item.appointmentDate || item.date;
+                const formattedDate = rawDate ? formatDateVN(rawDate) : 'N/A';
+
+                let timeSlotDisplay =
+                  item.startTime || item.timeSlot?.startTime || item.timeSlot || item.time || item.slot || 'N/A';
+
+                if (typeof timeSlotDisplay === 'string' && timeSlotDisplay !== 'N/A') {
+                  if (timeSlotDisplay.includes('T')) {
+                    timeSlotDisplay = timeSlotDisplay.split('T')[1];
+                  }
+                  timeSlotDisplay = timeSlotDisplay.substring(0, 5);
+                }
+
+                const statusText = item.statusName || item.StatusName || item.status || item.Status || 'Chờ xác nhận';
+                const statusClassName = statusText
+                  .toLowerCase()
+                  .normalize('NFD')
+                  .replace(/[\u0300-\u036f]/g, '')
+                  .replace(/\s+/g, '-');
+
+                return (
+                  <tr key={item.appointmentId || item.id || index}>
+                    <td>{item.appointmentId || item.id || 'N/A'}</td>
+                    <td>{item.doctorName || 'N/A'}</td>
+                    <td>{formattedDate}</td>
+                    <td>{timeSlotDisplay}</td>
+                    <td>
+                      <span className={`pa-status ${statusClassName}`}>{statusText}</span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         ) : (

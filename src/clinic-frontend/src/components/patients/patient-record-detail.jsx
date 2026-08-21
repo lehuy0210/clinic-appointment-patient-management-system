@@ -1,4 +1,3 @@
-// src/components/patients/patient-record-detail.jsx
 import { useState } from 'react';
 import DatePicker, { registerLocale } from 'react-datepicker';
 import vi from 'date-fns/locale/vi';
@@ -10,6 +9,7 @@ import { apiClient } from '../../services/api';
 
 registerLocale('vi', vi);
 
+//Do AI sinh ra
 export default function PatientRecordDetail({ record }) {
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);

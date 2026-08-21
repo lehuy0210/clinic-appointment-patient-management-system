@@ -14,6 +14,7 @@ using Repositories.Doctor;
 using Repositories.Examinations;
 using Repositories.Medicines;
 using Repositories.Prescriptions;
+using Repositories.SystemLog;
 using Services;
 using Services.Appointments;
 using Services.AvailableSlot;
@@ -21,6 +22,7 @@ using Services.Doctor;
 using Services.Examinations;
 using Services.Medicines;
 using Services.Prescriptions;
+using Services.SystemLog;
 using StackExchange.Redis;
 using System.Text;
 
@@ -66,6 +68,8 @@ builder.Services.AddScoped<GetMonthlyScheduleRepository>();
 builder.Services.AddScoped<GetMonthlyScheduleService>();
 builder.Services.AddScoped<GetMedicineListRepository>();
 builder.Services.AddScoped<GetMedicineListService>();
+builder.Services.AddScoped<GetSystemLogRepository>();
+builder.Services.AddScoped<GetSystemLogService>();
 
 builder.Services.AddHttpClient();
 

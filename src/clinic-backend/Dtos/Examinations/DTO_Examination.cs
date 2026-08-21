@@ -38,5 +38,7 @@ namespace Dtos.Examinations
         public string FormId { get; set; } = string.Empty;
         public string FullName { get; set; } = string.Empty;
         public string DoctorName { get; set; } = string.Empty;
+        public DateTime? ExaminationDate { get; set; }
+        public string Status { get; set; } = string.Empty;
     }
 }

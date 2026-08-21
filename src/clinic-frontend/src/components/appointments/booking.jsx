@@ -12,7 +12,11 @@ export default function BookingWizard() {
   const [user] = useState(() => {
     const savedUser = localStorage.getItem('user');
     if (savedUser && savedUser !== 'undefined') {
-      return JSON.parse(savedUser);
+      try {
+        return JSON.parse(savedUser);
+      } catch {
+        return null;
+      }
     }
     return null;
   });
@@ -27,12 +31,12 @@ export default function BookingWizard() {
     date: '',
     slot: null,
     symptoms: '',
-    fullName: '',
-    phoneNumber: '',
-    email: '',
-    gender: '',
-    dateOfBirth: '',
-    address: '',
+    fullName: user?.fullName || '',
+    phoneNumber: user?.phoneNumber || '',
+    email: user?.email || '',
+    gender: user?.gender || '',
+    dateOfBirth: user?.dateOfBirth || '',
+    address: user?.address || '',
   });
 
   const handleChange = (field, value) => {
@@ -50,6 +54,24 @@ export default function BookingWizard() {
   const handleSubmit = async () => {
     setServerMessage(null);
 
+    const finalFullName = bookingData.fullName.trim() || user?.fullName || user?.username;
+    const finalPhone = bookingData.phoneNumber.trim() || user?.phoneNumber;
+
+    if (!finalFullName) {
+      setServerMessage({ type: 'error', text: 'Vui lòng nhập họ và tên.' });
+      return;
+    }
+
+    if (!finalPhone) {
+      setServerMessage({ type: 'error', text: 'Vui lòng nhập số điện thoại.' });
+      return;
+    }
+
+    if (!bookingData.symptoms.trim()) {
+      setServerMessage({ type: 'error', text: 'Vui lòng nhập triệu chứng.' });
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -58,12 +80,12 @@ export default function BookingWizard() {
         timeSlotId: bookingData.slot?.id || bookingData.slot,
         date: bookingData.date,
         medicalHistory: bookingData.symptoms || '',
-        fullName: user ? user.fullName : bookingData.fullName?.trim() || null,
-        phoneNumber: user ? user.phoneNumber : bookingData.phoneNumber?.trim() || null,
-        email: user ? user.email : bookingData.email?.trim() || null,
-        gender: user ? user.gender : bookingData.gender || null,
-        dateOfBirth: bookingData.dateOfBirth ? bookingData.dateOfBirth : null,
-        address: user ? user.address : bookingData.address?.trim() || null,
+        fullName: finalFullName,
+        phoneNumber: finalPhone,
+        email: user?.email || bookingData.email?.trim() || null,
+        gender: user?.gender || bookingData.gender || null,
+        dateOfBirth: user?.dateOfBirth || bookingData.dateOfBirth || null,
+        address: user?.address || bookingData.address?.trim() || null,
       };
 
       const response = await apiClient.post('/api/v1/appointment', payload);
@@ -137,9 +159,9 @@ export default function BookingWizard() {
           <div className="step-content">
             <h3>Thông tin bổ sung</h3>
 
-            {!user && (
+            {(!user || !user.fullName || !user.phoneNumber) && (
               <div className="guest-fields">
-                <p className="note">Vui lòng để lại thông tin liên hệ để phòng khám xác nhận:</p>
+                <p className="note">Vui lòng bổ sung thông tin liên hệ để phòng khám xác nhận:</p>
                 <input
                   type="text"
                   placeholder="Họ và tên"
@@ -263,7 +285,7 @@ export default function BookingWizard() {
                 </li>
                 {step === 4 && (user?.fullName || bookingData.fullName) && (
                   <li>
-                    <strong>Khách:</strong> {bookingData.fullName}
+                    <strong>Khách:</strong> {bookingData.fullName || user?.fullName || user?.username}
                   </li>
                 )}
               </ul>

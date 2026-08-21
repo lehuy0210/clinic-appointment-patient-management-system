@@ -4,6 +4,7 @@ import { apiClient } from '../../services/api';
 import Alert from '../common/alert';
 import '../../css/prescriptions/create-prescription.css';
 
+//Do AI sinh ra
 export default function CreatePrescriptionComponent() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -95,7 +96,6 @@ export default function CreatePrescriptionComponent() {
       updatedMedicines[emptyRowIndex].name = medName;
       setMedicines(updatedMedicines);
     } else {
-      // ĐÃ FIX ESLINT: Dùng ID tăng dần thay vì Date.now()
       const nextId = medicines.length > 0 ? Math.max(...medicines.map((m) => m.id)) + 1 : 1;
       setMedicines([
         ...medicines,
@@ -105,7 +105,7 @@ export default function CreatePrescriptionComponent() {
   };
 
   const handleAddMedicine = () => {
-    // ĐÃ FIX ESLINT: Dùng ID tăng dần thay vì Date.now()
+
     const nextId = medicines.length > 0 ? Math.max(...medicines.map((m) => m.id)) + 1 : 1;
     setMedicines([
       ...medicines,

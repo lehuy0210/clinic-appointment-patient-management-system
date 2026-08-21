@@ -61,7 +61,7 @@ git clone [https://github.com/lehuy0210/clinic-appointment-patient-management-sy
   ```bash
   cd clinic-worker
   npm install
-  npm start
+  node worker.js
   ```
 
 **Bước 5: Chạy Test Case**

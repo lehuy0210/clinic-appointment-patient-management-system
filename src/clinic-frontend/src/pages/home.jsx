@@ -139,9 +139,14 @@ export default function Home() {
 
               <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
                 {roleId === 'VT-01' && (
-                  <button onClick={() => navigate('/account-management')} style={actionButtonStyle}>
-                    Quản lý tài khoản →
-                  </button>
+                  <>
+                    <button onClick={() => navigate('/account-management')} style={actionButtonStyle}>
+                      Quản lý tài khoản →
+                    </button>
+                    <button onClick={() => navigate('/system-logs')} style={actionButtonStyle}>
+                      Nhật ký hệ thống →
+                    </button>
+                  </>
                 )}
 
                 {roleId === 'VT-02' && (

@@ -59,11 +59,14 @@ export default function Navbar() {
 
             {isDropdownOpen && (
               <div className="dropdown-menu show-menu">
-                {user.roleId === 'VT-02' || user.roleId === 'VT-01' ? (
+                
+                {(user.roleId === 'VT-02' || user.roleId === 'VT-01') && (
                   <Link to="/register-schedule" className="dropdown-item">
                     Đăng ký lịch & chuyên khoa
                   </Link>
-                ) : (
+                )}
+
+                {user.roleId === 'VT-04' && (
                   <Link to="/patient-record" className="dropdown-item">
                     Xem thông tin hồ sơ
                   </Link>

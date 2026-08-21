@@ -89,7 +89,7 @@ namespace Repositories.Appointments
                                 ? TimeOnly.FromTimeSpan((TimeSpan)reader["EndTime"])
                                 : default,
 
-                            StatusName = reader["StatusName"]?.ToString() ?? ""
+                            StatusName = reader["StatusName"]?.ToString() ?? "Chờ xác nhận"
                         });
                     }
                 }

@@ -23,17 +23,17 @@ namespace Services
 
             switch (role)
             {
-                case "Admin":
+                case "VT-01":
                     {
                         roleId = DTO_Role.UserRole.Admin;
                         break;
                     }
-                case "Doctor":
+                case "VT-02":
                     {
                         roleId = DTO_Role.UserRole.Doctor;
                         break;
                     }
-                case "Receptionist":
+                case "VT-03":
                     {
                         roleId = DTO_Role.UserRole.Receptionist;
                         break;
@@ -50,6 +50,11 @@ namespace Services
                 RoleId = roleId,
                 FullName = request.FullName
             };
+        }
+
+        public async Task<List<DTO_UserListItemResponse>> GetUsersIsActiveListAsync()
+        {
+            return await _accountManagementRepository.GetUsersIsActiveListAsync();
         }
     }
 }

@@ -43,7 +43,7 @@ export default function Home() {
 
   const roleId = user?.roleId || localStorage.getItem('roleId');
   const isPatient = roleId === 'VT-04';
-  const isAdmin = ['VT-01', 'VT-02', 'VT-03'].includes(roleId);
+  const isStaff = ['VT-01', 'VT-02', 'VT-03'].includes(roleId);
 
   const getRoleName = (id) => {
     switch (id) {
@@ -59,6 +59,19 @@ export default function Home() {
   };
 
   const [selectedSpecialty, setSelectedSpecialty] = useState(null);
+
+  // Style chung cho các nút điều hướng
+  const actionButtonStyle = {
+    backgroundColor: '#0284c7',
+    color: 'white',
+    padding: '12px 24px',
+    fontSize: '15px',
+    borderRadius: '8px',
+    border: 'none',
+    cursor: 'pointer',
+    fontWeight: '500',
+    boxShadow: '0 4px 6px -1px rgba(2, 132, 199, 0.2)',
+  };
 
   return (
     <div className="home-container">
@@ -106,7 +119,7 @@ export default function Home() {
             </div>
           )}
 
-          {isAdmin && (
+          {isStaff && (
             <div
               style={{
                 maxWidth: '800px',
@@ -121,25 +134,28 @@ export default function Home() {
               <h2 style={{ color: '#0369a1', marginBottom: '16px' }}>Chào mừng {getRoleName(roleId)}!</h2>
 
               <p style={{ color: '#475569', marginBottom: '32px', fontSize: '16px' }}>
-                Bạn đang đăng nhập với quyền điều hành. Nhấn vào nút bên dưới để đi đến phân hệ quản lý.
+                Bạn đang đăng nhập với quyền điều hành. Nhấn vào các nút bên dưới để đi đến các phân hệ quản lý.
               </p>
 
-              <button
-                onClick={() => navigate('/page-appointment-management')}
-                style={{
-                  backgroundColor: '#0284c7',
-                  color: 'white',
-                  padding: '12px 30px',
-                  fontSize: '16px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontWeight: '500',
-                  boxShadow: '0 4px 6px -1px rgba(2, 132, 199, 0.2)',
-                }}
-              >
-                Chuyển đến Quản lý Lịch khám →
-              </button>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
+                {roleId === 'VT-01' && (
+                  <button onClick={() => navigate('/account-management')} style={actionButtonStyle}>
+                    Quản lý tài khoản →
+                  </button>
+                )}
+
+                {roleId === 'VT-02' && (
+                  <button onClick={() => navigate('/page-appointment-management')} style={actionButtonStyle}>
+                    Quản lý lịch khám →
+                  </button>
+                )}
+
+                {roleId === 'VT-03' && (
+                  <button onClick={() => navigate('/page-appointment-management')} style={actionButtonStyle}>
+                    Quản lý tiếp đón →
+                  </button>
+                )}
+              </div>
             </div>
           )}
 

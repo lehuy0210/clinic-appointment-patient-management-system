@@ -23,6 +23,7 @@
     0 4px 6px -1px rgba(0, 0, 0, 0.05),
     0 2px 4px -1px rgba(0, 0, 0, 0.03);
   overflow: hidden;
+  padding: 24px; /* Thêm padding cho nội dung dễ thở */
 }
 
 .am-table {
@@ -30,6 +31,11 @@
   border-collapse: collapse;
   text-align: left;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  min-width: 1050px; /* Chống co rúm bảng */
+}
+
+.am-table-wrapper {
+  overflow-x: auto;
 }
 
 .am-table th {
@@ -49,30 +55,221 @@
 }
 
 .am-table tr:hover {
-  background-color: #fcfcfc;
+  background-color: #f9fafb;
 }
 
+.text-center {
+  text-align: center;
+}
+.text-gray {
+  color: #6b7280;
+}
+.text-time {
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* =========================================
+   TABS BỘ LỌC
+   ========================================= */
+.am-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid #f3f4f6;
+  padding-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.am-tab-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+  color: #4b5563;
+  background-color: #f3f4f6;
+}
+
+.am-tab-btn:hover {
+  background-color: #e5e7eb;
+}
+.am-tab-btn.active {
+  background-color: #0284c7;
+  color: white;
+}
+
+/* =========================================
+   TRẠNG THÁI (BADGES) - Đã sửa lại khớp JSX
+   ========================================= */
 .status-badge {
   display: inline-block;
-  padding: 4px 10px;
+  padding: 6px 12px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   border-radius: 9999px;
+  min-width: 100px;
+  text-align: center;
 }
 
-.status-badge.STATUS_PENDING {
+.badge-pending {
   background-color: #fef3c7;
   color: #d97706;
 }
-
-.status-badge.STATUS_CONFIRMED {
+.badge-confirmed {
+  background-color: #e0f2fe;
+  color: #0284c7;
+}
+.badge-examined {
+  background-color: #f3e8ff;
+  color: #9333ea;
+}
+.badge-completed {
   background-color: #d1fae5;
   color: #059669;
 }
-
-.status-badge.STATUS_CANCELLED {
+.badge-cancelled {
   background-color: #fee2e2;
   color: #dc2626;
+}
+.badge-default {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+/* =========================================
+   NÚT HÀNH ĐỘNG TRONG BẢNG
+   ========================================= */
+.action-cell {
+  text-align: center;
+  white-space: nowrap;
+}
+.action-empty {
+  color: #d1d5db;
+  font-style: italic;
+}
+
+.action-btn-group {
+  display: inline-flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.btn-action {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+  color: white;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  white-space: nowrap;
+}
+
+.btn-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.btn-confirm {
+  background-color: #3b82f6;
+}
+.btn-confirm:hover:not(:disabled) {
+  background-color: #2563eb;
+}
+
+.btn-examined {
+  background-color: #9333ea;
+}
+.btn-examined:hover:not(:disabled) {
+  background-color: #7e22ce;
+}
+
+.btn-complete {
+  background-color: #10b981;
+}
+.btn-complete:hover:not(:disabled) {
+  background-color: #059669;
+}
+
+.btn-update {
+  background-color: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  box-shadow: none;
+}
+.btn-update:hover:not(:disabled) {
+  background-color: #e5e7eb;
+}
+
+.btn-cancel {
+  background-color: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  box-shadow: none;
+}
+.btn-cancel:hover:not(:disabled) {
+  background-color: #f87171;
+}
+
+/* =========================================
+   PHÂN TRANG (PAGINATION)
+   ========================================= */
+.am-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.am-btn-page {
+  padding: 6px 16px;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #334155;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.am-btn-page:hover:not(:disabled) {
+  background-color: #0284c7;
+  color: white;
+  border-color: #0284c7;
+}
+
+.am-btn-page:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.am-page-info {
+  font-size: 14px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #9ca3af;
+  background-color: #f9fafb;
+  border-radius: 8px;
+}
+
+.empty-icon {
+  font-size: 24px;
+  display: block;
+  margin-bottom: 8px;
 }
 
 @media (max-width: 768px) {
@@ -80,6 +277,7 @@
     border-radius: 0;
     border-left: none;
     border-right: none;
+    padding: 16px;
   }
 
   .am-table th,

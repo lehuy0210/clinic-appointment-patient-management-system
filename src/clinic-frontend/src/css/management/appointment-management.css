@@ -168,8 +168,13 @@
   color: #374151;
 }
 
+/* =========================================
+   PHẦN NÚT HÀNH ĐỘNG CẬP NHẬT (KHÔNG BỊ XUỐNG DÒNG)
+   ========================================= */
+
 .action-cell {
   text-align: center;
+  white-space: nowrap;
 }
 
 .action-empty {
@@ -178,9 +183,11 @@
 }
 
 .action-btn-group {
-  display: flex;
+  display: inline-flex;
   gap: 8px;
   justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
 }
 
 .btn-action {
@@ -192,6 +199,7 @@
   transition: all 0.2s;
   color: white;
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  white-space: nowrap;
 }
 
 .btn-action:disabled {
@@ -202,11 +210,22 @@
 .btn-confirm {
   background-color: #3b82f6;
 }
+.btn-confirm:hover:not(:disabled) {
+  background-color: #2563eb;
+}
+
 .btn-examined {
   background-color: #9333ea;
 }
+.btn-examined:hover:not(:disabled) {
+  background-color: #7e22ce;
+}
+
 .btn-complete {
   background-color: #10b981;
+}
+.btn-complete:hover:not(:disabled) {
+  background-color: #059669;
 }
 
 .btn-update {
@@ -215,10 +234,16 @@
   border: 1px solid #d1d5db;
   box-shadow: none;
 }
+.btn-update:hover:not(:disabled) {
+  background-color: #e5e7eb;
+}
 
 .btn-cancel {
   background-color: #fee2e2;
   color: #dc2626;
   border: 1px solid #fecaca;
   box-shadow: none;
+}
+.btn-cancel:hover:not(:disabled) {
+  background-color: #f87171;
 }

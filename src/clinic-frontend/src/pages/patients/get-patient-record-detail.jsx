@@ -1,4 +1,3 @@
-// src/pages/patients/PatientRecord.jsx (hoặc đường dẫn tương ứng của bạn)
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '../../services/api';

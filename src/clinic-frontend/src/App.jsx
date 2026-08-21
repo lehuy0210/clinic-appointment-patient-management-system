@@ -30,7 +30,9 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/create-patient-record" element={<CreatePatientRecord />} />
-        <Route path="/patient-record/:id?s" element={<PatientRecordDetail />} />
+
+        <Route path="/patient-record/:id?" element={<PatientRecordDetail />} />
+
         <Route path="/register-schedule" element={<PageRegisterSchedule />} />
 
         <Route

@@ -40,28 +40,29 @@ VALUES
     (N'CK-30', N'Y học thể thao');
 GO
 -- 1. Admin
-INSERT INTO [User](Username, Password, RoleId)
-VALUES(N'admin', N'$2a$11$D8QPwm7JsIWcJ8WS5WzcPeBstJCIBKahNvzZm5Mx2D011FB8QX8ci', 1);
+INSERT INTO [User](Username, Password, RoleId,IsActive)
+VALUES(N'admin', N'$2a$11$D8QPwm7JsIWcJ8WS5WzcPeBstJCIBKahNvzZm5Mx2D011FB8QX8ci',N'VT-01',1);
 INSERT INTO Admin (AdminId, AdminName, Id)
 VALUES (N'AD-1', N'admin', SCOPE_IDENTITY());
 GO
 
 -- 2. Doctor (Bác sĩ)
-INSERT INTO [User](Username, Password, RoleId)
-VALUES(N'bacsi', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', 2);
+INSERT INTO [User](Username, Password, RoleId,IsActive)
+VALUES(N'doctor', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6',N'VT-02', 1);
 INSERT INTO Doctor(DoctorId, DoctorName, Id)
 VALUES(N'BS-1', N'bacsi', SCOPE_IDENTITY());
 GO
 
 -- 3. Receptionist (Lễ tân)
-INSERT INTO [User](Username, Password, RoleId)
-VALUES(N'letan', N'$2a$11$nq7IVWiNp8gcqa31VOgmIOaN8UL7SZ3BoIDHP.fmwYJoSXckh1Gcy', 3);
-INSERT INTO RecepReceptionist(ReceptionistId, ReceptionistName, Id)
+INSERT INTO [User](Username, Password, RoleId,IsActive)
+VALUES(N'letan', N'$2a$11$nq7IVWiNp8gcqa31VOgmIOaN8UL7SZ3BoIDHP.fmwYJoSXckh1Gcy',N'VT-03', 1);
+INSERT INTO Receptionist(ReceptionistId, ReceptionistName, Id)
 VALUES (N'LT-1', N'letan', SCOPE_IDENTITY());
 GO
 
 -- 4. Patient (Bệnh nhân)
-INSERT INTO [User](Username, Password, RoleId) VALUES(N'nguyenvana', N'$2a$11$VnvGnm9.gm28mg2ediLgmut.gjBXi/whGoQQvz.rCnC0x6QMhr5VW', 4);
+INSERT INTO [User](Username, Password, RoleId,IsActive) 
+VALUES(N'nguyenvana', N'$2a$11$VnvGnm9.gm28mg2ediLgmut.gjBXi/whGoQQvz.rCnC0x6QMhr5VW',N'VT-04',1);
 INSERT INTO Patient(PatientId, FullName, Email, PhoneNumber, MedicalHistory, Gender, Address, DateOfBirth, Allergies, Id)
 VALUES(N'BN-1', N'Nguyen Van A', N'nguyenvana@gmail.com', N'0901111111', N'Khoe manh', N'Nam', N'TP. Hồ Chí Minh', '2000-01-01', N'Khong', SCOPE_IDENTITY());
 

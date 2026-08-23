@@ -2,6 +2,7 @@ using Dtos;
 using Dtos.Examinations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.SqlServer.Server;
 using Services.Examinations;
 using System.Security.Claims;
 
@@ -130,6 +131,24 @@ namespace Api.Controllers
             }
                 },
                 DataReponse = forms
+            };
+
+            return StatusCode(200, successResponse);
+        }
+
+        [HttpGet("{appointmentId}/history")]
+        public async Task<IActionResult> GetHistoryByAppointmentId(string appointmentId)
+        {
+            var historyData = await _GetExaminationFormService.GetHistoryByAppointmentId(appointmentId);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_ALL_EXAMINATION_FORMS_SUCCESS",
+                    Message = "Lấy danh sách phiếu khám thành công."
+                },
+                DataReponse = historyData
             };
 
             return StatusCode(200, successResponse);

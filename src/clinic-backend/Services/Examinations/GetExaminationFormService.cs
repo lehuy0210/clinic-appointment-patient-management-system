@@ -41,5 +41,10 @@ namespace Services.Examinations
 
             return list;
         }
+
+        public async Task<IEnumerable<DTO_HistoryExaminationFormList>> GetHistoryByAppointmentId(string appointmentId)
+        {
+            return await _repositoryGetExaminationForm.GetHistoryByAppointmentId(appointmentId);
+        }
     }
 }

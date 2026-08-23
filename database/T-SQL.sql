@@ -230,6 +230,7 @@ BEGIN
     COMMIT TRAN;
 END
 GO
+
 CREATE PROCEDURE sp_insertAccount
     @Username VARCHAR(50),
     @Password VARCHAR(255),
@@ -412,6 +413,7 @@ BEGIN
     END CATCH
 END
 GO
+
 CREATE PROCEDURE sp_BookingAppointment
     @AppointmentId NVARCHAR(10),
     @Id INT = NULL,                  
@@ -450,7 +452,7 @@ BEGIN
             END
 
             SELECT @ResolvedPatientId = PatientId 
-            FROM Patient 
+            FROM Patient WITH (UPDLOCK, HOLDLOCK)
             WHERE PhoneNumber = @PhoneNumber;
 
             IF @ResolvedPatientId IS NULL
@@ -464,7 +466,6 @@ BEGIN
                 DECLARE @NewUserId INT = SCOPE_IDENTITY();
                 
                 DECLARE @NextPatientNum INT = 1;
-                
                 SELECT @NextPatientNum = ISNULL(MAX(TRY_CAST(SUBSTRING(PatientId, 4, LEN(PatientId)) AS INT)), 0) + 1
                 FROM Patient WITH (UPDLOCK, HOLDLOCK) 
                 WHERE PatientId LIKE 'BN-%';
@@ -474,11 +475,6 @@ BEGIN
                 INSERT INTO Patient (PatientId, Id, FullName, PhoneNumber, Email, Gender, DateOfBirth, Address, MedicalHistory)
                 VALUES (@ResolvedPatientId, @NewUserId, @FullName, @PhoneNumber, @Email, @Gender, @DateOfBirth, @Address, @MedicalHistory);
             END
-        END
-
-        IF EXISTS (SELECT 1 FROM Appointment WHERE PatientId = @ResolvedPatientId AND TimeSlotId = @TimeSlotId)
-        BEGIN
-            THROW 50001, 'SHIFT_OVERLAP: Benh nhan da dat lich trong khung gio nay.', 1;
         END
 
         UPDATE TimeSlot
@@ -492,7 +488,16 @@ BEGIN
         END
 
         INSERT INTO Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
-        VALUES (@AppointmentId, @TimeSlotId, @ResolvedPatientId, @StatusId);
+        SELECT @AppointmentId, @TimeSlotId, @ResolvedPatientId, @StatusId
+        WHERE NOT EXISTS (
+            SELECT 1 FROM Appointment 
+            WHERE PatientId = @ResolvedPatientId AND TimeSlotId = @TimeSlotId
+        );
+
+        IF @@ROWCOUNT = 0
+        BEGIN
+            THROW 50001, 'SHIFT_OVERLAP: Benh nhan da dat lich trong khung gio nay.', 1;
+        END
 
         COMMIT TRANSACTION;
     END TRY
@@ -501,8 +506,9 @@ BEGIN
             ROLLBACK TRANSACTION;
         THROW; 
     END CATCH
-END;
+END
 GO
+
 CREATE VIEW view_AppointmentInfo
 AS
 SELECT 
@@ -625,6 +631,7 @@ BEGIN
     END CATCH
 END
 GO
+
 CREATE PROCEDURE sp_ConfirmAppointment
     @AppointmentId NVARCHAR(10),
     @NewStatusId NVARCHAR(10),
@@ -697,6 +704,7 @@ BEGIN
     END CATCH
 END
 GO
+
 CREATE PROCEDURE sp_CreateExaminationForm
     @AppointmentId NVARCHAR(10),
     @Diagnosis NVARCHAR(100),
@@ -750,6 +758,7 @@ BEGIN
     END CATCH
 END
 GO
+
 CREATE PROCEDURE sp_GetPatientAppointment
     @AppointmentId NVARCHAR(10), 
     @UserId INT                  
@@ -794,6 +803,15 @@ BEGIN
     END CATCH
 END
 GO
+
+CREATE TYPE dbo.PrescriptionDetailType AS TABLE
+(
+    MedicineId NVARCHAR(10),     
+    Dosage NVARCHAR(255),        
+    PrescribedQuantity INT         
+)
+GO
+
 CREATE PROCEDURE sp_CreatePrescription
     @FormId NVARCHAR(10),
     @UserId INT, 
@@ -853,6 +871,7 @@ BEGIN
     END CATCH
 END
 GO
+
 CREATE PROCEDURE sp_GetExaminationForm
     @FormId NVARCHAR(10),
     @UserId INT,
@@ -1034,7 +1053,9 @@ BEGIN
         THROW;
     END CATCH
 END
-GOCREATE PROC sp_GetDoctorsBySpecialtyId
+GO
+
+CREATE PROC sp_GetDoctorsBySpecialtyId
 (
     @SpecialtyId nvarchar(10)
 )
@@ -1045,6 +1066,8 @@ BEGIN
     INNER JOIN Specialty s ON d.SpecialtyId = s.SpecialtyId
     WHERE d.SpecialtyId = @SpecialtyId
 END
+GO
+
 CREATE PROC sp_GetSpecialtyList
 AS
 BEGIN
@@ -1199,3 +1222,5 @@ BEGIN
     END CATCH
 END
 GO
+SELECT COUNT(*) AS Total_Stored_Procedures 
+FROM sys.procedures;

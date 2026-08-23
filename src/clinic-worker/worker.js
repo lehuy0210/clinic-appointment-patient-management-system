@@ -1,13 +1,8 @@
-//Hàm do AI sinh ra
-if (process.platform === "win32") {
-    process.stdout.setDefaultEncoding("utf8");
-    process.stderr.setDefaultEncoding("utf8");
-}
 require("dotenv").config();
 const express = require("express");
 const { Queue, Worker } = require("bullmq");
 const IORedis = require("ioredis");
-const sql = require("mssql/msnodesqlv8");
+const sql = require("mssql");
 const bcrypt = require("bcrypt");
 const winston = require("winston");
 
@@ -35,19 +30,18 @@ const dbConfig = {
     database: process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    port: parseInt(process.env.DB_PORT),
-    driver: "msnodesqlv8",
+    port: parseInt(process.env.DB_PORT) || 1433,
     options: {
         instanceName: process.env.DB_INSTANCE,
-        trustedConnection: !process.env.DB_USER,
-        encrypt: false,
+        encrypt: false, 
+        trustServerCertificate: true, 
     },
 };
 
 const poolPromise = new sql.ConnectionPool(dbConfig)
     .connect()
     .then((pool) => {
-        logger.info("✅ Đã kết nối thành công tới SQL Server");
+        logger.info("✅ Đã kết nối thành công tới SQL Server (Pure JS Driver)");
         return pool;
     })
     .catch((err) => {
@@ -77,11 +71,10 @@ app.post("/api/internal/enqueue", async (req, res) => {
     }
 });
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
     logger.info(`🛡️ API nội bộ đang chạy tại port ${PORT}`);
 });
-
 
 const worker = new Worker(
     "booking-queue",

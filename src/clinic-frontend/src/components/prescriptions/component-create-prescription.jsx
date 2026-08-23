@@ -4,22 +4,43 @@ import { apiClient } from '../../services/api';
 import Alert from '../common/alert';
 import '../../css/prescriptions/create-prescription.css';
 
-//Do AI sinh ra
 export default function CreatePrescriptionComponent() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  
   const formIdParam = searchParams.get('formId') || '';
+  // 🌟 Đã thêm dòng này để hứng AppointmentId từ URL
+  const appointmentIdParam = searchParams.get('appointmentId') || ''; 
 
   const [examInfo, setExamInfo] = useState(null);
   const [examHistory, setExamHistory] = useState([]);
   const [availableMedicines, setAvailableMedicines] = useState([]);
   const [loadingInfo, setLoadingInfo] = useState(true);
+  
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [medicines, setMedicines] = useState([
     { id: 1, medicineId: '', name: '', prescribedQuantity: '', dosage: '', usage: '' },
   ]);
   const [note, setNote] = useState('');
   const [alert, setAlert] = useState({ type: '', message: '' });
+
+  const formatDisplayDate = (rawDate) => {
+    if (!rawDate) return 'Chưa rõ ngày';
+    if (rawDate.includes('/')) return rawDate; 
+    try {
+      const dateObj = new Date(rawDate);
+      if (!isNaN(dateObj.getTime())) {
+        const day = String(dateObj.getDate()).padStart(2, '0');
+        const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const year = dateObj.getFullYear();
+        return `${day}/${month}/${year}`;
+      }
+    } catch (e) {
+      return rawDate;
+    }
+    return rawDate;
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -30,43 +51,51 @@ export default function CreatePrescriptionComponent() {
       try {
         const examRes = await apiClient.get(`/api/v1/examination/${formIdParam}`);
         const examData = examRes.data || examRes;
-        const currentExam = examData.dataReponse || examData.DataReponse;
+        const currentExam = examData.dataReponse || examData.DataReponse || {};
         setExamInfo(currentExam);
 
         const medRes = await apiClient.get('/api/v1/medicines');
         const medData = medRes.data || medRes;
         let medList = medData.dataReponse || medData.DataReponse || medData.data || [];
+        setAvailableMedicines(Array.isArray(medList) ? medList : []);
 
-        if (Array.isArray(medList)) {
-          setAvailableMedicines(medList);
-        } else {
-          setAvailableMedicines([]);
+        // 🌟 Ưu tiên lấy AppointmentId từ URL trước, bao đậu 100%
+        const apptId = appointmentIdParam || currentExam?.appointmentId || currentExam?.AppointmentId;
+        let finalHistory = [];
+
+        if (apptId) {
+          try {
+            const historyRes = await apiClient.get(`/api/v1/examination/${apptId}/history`);
+            const historyData = historyRes.data || historyRes;
+            finalHistory = historyData.dataReponse || historyData.DataReponse || [];
+          } catch (err) {
+            // Lỗi gọi API lịch sử thì âm thầm bỏ qua
+          }
         }
 
-        const historyRes = await apiClient.get('/api/v1/examination');
-        const historyData = historyRes.data || historyRes;
-        let allForms = historyData.dataReponse || historyData.DataReponse || [];
+        if (!finalHistory || finalHistory.length === 0) {
+          const allRes = await apiClient.get('/api/v1/examination');
+          const allData = allRes.data || allRes;
+          const allForms = allData.dataReponse || allData.DataReponse || [];
 
-        if (currentExam && Array.isArray(allForms)) {
-          allForms = allForms.filter(
-            (form) =>
-              (form.patientId === currentExam.patientId ||
+          if (Array.isArray(allForms)) {
+            finalHistory = allForms.filter(
+              (form) =>
+                form.patientId === currentExam.patientId ||
+                form.PatientId === currentExam.PatientId ||
                 form.fullName === currentExam.fullName ||
-                form.patientName === currentExam.patientName) &&
-              form.formId !== formIdParam &&
-              form.FormId !== formIdParam
-          );
+                form.patientName === currentExam.patientName
+            );
+          }
         }
-        allForms.sort(
-          (a, b) => new Date(b.createdDate || b.appointmentDate) - new Date(a.createdDate || a.appointmentDate)
-        );
-        setExamHistory(allForms);
+
+        setExamHistory(Array.isArray(finalHistory) ? finalHistory : []);
+
       } catch (error) {
         const errorMsg =
           error.response?.data?.message ||
           error.response?.data?.error?.message ||
           'Đã xảy ra lỗi khi tải dữ liệu. Vui lòng kiểm tra lại kết nối mạng!';
-
         setAlert({ type: 'error', message: errorMsg });
       } finally {
         setLoadingInfo(false);
@@ -74,9 +103,11 @@ export default function CreatePrescriptionComponent() {
     };
 
     fetchData();
-  }, [formIdParam]);
+  }, [formIdParam, appointmentIdParam]);
 
   const handleSelectMedicineFromList = (apiMed) => {
+    if (isSubmitting) return; 
+
     const medName = apiMed.name || apiMed.Name || apiMed.medicineName;
     const medId = apiMed.id || apiMed.Id || apiMed.medicineId;
 
@@ -134,6 +165,8 @@ export default function CreatePrescriptionComponent() {
       return;
     }
 
+    setIsSubmitting(true);
+
     try {
       const payload = {
         FormId: formIdParam,
@@ -157,6 +190,8 @@ export default function CreatePrescriptionComponent() {
         error.response?.data?.error?.message ||
         'Lỗi khi kê đơn thuốc. Vui lòng thử lại!';
       setAlert({ type: 'error', message: errorMsg });
+      
+      setIsSubmitting(false);
     }
   };
 
@@ -187,9 +222,14 @@ export default function CreatePrescriptionComponent() {
           </h3>
           <div className="cp-med-picker-list">
             {availableMedicines.map((med, idx) => (
-              <div key={idx} className="cp-med-picker-item" onClick={() => handleSelectMedicineFromList(med)}>
+              <div 
+                key={idx} 
+                className="cp-med-picker-item" 
+                onClick={() => handleSelectMedicineFromList(med)}
+                style={{ opacity: isSubmitting ? 0.5 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}
+              >
                 <span className="cp-med-picker-name">{med.name || med.Name || med.medicineName}</span>
-                <button type="button" className="cp-med-picker-btn">
+                <button type="button" className="cp-med-picker-btn" disabled={isSubmitting}>
                   +
                 </button>
               </div>
@@ -219,7 +259,13 @@ export default function CreatePrescriptionComponent() {
                 <div key={med.id} className="cp-medicine-row">
                   <div className="cp-med-header">
                     <span className="cp-med-index">Thuốc số #{index + 1}</span>
-                    <button type="button" onClick={() => handleRemoveMedicine(med.id)} className="cp-btn-remove">
+                    <button 
+                      type="button" 
+                      onClick={() => handleRemoveMedicine(med.id)} 
+                      className="cp-btn-remove"
+                      disabled={isSubmitting} 
+                      style={{ opacity: isSubmitting ? 0.5 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}
+                    >
                       ✕ Xóa
                     </button>
                   </div>
@@ -245,6 +291,7 @@ export default function CreatePrescriptionComponent() {
                         onChange={(e) => handleMedicineChange(med.id, 'prescribedQuantity', e.target.value)}
                         placeholder="0"
                         required
+                        disabled={isSubmitting} 
                       />
                     </div>
                     <div className="cp-form-group flex-2">
@@ -255,6 +302,7 @@ export default function CreatePrescriptionComponent() {
                         onChange={(e) => handleMedicineChange(med.id, 'dosage', e.target.value)}
                         placeholder="VD: Ngày 2 lần"
                         required
+                        disabled={isSubmitting} 
                       />
                     </div>
                     <div className="cp-form-group flex-2">
@@ -264,6 +312,7 @@ export default function CreatePrescriptionComponent() {
                         value={med.usage}
                         onChange={(e) => handleMedicineChange(med.id, 'usage', e.target.value)}
                         placeholder="VD: Uống sau ăn"
+                        disabled={isSubmitting} 
                       />
                     </div>
                   </div>
@@ -277,7 +326,13 @@ export default function CreatePrescriptionComponent() {
               )}
             </div>
 
-            <button type="button" className="cp-btn-add" onClick={handleAddMedicine}>
+            <button 
+              type="button" 
+              className="cp-btn-add" 
+              onClick={handleAddMedicine}
+              disabled={isSubmitting} 
+              style={{ opacity: isSubmitting ? 0.5 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}
+            >
               + Thêm dòng trống
             </button>
 
@@ -288,6 +343,7 @@ export default function CreatePrescriptionComponent() {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Ghi chú thêm..."
+                disabled={isSubmitting} 
               ></textarea>
             </div>
 
@@ -296,11 +352,18 @@ export default function CreatePrescriptionComponent() {
                 type="button"
                 className="cp-btn-secondary"
                 onClick={() => navigate('/page-appointment-management')}
+                disabled={isSubmitting} 
+                style={{ opacity: isSubmitting ? 0.6 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}
               >
                 Bỏ qua
               </button>
-              <button type="submit" className="cp-btn-primary">
-                Lưu đơn thuốc
+              <button 
+                type="submit" 
+                className="cp-btn-primary"
+                disabled={isSubmitting} 
+                style={{ opacity: isSubmitting ? 0.7 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}
+              >
+                {isSubmitting ? '⏳ Đang lưu...' : 'Lưu đơn thuốc'}
               </button>
             </div>
           </form>
@@ -312,33 +375,43 @@ export default function CreatePrescriptionComponent() {
           <h3 className="cp-sidebar-title">Lịch sử khám bệnh</h3>
           <div className="cp-history-list">
             {!loadingInfo && examHistory.length === 0 ? (
-              <p className="cp-error-text">Bệnh nhân chưa có lịch sử khám.</p>
+              <p className="cp-error-text">Chưa có lịch sử khám.</p>
             ) : (
-              examHistory.map((item, index) => (
-                <div key={index} className="cp-history-item">
-                  <div className="cp-history-header">
-                    <span className="cp-history-date">
-                      📅 {item.createdDate || item.appointmentDate || 'Chưa rõ ngày'}
-                    </span>
-                    <span className="cp-history-id">{item.formId || item.FormId}</span>
+              examHistory.map((item, index) => {
+                const meds = item.medicines || item.Medicines || [];
+                
+                return (
+                  <div key={index} className="cp-history-item" style={{ paddingBottom: '15px' }}>
+                    <div className="cp-history-header">
+                      <span className="cp-history-date">
+                        📅 {formatDisplayDate(item.examinationDate || item.ExaminationDate || item.appointmentDate || item.createdDate)}
+                      </span>
+                      <span className="cp-history-id">{item.formId || item.FormId}</span>
+                    </div>
+                    <div className="cp-history-body">
+                      <p>
+                        <strong>Chẩn đoán:</strong> {item.diagnosis || item.Diagnosis || 'Không rõ'}
+                      </p>
+                      <p>
+                        <strong>Chỉ định cận lâm sàng:</strong> {item.labTestRequest || item.LabTestRequest || 'Không có'}
+                      </p>
+
+                      {meds.length > 0 && (
+                        <div style={{ marginTop: '8px', padding: '10px', backgroundColor: '#f8fafc', borderRadius: '6px', border: '1px dashed #cbd5e1' }}>
+                          <strong style={{ fontSize: '13px', color: '#0284c7' }}>Đơn thuốc:</strong>
+                          <ul style={{ margin: '5px 0 0 20px', padding: 0, fontSize: '13px', color: '#475569' }}>
+                            {meds.map((m, i) => (
+                              <li key={i}>
+                                {m.medicineName || m.MedicineName} (SL: {m.prescribedQuantity || m.PrescribedQuantity})
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <div className="cp-history-body">
-                    <p>
-                      <strong>Chẩn đoán:</strong> {item.diagnosis || item.Diagnosis}
-                    </p>
-                    <p>
-                      <strong>Bác sĩ:</strong> {item.doctorName || item.DoctorName || 'Không rõ'}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="cp-btn-view-detail"
-                    onClick={() => alert('Chức năng xem đơn thuốc cũ')}
-                  >
-                    Xem đơn thuốc
-                  </button>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>

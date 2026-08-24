@@ -1325,45 +1325,51 @@ BEGIN
 
     BEGIN TRY
         BEGIN TRANSACTION;
-
         DECLARE @CurrentDateTime DATETIME = GETDATE();
+        
+        DECLARE @HoldExpirationHours INT = 4; 
 
-        DECLARE @TempNoShows TABLE (
-            AppointmentId NVARCHAR(10),
-            PatientName NVARCHAR(100),
-            Email NVARCHAR(100),
-            AppointmentDate DATE,
-            StartTime TIME,
-            EndTime TIME
+        DECLARE @TempExpiredHolds TABLE (
+            AppointmentId NVARCHAR(10), PatientName NVARCHAR(100), Email NVARCHAR(100)
         );
 
-        INSERT INTO @TempNoShows (AppointmentId, PatientName, Email, AppointmentDate, StartTime, EndTime)
-        SELECT 
-            a.AppointmentId,
-            p.FullName,
-            p.Email,
-            ts.[Date],
-            ts.StartTime,
-            ts.EndTime
+        INSERT INTO @TempExpiredHolds (AppointmentId, PatientName, Email)
+        SELECT a.AppointmentId, p.FullName, p.Email
         FROM Appointment a
         INNER JOIN Patient p ON a.PatientId = p.PatientId
         INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
-        WHERE a.StatusId IN ('S-01', 'S-02')
-          AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.EndTime), CAST(ts.[Date] AS DATETIME)) < @CurrentDateTime;
+        WHERE a.StatusId = 'S-01'
+          AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.StartTime), CAST(ts.[Date] AS DATETIME)) 
+              <= DATEADD(hour, @HoldExpirationHours, @CurrentDateTime); 
 
         UPDATE a
-        SET a.StatusId = 'S-06'
+        SET a.StatusId = 'S-05' 
         FROM Appointment a
+        INNER JOIN @TempExpiredHolds t ON a.AppointmentId = t.AppointmentId;
+
+
+        DECLARE @TempNoShows TABLE (
+            AppointmentId NVARCHAR(10), PatientName NVARCHAR(100), Email NVARCHAR(100), 
+            AppointmentDate DATE, StartTime TIME, EndTime TIME
+        );
+
+        INSERT INTO @TempNoShows (AppointmentId, PatientName, Email, AppointmentDate, StartTime, EndTime)
+        SELECT a.AppointmentId, p.FullName, p.Email, ts.[Date], ts.StartTime, ts.EndTime
+        FROM Appointment a
+        INNER JOIN Patient p ON a.PatientId = p.PatientId
+        INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        WHERE a.StatusId = 'S-02'
+          AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.EndTime), CAST(ts.[Date] AS DATETIME)) < @CurrentDateTime;
+
+        UPDATE a 
+        SET a.StatusId = 'S-06'
+        FROM Appointment a 
         INNER JOIN @TempNoShows t ON a.AppointmentId = t.AppointmentId;
 
-        SELECT * FROM @TempNoShows;
-
-        SELECT 
-            a.AppointmentId,
-            p.FullName AS PatientName, 
-            p.Email,                   
-            ts.[Date] AS AppointmentDate,
-            ts.StartTime
+        SELECT * FROM @TempExpiredHolds; -- DS hủy do sát giờ (<4h) chưa xác nhận
+        SELECT * FROM @TempNoShows;      -- DS bỏ hẹn (Đã xác nhận nhưng không đến)
+        
+        SELECT a.AppointmentId, p.FullName AS PatientName, p.Email, ts.[Date] AS AppointmentDate, ts.StartTime
         FROM Appointment a
         INNER JOIN Patient p ON a.PatientId = p.PatientId  
         INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
@@ -1374,8 +1380,7 @@ BEGIN
         COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
-        IF @@TRANCOUNT > 0
-            ROLLBACK TRANSACTION;
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
         THROW;
     END CATCH
 END

@@ -78,7 +78,8 @@ INSERT INTO Status (StatusId, StatusName) VALUES
 ('S-03', N'Đã khám'),
 ('S-04', N'Hoàn tất'),
 ('S-05', N'Đã hủy'),
-('S-06', N'Bỏ hẹn');
+('S-06', N'Bỏ hẹn'),
+('S-07',N'Hàng chờ')
 GO
 
 INSERT INTO dbo.Medicine (MedicineId, MedicineName, StockQuantity)

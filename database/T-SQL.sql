@@ -1318,5 +1318,52 @@ BEGIN
 END
 GO
 
+CREATE PROCEDURE sp_ProcessRemindersAndNoShows
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        DECLARE @CurrentDateTime DATETIME = GETDATE();
+
+        SELECT a.AppointmentId
+        INTO #TempNoShows
+        FROM Appointment a
+        INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        WHERE a.StatusId IN ('S-01', 'S-02')
+          AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.EndTime), CAST(ts.[Date] AS DATETIME)) < @CurrentDateTime;
+
+        UPDATE a
+        SET a.StatusId = 'S-06'
+        FROM Appointment a
+        INNER JOIN #TempNoShows t ON a.AppointmentId = t.AppointmentId;
+
+        SELECT * FROM #TempNoShows;
+
+        SELECT 
+            a.AppointmentId,
+            p.FullName AS PatientName, 
+            p.Email,                   
+            ts.[Date] AS AppointmentDate,
+            ts.StartTime
+        FROM Appointment a
+        INNER JOIN Patient p ON a.PatientId = p.PatientId  
+        INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        WHERE a.StatusId = 'S-02'
+          AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.StartTime), CAST(ts.[Date] AS DATETIME)) 
+              BETWEEN @CurrentDateTime AND DATEADD(hour, 24, @CurrentDateTime);
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO
+
 SELECT COUNT(*) AS Total_Stored_Procedures 
 FROM sys.procedures;

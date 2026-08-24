@@ -59,8 +59,7 @@ export default function Navbar() {
 
             {isDropdownOpen && (
               <div className="dropdown-menu show-menu">
-                
-                {(user.roleId === 'VT-02' || user.roleId === 'VT-01') && (
+                {user.roleId === 'VT-02' && (
                   <Link to="/register-schedule" className="dropdown-item">
                     Đăng ký lịch & chuyên khoa
                   </Link>

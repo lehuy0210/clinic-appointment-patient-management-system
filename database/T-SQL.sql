@@ -324,12 +324,25 @@ BEGIN
         BEGIN TRANSACTION;
 
         DECLARE @FinalDoctorId NVARCHAR(10) = @DoctorId;
+        DECLARE @ActualDoctorIdFromUser NVARCHAR(10);
 
-        IF @FinalDoctorId IS NULL AND @UserId IS NOT NULL
+        IF @UserId IS NOT NULL
         BEGIN
-            SELECT @FinalDoctorId = DoctorId 
+            SELECT @ActualDoctorIdFromUser = DoctorId 
             FROM Doctor WITH (UPDLOCK, HOLDLOCK)
             WHERE Id = @UserId;
+        END
+
+        IF @UserId IS NOT NULL AND @ActualDoctorIdFromUser IS NOT NULL
+        BEGIN
+            IF @FinalDoctorId IS NOT NULL AND @FinalDoctorId <> @ActualDoctorIdFromUser
+            BEGIN
+                ROLLBACK TRANSACTION;
+                THROW 50004, 'UNAUTHORIZED: Bạn không có quyền sửa lịch làm việc của bác sĩ khác!', 1;
+                RETURN;
+            END
+            
+            SET @FinalDoctorId = @ActualDoctorIdFromUser;
         END
         ELSE IF @FinalDoctorId IS NOT NULL
         BEGIN

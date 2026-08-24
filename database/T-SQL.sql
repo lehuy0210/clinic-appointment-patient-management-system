@@ -452,7 +452,7 @@ CREATE PROCEDURE sp_BookingAppointment
     @DateOfBirth DATE = NULL,         
     @Address NVARCHAR(100) = NULL,   
     @TimeSlotId NVARCHAR(10),
-    @StatusId NVARCHAR(10),               
+    @StatusId NVARCHAR(10),                
     @MedicalHistory NVARCHAR(100) = NULL,
     @GuestPasswordHash NVARCHAR(100) = NULL
 AS
@@ -512,18 +512,30 @@ BEGIN
             END
         END
 
-        UPDATE TimeSlot
-        SET BookedSlots = BookedSlots + 1
-        WHERE TimeSlotId = @TimeSlotId 
-          AND BookedSlots < MaxSlots;
+        DECLARE @CurrentBooked INT;
+        DECLARE @MaxSlots INT;
 
-        IF @@ROWCOUNT = 0
+        SELECT @CurrentBooked = BookedSlots, @MaxSlots = MaxSlots
+        FROM TimeSlot WITH (UPDLOCK, HOLDLOCK)
+        WHERE TimeSlotId = @TimeSlotId;
+
+        DECLARE @FinalStatusId NVARCHAR(10) = @StatusId;
+        DECLARE @IsWaitlist BIT = 0;
+
+        IF @CurrentBooked >= @MaxSlots
         BEGIN
-            THROW 50002, 'FULL_SLOT: Khung gio da day', 1;
+            SET @FinalStatusId = 'S-07';
+            SET @IsWaitlist = 1;
+        END
+        ELSE
+        BEGIN
+            UPDATE TimeSlot
+            SET BookedSlots = BookedSlots + 1
+            WHERE TimeSlotId = @TimeSlotId;
         END
 
         INSERT INTO Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
-        SELECT @AppointmentId, @TimeSlotId, @ResolvedPatientId, @StatusId
+        SELECT @AppointmentId, @TimeSlotId, @ResolvedPatientId, @FinalStatusId
         WHERE NOT EXISTS (
             SELECT 1 FROM Appointment 
             WHERE PatientId = @ResolvedPatientId AND TimeSlotId = @TimeSlotId
@@ -535,14 +547,15 @@ BEGIN
         END
 
         DECLARE @LogId NVARCHAR(10) = LEFT('LOG' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+        DECLARE @LogContent NVARCHAR(1000);
+
+        IF @IsWaitlist = 1
+            SET @LogContent = N'Bệnh nhân đã được xếp vào HÀNG CHỜ do khung giờ khám đã đầy (Mã lịch: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
+        ELSE
+            SET @LogContent = N'Bệnh nhân/Khách hàng đã đặt lịch khám thành công (Mã lịch khám: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
 
         INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
-        VALUES (
-            @LogId,
-            @LogUserId,
-            N'Bệnh nhân/Khách hàng đã đặt lịch khám thành công (Mã lịch khám: ' + @AppointmentId + N', Mã khung giờ: ' + @TimeSlotId + N')',
-            SYSDATETIME()
-        );
+        VALUES (@LogId, @LogUserId, @LogContent, SYSDATETIME());
 
         COMMIT TRANSACTION;
     END TRY

@@ -62,41 +62,17 @@ namespace Services.Appointments
                     "application/json"
                 );
 
-            var response = await _httpClient.PostAsync(requestUri, content);
-
-            if (!response.IsSuccessStatusCode)
+            try
             {
-                    string errorDetails = await response.Content.ReadAsStringAsync();
-                    throw new Exception($"NODE_WORKER_ERROR (Status {response.StatusCode}): {errorDetails}");
+                var response = await _httpClient.PostAsync(requestUri, content);
             }
-            
-
-            var db = _redis.GetDatabase();
-            string resultKey = $"job-result:{jobId}";
-
-            int maxAttempts = 50;
-            int delayMs = 100;
-
-            for (int i = 0; i < maxAttempts; i++)
+            catch (HttpRequestException)
             {
-                if (await db.KeyExistsAsync(resultKey))
-                {
-                    string? status = (string?)await db.HashGetAsync(resultKey, "status");
-                    string? message = (string?)await db.HashGetAsync(resultKey, "message");
-
-                    if (status == "SUCCESS")
-                    {
-                        return appointmentId;
-                    }
-                    else
-                    {
-                        throw new InvalidOperationException($"DATABASE_ERROR: {message}");
-                    }
-                }
-                await Task.Delay(delayMs);
+                throw new InvalidOperationException("Hệ thống đặt lịch tạm thời gián đoạn. Vui lòng thử lại sau ít phút.");
             }
 
-            throw new InvalidOperationException("TIME_OUT: Hệ thống đang bận, vui lòng thử lại sau.");
+
+            return appointmentId;
         }
     }
 }

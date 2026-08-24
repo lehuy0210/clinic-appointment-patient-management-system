@@ -1328,9 +1328,25 @@ BEGIN
 
         DECLARE @CurrentDateTime DATETIME = GETDATE();
 
-        SELECT a.AppointmentId
-        INTO #TempNoShows
+        DECLARE @TempNoShows TABLE (
+            AppointmentId NVARCHAR(10),
+            PatientName NVARCHAR(100),
+            Email NVARCHAR(100),
+            AppointmentDate DATE,
+            StartTime TIME,
+            EndTime TIME
+        );
+
+        INSERT INTO @TempNoShows (AppointmentId, PatientName, Email, AppointmentDate, StartTime, EndTime)
+        SELECT 
+            a.AppointmentId,
+            p.FullName,
+            p.Email,
+            ts.[Date],
+            ts.StartTime,
+            ts.EndTime
         FROM Appointment a
+        INNER JOIN Patient p ON a.PatientId = p.PatientId
         INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
         WHERE a.StatusId IN ('S-01', 'S-02')
           AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.EndTime), CAST(ts.[Date] AS DATETIME)) < @CurrentDateTime;
@@ -1338,9 +1354,9 @@ BEGIN
         UPDATE a
         SET a.StatusId = 'S-06'
         FROM Appointment a
-        INNER JOIN #TempNoShows t ON a.AppointmentId = t.AppointmentId;
+        INNER JOIN @TempNoShows t ON a.AppointmentId = t.AppointmentId;
 
-        SELECT * FROM #TempNoShows;
+        SELECT * FROM @TempNoShows;
 
         SELECT 
             a.AppointmentId,

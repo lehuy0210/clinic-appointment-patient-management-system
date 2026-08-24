@@ -59,6 +59,7 @@ namespace API.Controllers
             if (User.IsInRole("VT-02"))
             {
                 targetUserId = currentUserId;
+                targetDoctorId = null;
             }
             else
             {

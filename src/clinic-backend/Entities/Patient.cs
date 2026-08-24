@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Entities
 {
     [Index(nameof(Email), IsUnique = true)]
+    [Index(nameof(PhoneNumber), IsUnique = true)]
     public class Patient
     {
         [Key]

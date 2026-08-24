@@ -11,7 +11,7 @@ namespace Api.Controllers
 {
     [Authorize]
     [ApiController]
-    [Route("api/v1/[controller]")]
+    [Route("api/v1/appointments")]
     public class AppointmentController : ControllerBase
     {
         private readonly BookingAppointmentService _bookingAppointmentService;
@@ -40,6 +40,37 @@ namespace Api.Controllers
                 currentUserId = parsedId;
             }
 
+            if (!ModelState.IsValid)
+            {
+                var fieldOrder = new[] { "fullName", "phoneNumber", "email", "gender", "dateOfBirth", "address", "timeSlotId" };
+
+                string? firstErrorMessage = null;
+
+                foreach (var field in fieldOrder)
+                {
+                    if (ModelState.TryGetValue(field, out var entry) && entry?.Errors?.Count > 0)
+                    {
+                        firstErrorMessage = entry.Errors[0].ErrorMessage;
+                        break;
+                    }
+                }
+
+                firstErrorMessage ??= ModelState.Values
+                    .Where(v => v?.Errors?.Count > 0)
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .FirstOrDefault() ?? "Dữ liệu không hợp lệ.";
+
+                return BadRequest(new ErrorResponse
+                {
+                    Error = new ErrorDetailInfo
+                    {
+                        Code = "VALIDATION_ERROR",
+                        Message = firstErrorMessage
+                    }
+                });
+            }
+
             var appointmentId = await _bookingAppointmentService.EnqueueOrExecuteBooking(currentUserId, request);
 
             var successResponse = new SuccessResponse
@@ -65,7 +96,11 @@ namespace Api.Controllers
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            int currentUserId = Convert.ToInt32(userIdClaim);
+            int currentUserId = 0;
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            {
+                currentUserId = parsedId;
+            }
 
             await _serviceCancelAppointment.CancelAppointment(request, currentUserId);
 
@@ -158,8 +193,8 @@ namespace Api.Controllers
         }
 
         [Authorize(Roles = "VT-04")]
-        [HttpGet]
-        public async Task<IActionResult> GetPatientAppointment()
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetPatientAppointment(string id)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             int currentUserId = 0;
@@ -169,7 +204,7 @@ namespace Api.Controllers
                 currentUserId = parsedId;
             }
 
-            var appointment = await _serviceGetPatientAppointment.GetPatientAppointment(currentUserId);
+            var appointment = await _serviceGetPatientAppointment.GetPatientAppointment(id,currentUserId);
 
             var successResponse = new SuccessResponse
             {
@@ -182,6 +217,10 @@ namespace Api.Controllers
                         new SuccessDetail
                         {
                             Field = "Id", Issue = currentUserId.ToString()
+                        },
+                        new SuccessDetail
+                        {
+                            Field = "AppointmentId", Issue = id
                         }
                     }
                 },
@@ -189,6 +228,57 @@ namespace Api.Controllers
             };
             return StatusCode(200, successResponse);
 
+        }
+
+        [Authorize(Roles = "VT-04")]
+        [HttpGet]
+        public async Task<IActionResult> GetAllPatientAppointments()
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int currentUserId = 0;
+
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            {
+                currentUserId = parsedId;
+            }
+
+            var appointments = await _serviceGetPatientAppointment.GetAllPatientAppointments(currentUserId);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_ALL_APPOINTMENTS_SUCCESS",
+                    Message = "Lấy danh sách lịch khám thành công",
+                    Details = new List<SuccessDetail>
+                    {
+                         new SuccessDetail { Field = "UserId", Issue = currentUserId.ToString() }
+                    }
+                },
+                DataReponse = appointments
+            };
+
+            return StatusCode(200, successResponse);
+        }
+
+        [Authorize(Roles = "VT-02,VT-03")]
+        [HttpGet("all")]
+        public async Task<IActionResult> GetAllAppointments()
+        {
+            var appointments = await _serviceGetPatientAppointment.GetAllAppointments();
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_ALL_APPOINTMENTS_SUCCESS",
+                    Message = "Lấy toàn bộ danh sách lịch khám thành công",
+                    Details = new List<SuccessDetail>()
+                },
+                DataReponse = appointments
+            };
+
+            return StatusCode(200, successResponse);
         }
     }
 }

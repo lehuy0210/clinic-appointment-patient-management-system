@@ -2,6 +2,10 @@
   "name": "clinic-worker",
   "version": "1.0.0",
   "main": "index.js",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
   "scripts": {
     "start": "node dist/main.js",
     "build": "echo 'No build required'",
@@ -12,14 +16,13 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Clinic booking queue worker and internal API",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "bullmq": "^6.0.9",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "ioredis": "^6.0.0",
-    "msnodesqlv8": "^5.2.3",
     "mssql": "^12.7.0",
     "winston": "^3.19.0"
   },

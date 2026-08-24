@@ -57,15 +57,15 @@ namespace API.Middlewares
                     errorCode = DTO_ErrorCode.User_Already_Exists.ToString();
                     message = GetEnumDescription(DTO_ErrorCode.User_Already_Exists);
                 }
-                else if (sqlEx.Number == 50001 || errorCodeFromSql == 50001) 
+                else if (sqlEx.Number == 50001 || errorCodeFromSql == 50001)
                 {
                     statusCode = 409;
                     errorCode = "SHIFT_OVERLAP";
                     message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
                 }
-                else if (sqlEx.Number == 50002 || errorCodeFromSql == 50002) 
+                else if (sqlEx.Number == 50002 || errorCodeFromSql == 50002)
                 {
-                    statusCode = 409; 
+                    statusCode = 409;
                     errorCode = "FULL_SLOT";
                     message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
                 }
@@ -77,9 +77,21 @@ namespace API.Middlewares
                 }
                 else if (sqlEx.Message.Contains("INVALID_STATUS:"))
                 {
-                    statusCode = 422; 
+                    statusCode = 422;
                     errorCode = "INVALID_STATUS";
                     message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (errorCodeFromSql == (int)DTO_ErrorCode.Email_Already_Exists)
+                {
+                    statusCode = 409;
+                    errorCode = DTO_ErrorCode.Email_Already_Exists.ToString();
+                    message = GetEnumDescription(DTO_ErrorCode.Email_Already_Exists);
+                }
+                else if (errorCodeFromSql == (int)DTO_ErrorCode.Phone_Already_Exists)
+                {
+                    statusCode = 409;
+                    errorCode = DTO_ErrorCode.Phone_Already_Exists.ToString();
+                    message = GetEnumDescription(DTO_ErrorCode.Phone_Already_Exists);
                 }
                 else
                 {

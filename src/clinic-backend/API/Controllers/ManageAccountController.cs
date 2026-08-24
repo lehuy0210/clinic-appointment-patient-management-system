@@ -42,5 +42,25 @@ namespace API.Controllers
 
             return StatusCode(201, successResponse);
         }
+
+        [Authorize(Roles = "VT-01")]
+        [HttpGet]
+        public async Task<IActionResult> GetUsersIsActiveList()
+        {
+            var users = await _accountManagementService.GetUsersIsActiveListAsync();
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "GET_ACTIVE_USERS_SUCCESS",
+                    Message = "Lấy danh sách tài khoản đang hoạt động thành công.",
+                    Details = new List<SuccessDetail>()
+                },
+                DataReponse = users
+            };
+
+            return StatusCode(200, successResponse);
+        }
     }
 }

@@ -1,0 +1,175 @@
+@url = http://localhost:5285/api/v1/users
+
+### =========================================================
+### [TC-REGISTER-001] Luồng chính: Đăng ký thành công
+### Method: POST | Expected HTTP Code: 201 Created
+### Require: code (REGISTER_SUCCESS), message, details (username)
+### =========================================================
+POST {{url}}/register
+Content-Type: application/json
+
+{
+  "username": "nguyenvanp",
+  "password": "123456"
+}
+
+### =========================================================
+### [TC-REGISTER-002] Luồng ngoại lệ 1: Username rỗng
+### Method: POST | Expected HTTP Code: 400 Bad Request
+### Require: code (BAD_REQUEST), message (Tên tài khoản không được để trống)
+### =========================================================
+POST {{url}}/register
+Content-Type: application/json
+
+{
+  "username": "",
+  "password": "123456"
+}
+
+### =========================================================
+### [TC-REGISTER-003] Luồng ngoại lệ 1: Password rỗng
+### Method: POST | Expected HTTP Code: 400 Bad Request
+### Require: code (BAD_REQUEST), message (Mật khẩu không được để trống)
+### =========================================================
+POST {{url}}/register
+Content-Type: application/json
+
+{
+  "username": "nguyenvanp",
+  "password": ""
+}
+
+### =========================================================
+### [TC-REGISTER-004] Luồng ngoại lệ 2: Trùng tên tài khoản
+### Method: POST | Expected HTTP Code: 409 Conflict
+### Require: code (User_Already_Exists), message (Tài khoản đã tồn tại)
+### Note: Chạy TC-REGISTER-001 trước để tạo dữ liệu, sau đó chạy TC này.
+### =========================================================
+POST {{url}}/register
+Content-Type: application/json
+
+{
+  "username": "nguyenvanp",
+  "password": "123456"
+}
+
+### =========================================================
+### [TC-LOGIN-001] Luồng chính: Đăng nhập thành công
+### Method: POST
+### URL: /api/auth/login
+### Header: Content-Type: application/json
+### Body gửi đi: {"username": "doctora", "password": "123456"}
+### HTTP code mong đợi: 200 OK
+### Các trường bắt buộc có trong phản hồi: code (LOGIN_SUCCESS), message, details (chứa id, username, roleId)
+### Ghi chú thêm: API sẽ tự động set cookie "access_token" sau khi chạy thành công.
+### =========================================================
+POST {{url}}/login
+Content-Type: application/json
+
+{
+  "username": "doctora",
+  "password": "123456"
+}
+
+
+### =========================================================
+### [TC-LOGIN-002] Luồng ngoại lệ 1: Sai thông tin (Sai mật khẩu)
+### Method: POST
+### URL: /api/auth/login
+### Header: Content-Type: application/json
+### Body gửi đi: {"username": "doctora", "password": "456789"}
+### HTTP code mong đợi: 400 Bad Request
+### Các trường bắt buộc có trong phản hồi: code (BAD_REQUEST), message (Mật khẩu không chính xác), details
+### =========================================================
+POST {{url}}/login
+Content-Type: application/json
+
+{
+  "username": "doctora",
+  "password": "456789"
+}
+### ---------------------------------------------------------
+### 1. (Tiền điều kiện) Đăng nhập bằng tài khoản Admin
+### Mục tiêu: Gọi API này để sinh ra Cookie access_token cho các thao tác bên dưới
+# @name loginAdmin
+### ---------------------------------------------------------
+POST {{url}}/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+
+### ---------------------------------------------------------
+### 2. [TC-UPDATEPASSWORD-001] Luồng chính: Đổi mật khẩu thành công
+### Method: PATCH | URL: /api/auth/password
+### Header: Content-Type: application/json, Cookie (Tự động lấy từ loginAdmin)
+### Body gửi đi: {"id": 15, "password": "789123"}
+### HTTP code mong đợi: 200 OK
+### Các trường bắt buộc có trong phản hồi: code (UPDATE_PASSWORD_SUCCESS), message, details (chứa id, username)
+### Ghi chú: Đã điều chỉnh code trả về là UPDATE_PASSWORD_SUCCESS khớp với code C#, thay vì LOGIN_SUCCESS như file thiết kế.
+### ---------------------------------------------------------
+PATCH {{url}}/password
+Content-Type: application/json
+Cookie: {{loginAdmin.response.headers.Set-Cookie}}
+
+{
+  "id": 15,
+  "NewPassword": "789123"
+}
+
+
+### ---------------------------------------------------------
+### 3. [TC-UPDATEPASSWORD-002] Luồng ngoại lệ: Thiếu thông tin mật khẩu mới
+### Method: PATCH | URL: /api/auth/password
+### Header: Content-Type: application/json, Cookie (Tự động lấy từ loginAdmin)
+### Body gửi đi: {"id": 15, "password": ""}
+### HTTP code mong đợi: 400 Bad Request
+### Các trường bắt buộc có trong phản hồi: code (BAD_REQUEST), message, details
+### ---------------------------------------------------------
+PATCH {{url}}/password
+Content-Type: application/json
+Cookie: {{loginAdmin.response.headers.Set-Cookie}}
+
+{
+  "id": 15,
+  "password": ""
+}
+
+
+### ---------------------------------------------------------
+### 4. [TC-DELETEACCOUNT-001] Luồng chính: Xóa tài khoản thành công
+### Method: DELETE | URL: /api/auth
+### Header: Content-Type: application/json, Cookie (Tự động lấy từ loginAdmin)
+### Body gửi đi: {"id": 8, "isActive": false}
+### HTTP code mong đợi: 204 No Content
+### Các trường bắt buộc có trong phản hồi: Không có body
+### ---------------------------------------------------------
+DELETE {{url}}
+Content-Type: application/json
+Cookie: {{loginAdmin.response.headers.Set-Cookie}}
+
+{
+  "id": 8,
+  "isActive": false
+}
+
+
+### ---------------------------------------------------------
+### 5. [TC-DELETEACCOUNT-002] Luồng ngoại lệ: Không tìm thấy id tài khoản
+### Method: DELETE | URL: /api/auth
+### Header: Content-Type: application/json, Cookie (Tự động lấy từ loginAdmin)
+### Body gửi đi: {"id": 16, "isActive": false}
+### HTTP code mong đợi: 404 Not Found
+### Các trường bắt buộc có trong phản hồi: code (Account_Not_Found), message, details
+### ---------------------------------------------------------
+DELETE {{url}}
+Content-Type: application/json
+Cookie: {{loginAdmin.response.headers.Set-Cookie}}
+
+{
+  "id": 16,
+  "isActive": false
+}

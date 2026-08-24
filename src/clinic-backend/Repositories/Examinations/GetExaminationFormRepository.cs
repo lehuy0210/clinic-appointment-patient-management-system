@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -65,6 +66,99 @@ namespace Repositories.Examinations
                 }
             }
             return data;
+        }
+
+        public async Task<List<DTO_ExaminationFormListItemResponse>> GetAllExaminationForms(int userId, string roleId)
+        {
+            string nameProc = "sp_GetAllExaminationForms";
+            var list = new List<DTO_ExaminationFormListItemResponse>();
+
+            using (var conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(nameProc, conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                cmd.Parameters.Add("@RoleId", SqlDbType.NVarChar).Value = roleId;
+
+                await conn.OpenAsync();
+
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        list.Add(new DTO_ExaminationFormListItemResponse
+                        {
+                            FormId = reader["FormId"]?.ToString() ?? "",
+                            FullName = reader["FullName"]?.ToString() ?? "",
+                            DoctorName = reader["DoctorName"]?.ToString() ?? "",
+
+                            ExaminationDate = reader["ExaminationDate"] != DBNull.Value
+                                ? Convert.ToDateTime(reader["ExaminationDate"])
+                                : (DateTime?)null,
+
+                            Status = reader["Status"]?.ToString() ?? "Hoàn thành"
+                        });
+                    }
+                }
+            }
+            return list;
+        }
+
+        public async Task<IEnumerable<DTO_HistoryExaminationFormList>> GetHistoryByAppointmentId(string appointmentId)
+        {
+            var examDictionary = new Dictionary<string, DTO_HistoryExaminationFormList>();
+
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+
+                using (var command = new SqlCommand("sp_GetExaminationDetailsByAppointmentId", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@AppointmentId", appointmentId);
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            string formId = reader["FormId"].ToString() ?? string.Empty;
+
+                            if (!examDictionary.TryGetValue(formId, out var currentExam))
+                            {
+                                currentExam = new DTO_HistoryExaminationFormList
+                                {
+                                    FormId = formId,
+                                    AppointmentId = reader["AppointmentId"].ToString() ?? string.Empty,
+                                    ExaminationDate = reader["ExaminationDate"] != DBNull.Value
+                                        ? Convert.ToDateTime(reader["ExaminationDate"]).ToString("dd/MM/yyyy")
+                                        : string.Empty,
+
+                                    Diagnosis = reader["Diagnosis"] != DBNull.Value ? reader["Diagnosis"].ToString() ?? string.Empty : string.Empty,
+                                    LabTestRequest = reader["LabTestRequest"] != DBNull.Value ? reader["LabTestRequest"].ToString() ?? string.Empty : string.Empty,
+                                    LabTestResult = reader["LabTestResult"] != DBNull.Value ? reader["LabTestResult"].ToString() ?? string.Empty : string.Empty,
+                                    Medicines = new List<DTO_MedicineDetail>()
+                                };
+                                examDictionary.Add(formId, currentExam);
+                            }
+
+                            if (reader["MedicineName"] != DBNull.Value)
+                            {
+                                var medicine = new DTO_MedicineDetail
+                                {
+                                    MedicineName = reader["MedicineName"].ToString() ?? string.Empty,
+                                    Dosage = reader["Dosage"] != DBNull.Value ? reader["Dosage"].ToString() ?? string.Empty : string.Empty,
+                                    PrescribedQuantity = reader["PrescribedQuantity"] != DBNull.Value ? Convert.ToInt32(reader["PrescribedQuantity"]) : 0
+                                };
+
+                                currentExam.Medicines.Add(medicine);
+                            }
+                        }
+                    }
+                }
+            }
+
+            return examDictionary.Values;
         }
     }
 }

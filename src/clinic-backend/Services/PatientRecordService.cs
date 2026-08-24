@@ -32,6 +32,11 @@ namespace Services
         {
             var entity = await _patientRecordRepository.GetPatientRecordAsync(userId);
 
+            if (entity == null)
+            {
+                throw new Exception("NOT_FOUND: Không tìm thấy hồ sơ.");
+            }
+
             DateTime utcDate = DateTime.SpecifyKind(entity.CreatedDate, DateTimeKind.Utc);
             TimeSpan vnOffset = TimeSpan.FromHours(7);
 

@@ -40,28 +40,29 @@ VALUES
     (N'CK-30', N'Y học thể thao');
 GO
 -- 1. Admin
-INSERT INTO [User](Username, Password, RoleId)
-VALUES(N'admin', N'$2a$11$D8QPwm7JsIWcJ8WS5WzcPeBstJCIBKahNvzZm5Mx2D011FB8QX8ci', 1);
+INSERT INTO [User](Username, Password, RoleId,IsActive)
+VALUES(N'admin', N'$2a$11$D8QPwm7JsIWcJ8WS5WzcPeBstJCIBKahNvzZm5Mx2D011FB8QX8ci',N'VT-01',1);
 INSERT INTO Admin (AdminId, AdminName, Id)
 VALUES (N'AD-1', N'admin', SCOPE_IDENTITY());
 GO
 
 -- 2. Doctor (Bác sĩ)
-INSERT INTO [User](Username, Password, RoleId)
-VALUES(N'bacsi', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', 2);
+INSERT INTO [User](Username, Password, RoleId,IsActive)
+VALUES(N'doctor', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6',N'VT-02', 1);
 INSERT INTO Doctor(DoctorId, DoctorName, Id)
 VALUES(N'BS-1', N'bacsi', SCOPE_IDENTITY());
 GO
 
 -- 3. Receptionist (Lễ tân)
-INSERT INTO [User](Username, Password, RoleId)
-VALUES(N'letan', N'$2a$11$nq7IVWiNp8gcqa31VOgmIOaN8UL7SZ3BoIDHP.fmwYJoSXckh1Gcy', 3);
-INSERT INTO RecepReceptionist(ReceptionistId, ReceptionistName, Id)
+INSERT INTO [User](Username, Password, RoleId,IsActive)
+VALUES(N'letan', N'$2a$11$nq7IVWiNp8gcqa31VOgmIOaN8UL7SZ3BoIDHP.fmwYJoSXckh1Gcy',N'VT-03', 1);
+INSERT INTO Receptionist(ReceptionistId, ReceptionistName, Id)
 VALUES (N'LT-1', N'letan', SCOPE_IDENTITY());
 GO
 
 -- 4. Patient (Bệnh nhân)
-INSERT INTO [User](Username, Password, RoleId) VALUES(N'nguyenvana', N'$2a$11$VnvGnm9.gm28mg2ediLgmut.gjBXi/whGoQQvz.rCnC0x6QMhr5VW', 4);
+INSERT INTO [User](Username, Password, RoleId,IsActive) 
+VALUES(N'nguyenvana', N'$2a$11$VnvGnm9.gm28mg2ediLgmut.gjBXi/whGoQQvz.rCnC0x6QMhr5VW',N'VT-04',1);
 INSERT INTO Patient(PatientId, FullName, Email, PhoneNumber, MedicalHistory, Gender, Address, DateOfBirth, Allergies, Id)
 VALUES(N'BN-1', N'Nguyen Van A', N'nguyenvana@gmail.com', N'0901111111', N'Khoe manh', N'Nam', N'TP. Hồ Chí Minh', '2000-01-01', N'Khong', SCOPE_IDENTITY());
 
@@ -167,15 +168,74 @@ GO
 
 INSERT INTO TimeSlot(TimeSlotId, DoctorId, StartTime, EndTime, MaxSlots, BookedSlots, Date)
 VALUES
--- Ca khám ngày 15/08/2026
-(N'TS-01', N'BS-1', '07:30:00', '09:30:00', 10, 3, '2026-08-15'),
-(N'TS-02', N'BS-1', '09:30:00', '11:30:00', 10, 10, '2026-08-15'), 
-(N'TS-03', N'BS-1', '13:30:00', '15:30:00', 10, 5, '2026-08-15'),
-(N'TS-04', N'BS-1', '15:30:00', '17:30:00', 10, 2, '2026-08-15'),
+-- Tuần 24/08
+(N'TS-01', N'BS-1', '07:30:00', '09:30:00', 10, 0, '2026-08-24'), -- Ngày 24/08
+(N'TS-02', N'BS-1', '09:30:00', '11:30:00', 10, 0, '2026-08-27'), -- Ngày 27/08
+(N'TS-03', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-08-30'), -- Ngày 30/08
 
--- Ca khám ngày 16/08/2026
-(N'TS-05', N'BS-1', '07:30:00', '09:30:00', 10, 1, '2026-08-16'),
-(N'TS-06', N'BS-1', '09:30:00', '11:30:00', 10, 0, '2026-08-16'),
-(N'TS-07', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-08-16'),
-(N'TS-08', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-08-16');
+-- Tuần 31/08
+(N'TS-04', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-09-02'), -- Ngày 02/09
+(N'TS-05', N'BS-1', '07:30:00', '09:30:00', 10, 0, '2026-09-05'), -- Ngày 05/09
+
+-- Các tuần tiếp theo trong tháng 9
+(N'TS-06', N'BS-1', '09:30:00', '11:30:00', 10, 0, '2026-09-08'), -- Ngày 08/09
+(N'TS-07', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-09-11'), -- Ngày 11/09
+(N'TS-08', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-09-14'), -- Ngày 14/09
+(N'TS-09', N'BS-1', '07:30:00', '09:30:00', 10, 0, '2026-09-17'), -- Ngày 17/09
+(N'TS-10', N'BS-1', '09:30:00', '11:30:00', 10, 0, '2026-09-20'), -- Ngày 20/09
+(N'TS-11', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-09-23'), -- Ngày 23/09
+(N'TS-12', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-09-26'), -- Ngày 26/09
+(N'TS-13', N'BS-1', '07:30:00', '09:30:00', 10, 0, '2026-09-29'), -- Ngày 29/09
+
+-- Sang đầu tháng 10
+(N'TS-14', N'BS-1', '09:30:00', '11:30:00', 10, 0, '2026-10-02'), -- Ngày 02/10
+(N'TS-15', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-10-05'), -- Ngày 05/10
+(N'TS-16', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-10-08'); -- Ngày 08/10
+GO
+GO
+-- 1. Thêm lịch hẹn (Appointment)
+-- Bệnh nhân BN-1 khám ca TS-01 (Đã hoàn tất khám - Trạng thái S-04)
+INSERT INTO dbo.Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
+VALUES 
+(N'APT-01', N'TS-01', N'BN-1', N'S-04'), -- S-04: Hoàn tất (Đã khám xong và có đơn thuốc, khớp với Data bên dưới)
+(N'APT-02', N'TS-02', N'BN-1', N'S-01'), -- S-01: Chờ xác nhận (Bệnh nhân mới đặt, lễ tân chưa duyệt)
+(N'APT-03', N'TS-03', N'BN-1', N'S-02'), -- S-02: Đã xác nhận (Lễ tân đã duyệt, chờ đến giờ khám)
+(N'APT-04', N'TS-04', N'BN-1', N'S-03'), -- S-03: Đã khám (Bác sĩ khám xong nhưng chưa hoàn tất thủ tục/thanh toán)
+(N'APT-05', N'TS-05', N'BN-1', N'S-05'), -- S-05: Đã hủy (Bệnh nhân hoặc phòng khám hủy hẹn)
+(N'APT-06', N'TS-06', N'BN-1', N'S-06'); -- S-06: Bỏ hẹn (Bệnh nhân không đến khám)
+GO
+
+-- 2. Thêm phiếu khám bệnh (ExaminationForm)
+-- Bác sĩ tim mạch ghi nhận chẩn đoán cho lịch hẹn APT-01
+INSERT INTO dbo.ExaminationForm (FormId, AppointmentId, Diagnosis, LabTestRequest, LabTestResult)
+VALUES 
+(N'EXM-01', N'APT-01', N'Tăng huyết áp vô căn, mỡ máu cao', N'Đo điện tâm đồ (ECG), Xét nghiệm sinh hóa máu', N'Cholesterol cao, ECG bình thường');
+GO
+
+-- 3. Thêm đơn thuốc (Prescription)
+-- Cấp đơn thuốc cho phiếu khám EXM-01
+INSERT INTO dbo.Prescription (PrescriptionId, FormId, PrescribedDate)
+VALUES 
+(N'PRE-01', N'EXM-01', GETDATE());
+GO
+
+-- 4. Thêm chi tiết đơn thuốc (PrescriptionDetail)
+-- Kê thuốc Tim mạch (MED001, MED003) lấy từ danh mục của bạn
+INSERT INTO dbo.PrescriptionDetail (PrescriptionId, MedicineId, Dosage, PrescribedQuantity)
+VALUES 
+(N'PRE-01', N'MED001', N'Uống 1 viên vào buổi sáng sau khi ăn', 30),
+(N'PRE-01', N'MED003', N'Uống 1 viên vào buổi tối sau khi ăn', 30);
+GO
+
+-- 5. Cập nhật lại tồn kho thuốc (Trừ đi số lượng đã kê)
+UPDATE dbo.Medicine SET StockQuantity = StockQuantity - 30 WHERE MedicineId = N'MED001';
+UPDATE dbo.Medicine SET StockQuantity = StockQuantity - 30 WHERE MedicineId = N'MED003';
+GO
+
+-- 6. Thêm nhật ký hệ thống (SystemLog)
+-- Ghi nhận thao tác của Bác sĩ (Id = 2)
+INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
+VALUES 
+(N'LOG-01', 2, N'Bác sĩ BS-1 đã hoàn tất khám cho bệnh nhân BN-1 (Mã lịch: APT-01)', GETDATE()),
+(N'LOG-02', 2, N'Hệ thống ghi nhận đơn thuốc PRE-01 được xuất cho phiếu khám EXM-01', GETDATE());
 GO

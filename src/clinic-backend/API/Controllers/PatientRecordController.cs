@@ -73,33 +73,10 @@ namespace API.Controllers
         }
 
         [Authorize(Roles = "VT-03, VT-04")]
-        [HttpPost]
-        public async Task<IActionResult> CreatePatientRecord([FromBody] DTO_CreatePatientRecordRequest request)
-        {
-            int? Id = await _patientRecordService.CreatePatientRecord(request);
-
-            var successResponse = new SuccessResponse
-            {
-                Success = new SuccessDetailInfo
-                {
-                    Code = "CREATE_RECORD_SUCCESS",
-                    Message = "Tạo hồ sơ khám thành công",
-                    Details = new List<SuccessDetail>
-                {
-                    new SuccessDetail { Field = "Id", Issue = Id.ToString() }
-                }
-                }
-            };
-
-            return StatusCode(201, successResponse);
-        }
-
-        [Authorize(Roles = "VT-03, VT-04")]
-        [HttpGet("{Id?}")]
-        public async Task<IActionResult> GetPatientRecord(int? Id)
+        [HttpPost("{Id?}")]
+        public async Task<IActionResult> CreatePatientRecord(int? Id, [FromBody] DTO_CreatePatientRecordRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
             int currentUserId = Convert.ToInt32(userIdClaim);
 
             int targetPatientId;
@@ -115,6 +92,54 @@ namespace API.Controllers
                     throw new ArgumentException("ID bệnh nhân không được để trống.");
                 }
                 targetPatientId = Id.Value;
+            }
+
+            request.Id = targetPatientId;
+
+            int? recordId = await _patientRecordService.CreatePatientRecord(request);
+
+            var successResponse = new SuccessResponse
+            {
+                Success = new SuccessDetailInfo
+                {
+                    Code = "CREATE_RECORD_SUCCESS",
+                    Message = "Tạo hồ sơ khám thành công",
+                    Details = new List<SuccessDetail>
+                {
+                    new SuccessDetail { Field = "Id", Issue = recordId.ToString() }
+                }
+                }
+            };
+
+            return StatusCode(201, successResponse);
+        }
+
+        [Authorize(Roles = "VT-03, VT-04")]
+        [HttpGet("{id?}")]
+        public async Task<IActionResult> GetPatientRecord(int? id)
+        {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            int currentUserId = Convert.ToInt32(userIdClaim);
+
+            int targetPatientId;
+
+            if (User.IsInRole("VT-04"))
+            {
+                if (id.HasValue && id.Value != currentUserId)
+                {
+                    throw new Exception("UNAUTHORIZED: Bạn không có quyền xem hồ sơ bệnh án của người khác!");
+                }
+
+                targetPatientId = currentUserId;
+            }
+            else
+            {
+                if (!id.HasValue)
+                {
+                    throw new ArgumentException("ID bệnh nhân không được để trống.");
+                }
+                targetPatientId = id.Value;
             }
 
             var response = await _patientRecordService.GetPatientRecord(targetPatientId);

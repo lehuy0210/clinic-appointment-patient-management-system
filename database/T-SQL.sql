@@ -72,6 +72,18 @@ BEGIN
 		RETURN;
 	END
 
+    IF EXISTS (SELECT 1 FROM Patient WHERE Email = @Email AND Id <> @Id)
+    BEGIN
+        THROW 51001, N'Email này đã được sử dụng bởi bệnh nhân khác. Vui lòng nhập email khác.', 1;
+        RETURN;
+    END
+
+    IF EXISTS (SELECT 1 FROM Patient WHERE PhoneNumber = @PhoneNumber AND Id <> @Id)
+    BEGIN
+        THROW 51002, N'Số điện thoại này đã được sử dụng bởi bệnh nhân khác. Vui lòng nhập số điện thoại khác.', 1;
+        RETURN;
+    END
+
     DECLARE @GeneratedPatientId NVARCHAR(10);
 	SET @GeneratedPatientId = 'BN-' + CAST(@Id AS NVARCHAR(10));
 
@@ -218,6 +230,7 @@ BEGIN
     COMMIT TRAN;
 END
 GO
+
 CREATE PROCEDURE sp_insertAccount
     @Username VARCHAR(50),
     @Password VARCHAR(255),
@@ -297,7 +310,7 @@ GO
 
 CREATE PROCEDURE sp_registerSchedule
     @DoctorId NVARCHAR(10) = NULL,  
-    @UserId INT = NULL,             
+    @UserId INT = NULL,                     
     @Date DATE,
     @DayOff NVARCHAR(500),
     @StartTime TIME(7),
@@ -311,12 +324,25 @@ BEGIN
         BEGIN TRANSACTION;
 
         DECLARE @FinalDoctorId NVARCHAR(10) = @DoctorId;
+        DECLARE @ActualDoctorIdFromUser NVARCHAR(10);
 
-        IF @FinalDoctorId IS NULL AND @UserId IS NOT NULL
+        IF @UserId IS NOT NULL
         BEGIN
-            SELECT @FinalDoctorId = DoctorId 
+            SELECT @ActualDoctorIdFromUser = DoctorId 
             FROM Doctor WITH (UPDLOCK, HOLDLOCK)
             WHERE Id = @UserId;
+        END
+
+        IF @UserId IS NOT NULL AND @ActualDoctorIdFromUser IS NOT NULL
+        BEGIN
+            IF @FinalDoctorId IS NOT NULL AND @FinalDoctorId <> @ActualDoctorIdFromUser
+            BEGIN
+                ROLLBACK TRANSACTION;
+                THROW 50004, 'UNAUTHORIZED: Bạn không có quyền sửa lịch làm việc của bác sĩ khác!', 1;
+                RETURN;
+            END
+            
+            SET @FinalDoctorId = @ActualDoctorIdFromUser;
         END
         ELSE IF @FinalDoctorId IS NOT NULL
         BEGIN
@@ -329,7 +355,7 @@ BEGIN
         IF @FinalDoctorId IS NULL
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50002, 'DOCTOR_NOT_FOUND: Không tìm thấy thông tin bác sĩ hợp lệ.', 1;
+            THROW 50002, 'DOCTOR_NOT_FOUND: Không tìm thấy thông tin bác sĩ hợp lệ hoặc bạn không có quyền thực hiện thao tác này.', 1;
             RETURN;
         END
 
@@ -351,6 +377,22 @@ BEGIN
         UPDATE Doctor
         SET DayOff = @DayOff
         WHERE DoctorId = @FinalDoctorId;
+
+        IF EXISTS (
+            SELECT 1 FROM TimeSlot WITH (UPDLOCK, HOLDLOCK)
+            WHERE DoctorId = @FinalDoctorId
+              AND Date = @Date
+              AND (
+                  (@StartTime >= StartTime AND @StartTime < EndTime) OR
+                  (@EndTime > StartTime AND @EndTime <= EndTime) OR
+                  (@StartTime <= StartTime AND @EndTime >= EndTime)
+              )
+        )
+        BEGIN
+            ROLLBACK TRANSACTION;
+            THROW 50003, 'TIMESLOT_CONFLICT: Khung giờ làm việc này đã được đăng ký trước đó trong ngày.', 1;
+            RETURN;
+        END
 
         DECLARE @Prefix NVARCHAR(20) = @FinalDoctorId + 'TS';
         DECLARE @PrefixLen INT = LEN(@Prefix);
@@ -374,6 +416,22 @@ BEGIN
             @Date
         );
 
+        DECLARE @LogId NVARCHAR(10) = LEFT('LOG' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+        
+        DECLARE @LogUserId INT = @UserId;
+        IF @LogUserId IS NULL
+        BEGIN
+            SELECT @LogUserId = Id FROM Doctor WHERE DoctorId = @FinalDoctorId;
+        END
+
+        INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
+        VALUES (
+            @LogId,
+            @LogUserId,
+            N'Bác sĩ đăng ký lịch làm việc thành công (Mã khung giờ: ' + @NewTimeSlotId + N' vào ngày ' + CONVERT(NVARCHAR(10), @Date, 120) + N')',
+            SYSDATETIME()
+        );
+
         COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
@@ -383,17 +441,18 @@ BEGIN
     END CATCH
 END
 GO
+
 CREATE PROCEDURE sp_BookingAppointment
     @AppointmentId NVARCHAR(10),
-    @Id INT = NULL,                  
-    @FullName NVARCHAR(50) = NULL,        
+    @Id INT = NULL,                    
+    @FullName NVARCHAR(50) = NULL,       
     @PhoneNumber NVARCHAR(15) = NULL,     
     @Email NVARCHAR(100) = NULL,         
-    @Gender NVARCHAR(10) = NULL,      
+    @Gender NVARCHAR(10) = NULL,     
     @DateOfBirth DATE = NULL,         
     @Address NVARCHAR(100) = NULL,   
     @TimeSlotId NVARCHAR(10),
-    @StatusId NVARCHAR(10),             
+    @StatusId NVARCHAR(10),               
     @MedicalHistory NVARCHAR(100) = NULL,
     @GuestPasswordHash NVARCHAR(100) = NULL
 AS
@@ -404,6 +463,7 @@ BEGIN
         BEGIN TRANSACTION;
 
         DECLARE @ResolvedPatientId NVARCHAR(20);
+        DECLARE @LogUserId INT = @Id;
         
         IF @Id IS NOT NULL AND @Id > 0
         BEGIN
@@ -420,15 +480,8 @@ BEGIN
                 THROW 50004, 'UNAUTHORIZED: Tai khoan da dang nhap nhung chua co ho so benh nhan (Patient).', 1;
             END
 
-            IF @PhoneNumber IS NULL OR LTRIM(RTRIM(@PhoneNumber)) = '' 
-               OR @FullName IS NULL OR LTRIM(RTRIM(@FullName)) = ''
-               OR @Email IS NULL OR LTRIM(RTRIM(@Email)) = ''
-            BEGIN
-                THROW 50003, 'MISSING_GUEST_INFO: Vui long cung cap Ho ten, SĐT va Email cho benh nhan dang ky nhanh.', 1;
-            END
-
             SELECT @ResolvedPatientId = PatientId 
-            FROM Patient 
+            FROM Patient WITH (UPDLOCK, HOLDLOCK)
             WHERE PhoneNumber = @PhoneNumber;
 
             IF @ResolvedPatientId IS NULL
@@ -441,8 +494,9 @@ BEGIN
                 
                 DECLARE @NewUserId INT = SCOPE_IDENTITY();
                 
-                DECLARE @NextPatientNum INT = 1;
+                SET @LogUserId = @NewUserId;
                 
+                DECLARE @NextPatientNum INT = 1;
                 SELECT @NextPatientNum = ISNULL(MAX(TRY_CAST(SUBSTRING(PatientId, 4, LEN(PatientId)) AS INT)), 0) + 1
                 FROM Patient WITH (UPDLOCK, HOLDLOCK) 
                 WHERE PatientId LIKE 'BN-%';
@@ -450,13 +504,12 @@ BEGIN
                 SET @ResolvedPatientId = 'BN-' + CAST(@NextPatientNum AS VARCHAR(10));
                 
                 INSERT INTO Patient (PatientId, Id, FullName, PhoneNumber, Email, Gender, DateOfBirth, Address, MedicalHistory)
-                VALUES (@ResolvedPatientId, @NewUserId, @FullName, @PhoneNumber, @Email, @Gender, @DateOfBirth, @Address, @MedicalHistory);
+                VALUES (@ResolvedPatientId, @LogUserId, @FullName, @PhoneNumber, @Email, @Gender, @DateOfBirth, @Address, @MedicalHistory);
             END
-        END
-
-        IF EXISTS (SELECT 1 FROM Appointment WHERE PatientId = @ResolvedPatientId AND TimeSlotId = @TimeSlotId)
-        BEGIN
-            THROW 50001, 'SHIFT_OVERLAP: Benh nhan da dat lich trong khung gio nay.', 1;
+            ELSE
+            BEGIN
+                SELECT @LogUserId = Id FROM Patient WHERE PatientId = @ResolvedPatientId;
+            END
         END
 
         UPDATE TimeSlot
@@ -470,7 +523,26 @@ BEGIN
         END
 
         INSERT INTO Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
-        VALUES (@AppointmentId, @TimeSlotId, @ResolvedPatientId, @StatusId);
+        SELECT @AppointmentId, @TimeSlotId, @ResolvedPatientId, @StatusId
+        WHERE NOT EXISTS (
+            SELECT 1 FROM Appointment 
+            WHERE PatientId = @ResolvedPatientId AND TimeSlotId = @TimeSlotId
+        );
+
+        IF @@ROWCOUNT = 0
+        BEGIN
+            THROW 50001, 'SHIFT_OVERLAP: Benh nhan da dat lich trong khung gio nay.', 1;
+        END
+
+        DECLARE @LogId NVARCHAR(10) = LEFT('LOG' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+
+        INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
+        VALUES (
+            @LogId,
+            @LogUserId,
+            N'Bệnh nhân/Khách hàng đã đặt lịch khám thành công (Mã lịch khám: ' + @AppointmentId + N', Mã khung giờ: ' + @TimeSlotId + N')',
+            SYSDATETIME()
+        );
 
         COMMIT TRANSACTION;
     END TRY
@@ -479,8 +551,9 @@ BEGIN
             ROLLBACK TRANSACTION;
         THROW; 
     END CATCH
-END;
+END
 GO
+
 CREATE VIEW view_AppointmentInfo
 AS
 SELECT 
@@ -493,7 +566,6 @@ GO
 
 CREATE PROCEDURE sp_CancelAppointment
     @AppointmentId NVARCHAR(10),
-    @PatientId NVARCHAR(10),
     @TimeSlotId NVARCHAR(10),
     @Id INT, 
     @Content NVARCHAR(1000)
@@ -506,8 +578,7 @@ BEGIN
 
         UPDATE Appointment
         SET StatusId = 'S-05'
-        WHERE AppointmentId = @AppointmentId 
-          AND PatientId = @PatientId; 
+        WHERE AppointmentId = @AppointmentId; 
 
         UPDATE TimeSlot
         SET BookedSlots = BookedSlots - 1
@@ -605,6 +676,7 @@ BEGIN
     END CATCH
 END
 GO
+
 CREATE PROCEDURE sp_ConfirmAppointment
     @AppointmentId NVARCHAR(10),
     @NewStatusId NVARCHAR(10),
@@ -677,6 +749,7 @@ BEGIN
     END CATCH
 END
 GO
+
 CREATE PROCEDURE sp_CreateExaminationForm
     @AppointmentId NVARCHAR(10),
     @Diagnosis NVARCHAR(100),
@@ -730,40 +803,44 @@ BEGIN
     END CATCH
 END
 GO
+
 CREATE PROCEDURE sp_GetPatientAppointment
-    @UserId INT
+    @AppointmentId NVARCHAR(10), 
+    @UserId INT                  
 AS
 BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        DECLARE @CurrentPatientId NVARCHAR(10);
-        
-        SELECT @CurrentPatientId = LTRIM(RTRIM(PatientId)) 
-        FROM dbo.Patient 
-        WHERE Id = @UserId;
+        DECLARE @OwnerId INT;
 
-        IF @CurrentPatientId IS NULL
-            THROW 50000, 'UNAUTHORIZED_PATIENT: Tài khoản này chưa được liên kết với hồ sơ bệnh nhân.', 1;
+        SELECT @OwnerId = p.Id
+        FROM dbo.Appointment a
+        INNER JOIN dbo.Patient p ON a.PatientId = p.PatientId
+        WHERE a.AppointmentId = @AppointmentId;
+
+        IF @OwnerId IS NOT NULL AND @OwnerId <> @UserId
+        BEGIN
+            THROW 50001, 'UNAUTHORIZED: Bạn không có quyền xem chi tiết lịch khám của người khác!', 1;
+        END
 
         SELECT 
             a.AppointmentId,
-            ts.DoctorId,
+            d.DoctorName, 
             ts.[Date] AS AppointmentDate,
             ts.StartTime,
             ts.EndTime,
-            a.StatusId,
             s.StatusName
         FROM 
             dbo.Appointment a
         LEFT JOIN 
             dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
         LEFT JOIN 
+            dbo.Doctor d ON ts.DoctorId = d.DoctorId 
+        LEFT JOIN 
             dbo.Status s ON a.StatusId = s.StatusId
         WHERE 
-            a.PatientId = @CurrentPatientId
-        ORDER BY 
-            ts.[Date] DESC, ts.StartTime DESC;
+            a.AppointmentId = @AppointmentId; 
 
     END TRY
     BEGIN CATCH
@@ -771,6 +848,15 @@ BEGIN
     END CATCH
 END
 GO
+
+CREATE TYPE dbo.PrescriptionDetailType AS TABLE
+(
+    MedicineId NVARCHAR(10),     
+    Dosage NVARCHAR(255),        
+    PrescribedQuantity INT         
+)
+GO
+
 CREATE PROCEDURE sp_CreatePrescription
     @FormId NVARCHAR(10),
     @UserId INT, 
@@ -790,7 +876,7 @@ BEGIN
             SELECT 1 
             FROM dbo.ExaminationForm ef
             INNER JOIN dbo.Appointment a ON ef.AppointmentId = a.AppointmentId
-            INNER JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId -- Giả định bảng TimeSlot chứa DoctorId
+            INNER JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId 
             INNER JOIN dbo.Doctor d ON ts.DoctorId = d.DoctorId
             WHERE ef.FormId = @FormId AND d.Id = @UserId
         )
@@ -804,6 +890,7 @@ BEGIN
         END
 
         DECLARE @PrescriptionId NVARCHAR(10) = LEFT('PRE' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+        DECLARE @LogId NVARCHAR(10) = LEFT('LOG' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
 
         INSERT INTO dbo.Prescription (PrescriptionId, FormId, PrescribedDate)
         VALUES (@PrescriptionId, @FormId, SYSDATETIME());
@@ -821,6 +908,14 @@ BEGIN
             THROW 50003, 'OUT_OF_STOCK: Số lượng tồn kho không đủ để kê đơn!', 1;
         END
 
+        INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
+        VALUES (
+            @LogId, 
+            @UserId, 
+            N'Đã kê đơn thuốc thành công (Mã đơn: ' + @PrescriptionId + N' cho phiếu khám: ' + @FormId + N')', 
+            SYSDATETIME()
+        );
+
         COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
@@ -830,6 +925,7 @@ BEGIN
     END CATCH
 END
 GO
+
 CREATE PROCEDURE sp_GetExaminationForm
     @FormId NVARCHAR(10),
     @UserId INT,
@@ -894,3 +990,333 @@ BEGIN
     END CATCH
 END
 GO
+CREATE PROCEDURE sp_GetAllPatientAppointments
+    @UserId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT 
+            a.AppointmentId,
+            d.DoctorName,
+            ts.[Date] AS AppointmentDate,
+            ts.StartTime,
+            ts.EndTime,   
+            s.StatusName  
+        FROM 
+            dbo.[User] u
+        INNER JOIN 
+            dbo.Patient p ON u.Id = p.Id
+        INNER JOIN 
+            dbo.Appointment a ON p.PatientId = a.PatientId
+        LEFT JOIN 
+            dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        LEFT JOIN 
+            dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        LEFT JOIN 
+            dbo.Status s ON a.StatusId = s.StatusId 
+        WHERE 
+            u.Id = @UserId  
+        ORDER BY 
+            ts.[Date] DESC, ts.StartTime DESC; 
+
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO
+CREATE PROCEDURE sp_GetAllExaminationForms
+    @UserId INT,
+    @RoleId NVARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF @RoleId NOT IN ('VT-02', 'VT-04')
+        BEGIN
+            THROW 50003, 'UNAUTHORIZED: Vai trò không được phép truy cập!', 1;
+        END
+
+        SELECT 
+            ef.FormId,
+            p.FullName,
+            d.DoctorName,
+            ts.[Date] AS ExaminationDate,
+            st.StatusName AS Status
+        FROM 
+            dbo.ExaminationForm ef
+        INNER JOIN dbo.Appointment a ON ef.AppointmentId = a.AppointmentId
+        INNER JOIN dbo.Patient p ON a.PatientId = p.PatientId
+        LEFT JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId 
+        LEFT JOIN dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        LEFT JOIN dbo.Status st ON a.StatusId = st.StatusId
+        WHERE 
+            (@RoleId = 'VT-02' AND d.Id = @UserId) 
+            OR 
+            (@RoleId = 'VT-04' AND p.Id = @UserId)
+        ORDER BY 
+            ef.FormId DESC;
+
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO
+CREATE PROCEDURE sp_GetAvailableSlotsByDoctor
+    @DoctorId NVARCHAR(10),
+    @UserId INT, 
+    @RoleId NVARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF @RoleId NOT IN ('VT-04', '')
+        BEGIN
+            THROW 50003, 'UNAUTHORIZED: Vai trò của bạn không được phép xem lịch khám!', 1;
+        END
+
+        SELECT 
+            ts.TimeSlotId,
+            ts.Date,
+            ts.StartTime,
+            ts.EndTime,
+            d.DayOff,
+            (ISNULL(ts.MaxSlots, 0) - ISNULL(ts.BookedSlots, 0)) AS RemainingSlots
+        FROM 
+            dbo.TimeSlot ts
+        INNER JOIN 
+            dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        WHERE 
+            ts.DoctorId = @DoctorId 
+            AND ts.Date >= CAST(GETDATE() AS DATE) 
+            AND ISNULL(ts.BookedSlots, 0) < ISNULL(ts.MaxSlots, 1) 
+            AND (
+                d.DayOff IS NULL 
+                OR CHARINDEX(CONVERT(VARCHAR(10), ts.Date, 120), REPLACE(d.DayOff, ' ', '')) = 0
+            )
+        ORDER BY 
+            ts.Date ASC, 
+            ts.StartTime ASC;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO
+
+CREATE PROC sp_GetDoctorsBySpecialtyId
+(
+    @SpecialtyId nvarchar(10)
+)
+AS
+BEGIN
+    SELECT d.DoctorId, d.DoctorName
+    FROM Doctor d
+    INNER JOIN Specialty s ON d.SpecialtyId = s.SpecialtyId
+    WHERE d.SpecialtyId = @SpecialtyId
+END
+GO
+
+CREATE PROC sp_GetSpecialtyList
+AS
+BEGIN
+    SELECT SpecialtyId, SpecialtyName
+    FROM Specialty
+END
+GO
+CREATE PROC sp_GetAllAppointments
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT 
+            a.AppointmentId,
+            p.FullName AS FullName,
+            p.Email,        
+            p.PhoneNumber,           
+            d.DoctorName,
+            ts.[Date] AS AppointmentDate,
+            ts.StartTime,
+            ts.EndTime,   
+            s.StatusName  
+        FROM 
+            dbo.[User] u
+        INNER JOIN 
+            dbo.Patient p ON u.Id = p.Id
+        INNER JOIN 
+            dbo.Appointment a ON p.PatientId = a.PatientId
+        LEFT JOIN 
+            dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        LEFT JOIN 
+            dbo.Doctor d ON ts.DoctorId = d.DoctorId
+        LEFT JOIN 
+            dbo.Status s ON a.StatusId = s.StatusId 
+        ORDER BY 
+            ts.[Date] DESC, ts.StartTime DESC; 
+
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO
+
+CREATE NONCLUSTERED INDEX IX_Appointment_AppointmentId 
+ON dbo.Appointment (AppointmentId);
+GO
+
+CREATE PROCEDURE sp_GetDoctorMonthlySchedule
+    @UserId INT,
+    @Month INT,
+    @Year INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @DoctorId VARCHAR(50);
+
+    SELECT @DoctorId = DoctorId 
+    FROM Doctor 
+    WHERE Id = @UserId;
+
+    SELECT DISTINCT CAST([Date] AS DATE) AS WorkDate
+    FROM TimeSlot
+    WHERE DoctorId = @DoctorId
+      AND MONTH([Date]) = @Month
+      AND YEAR([Date]) = @Year;
+
+    SELECT DayOff
+    FROM Doctor
+    WHERE DoctorId = @DoctorId;
+END
+GO
+CREATE PROC sp_GetMedicineList
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT 
+            MedicineId, 
+            MedicineName, 
+            StockQuantity
+        FROM 
+            Medicine
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO
+CREATE PROCEDURE sp_GetUsersIsActiveList
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT 
+            u.Id,
+            u.Username,
+            u.RoleId,
+            r.RoleName,
+            u.IsActive,
+            COALESCE(a.AdminName, d.DoctorName, rc.ReceptionistName, u.Username) AS FullName
+        FROM 
+            dbo.[User] u
+        INNER JOIN 
+            dbo.[Role] r ON u.RoleId = r.RoleId
+        LEFT JOIN 
+            dbo.[Admin] a ON u.Id = a.Id
+        LEFT JOIN 
+            dbo.[Doctor] d ON u.Id = d.Id
+        LEFT JOIN 
+            dbo.[Receptionist] rc ON u.Id = rc.Id
+        WHERE 
+            u.IsActive = 1
+        ORDER BY 
+            u.Id DESC;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END;
+GO
+CREATE PROC sp_GetSystemLogs
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT 
+            l.LogId,
+            COALESCE(a.AdminName, d.DoctorName, r.ReceptionistName, p.FullName, N'Hệ thống') AS UserName,
+            l.Content,
+            l.Timestamp
+        FROM 
+            dbo.SystemLog l
+        LEFT JOIN 
+            dbo.Admin a ON l.Id = a.Id
+        LEFT JOIN 
+            dbo.Doctor d ON l.Id = d.Id
+        LEFT JOIN 
+            dbo.Receptionist r ON l.Id = r.Id
+        LEFT JOIN 
+            dbo.Patient p ON l.Id = p.Id
+        ORDER BY 
+            l.Timestamp DESC;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO
+CREATE PROC sp_GetExaminationDetailsByAppointmentId
+    @AppointmentId NVARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        DECLARE @PatientId NVARCHAR(10);
+        SELECT @PatientId = PatientId FROM dbo.Appointment WHERE AppointmentId = @AppointmentId;
+
+        SELECT 
+            e.FormId,
+            e.AppointmentId,
+            ts.[Date] AS ExaminationDate, 
+            e.Diagnosis,
+            e.LabTestRequest,
+            e.LabTestResult,
+            
+            m.MedicineName,
+            pd.Dosage,
+            pd.PrescribedQuantity
+        FROM 
+            dbo.ExaminationForm e
+        LEFT JOIN dbo.Appointment a ON e.AppointmentId = a.AppointmentId
+        LEFT JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        
+        LEFT JOIN dbo.Prescription p ON e.FormId = p.FormId 
+        LEFT JOIN dbo.PrescriptionDetail pd ON p.PrescriptionId = pd.PrescriptionId
+        LEFT JOIN dbo.Medicine m ON pd.MedicineId = m.MedicineId
+        
+        WHERE 
+            a.PatientId = @PatientId
+        ORDER BY 
+            ts.[Date] DESC; 
+            
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO
+
+SELECT COUNT(*) AS Total_Stored_Procedures 
+FROM sys.procedures;

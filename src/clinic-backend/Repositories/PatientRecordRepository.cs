@@ -106,7 +106,7 @@ namespace Repositories
                         result = new PatientRecordEntity
                         {
                             RecordId = Convert.ToString(reader["RecordId"]) ?? "",
-                            CreatedDate = (DateTime)reader["CreatedDate"],
+                            CreatedDate = Convert.ToDateTime(reader["CreatedDate"]),
                             Id = Convert.ToInt32(reader["Id"]),
                             PatientId = Convert.ToString(reader["PatientId"]) ?? "",
                             FullName = Convert.ToString(reader["FullName"]) ?? "",
@@ -116,7 +116,7 @@ namespace Repositories
                             Allergies = Convert.ToString(reader["Allergies"]) ?? "",
                             Gender = Convert.ToString(reader["Gender"]) ?? "",
                             Address = Convert.ToString(reader["Address"]) ?? "",
-                            DateOfBirth = DateOnly.FromDateTime(Convert.ToDateTime(reader["DateOfBirth"]))
+                            DateOfBirth = reader.GetFieldValue<DateOnly>(reader.GetOrdinal("DateOfBirth"))
                         };
                     }
                 }

@@ -56,7 +56,7 @@ namespace Repositories.Appointments
             return info;
         }
 
-        public virtual async Task CancelAppointment(DTO_CancelAppointmentRequest request, string timeSlotId, int currentUserId)
+        public virtual async Task CancelAppointment(string appointmentId, string timeSlotId, int currentUserId)
         {
             string nameProc = "sp_CancelAppointment";
 
@@ -65,16 +65,13 @@ namespace Repositories.Appointments
                 SqlCommand cmd = new SqlCommand(nameProc, conn);
                 cmd.CommandType = System.Data.CommandType.StoredProcedure;
 
-                cmd.Parameters.AddWithValue("@AppointmentId", request.AppointmentId);
-                cmd.Parameters.AddWithValue("@PatientId", request.PatientId);
-                cmd.Parameters.AddWithValue("@TimeSlotId", timeSlotId);
+                cmd.Parameters.AddWithValue("@AppointmentId", appointmentId);
+                cmd.Parameters.AddWithValue("@TimeSlotId", timeSlotId ?? (object)DBNull.Value);
                 cmd.Parameters.AddWithValue("@Id", currentUserId);
-                cmd.Parameters.AddWithValue("@Content", request.Content ?? string.Empty);
+                cmd.Parameters.AddWithValue("@Content", $"Lễ tân (ID: {currentUserId}) hủy lịch hẹn {appointmentId}");
 
                 await conn.OpenAsync();
                 await cmd.ExecuteNonQueryAsync();
-                
-
             }
         }
     }

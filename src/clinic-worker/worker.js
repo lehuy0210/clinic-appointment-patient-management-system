@@ -181,19 +181,38 @@ async function setupCronJobs() {
 }
 setupCronJobs();
 
+// eslint-disable-next-line no-unused-vars
 const reminderWorker = new Worker(
     "reminder-queue",
-    async (job) => {
-        logger.info(`[QT-5] 🔄 Đang quét CSDL để cập nhật S-06 và gửi Email nhắc hẹn...`);
+    async () => {
+        logger.info(`[QT-5] 🔄 Đang quét CSDL để kiểm tra hết hạn S-01, cập nhật S-06 và nhắc hẹn...`);
         try {
             const pool = await poolPromise;
             const request = pool.request();
 
-            const dbResult = await request.execute("sp_ProcessRemindersAndNoShows");
-            const noShows = dbResult.recordsets[0] || [];
-            const reminders = dbResult.recordsets[1] || [];     
 
-            logger.info(`[QT-5] 📊 Đã chuyển ${noShows.length} ca quá hạn sang trạng thái S-06. Đang gửi ${reminders.length} email nhắc hẹn.`);
+            const dbResult = await request.execute("sp_ProcessRemindersAndNoShows");
+            const expiredHolds = dbResult.recordsets[0] || [];  
+            const noShows = dbResult.recordsets[1] || []; 
+            const reminders = dbResult.recordsets[2] || []; 
+
+            logger.info(`[QT-5] 📊 Thống kê: Hủy ${expiredHolds.length} đơn giữ tạm | Chuyển ${noShows.length} ca sang S-06 | Gửi ${reminders.length} email nhắc hẹn.`);
+
+            for (const item of expiredHolds) {
+                if (item.Email) {
+                    try {
+                        await transporter.sendMail({
+                            from: `"Phòng Khám Đa Khoa" <${process.env.SMTP_USER}>`,
+                            to: item.Email,
+                            subject: "Thông báo: Hủy lịch hẹn do quá hạn xác nhận",
+                            text: `Xin chào ${item.PatientName},\n\nDo phòng khám không thể xác nhận lịch hẹn của bạn trong thời gian quy định (trước 4 tiếng), hệ thống đã tự động hủy lịch giữ tạm để nhường chỗ cho bệnh nhân khác.\n\nVui lòng đặt lại lịch mới nếu bạn vẫn có nhu cầu đến khám.\n\nTrân trọng!`,
+                        });
+                        logger.info(`[Email S-05] ✅ Đã gửi email báo hủy giữ tạm tới ${item.Email}`);
+                    } catch (mailErr) {
+                        logger.error(`[Email S-05] ❌ Lỗi gửi email tới ${item.Email}: ${mailErr.message}`);
+                    }
+                }
+            }
 
             for (const item of noShows) {
                 if (item.Email) {
@@ -234,7 +253,12 @@ const reminderWorker = new Worker(
                 }
             }
 
-            return { success: true, noShowsUpdated: noShows.length, emailsSent: reminders.length };
+            return { 
+                success: true, 
+                expiredHolds: expiredHolds.length, 
+                noShowsUpdated: noShows.length, 
+                emailsSent: reminders.length 
+            };
         } catch (err) {
             logger.error(`[QT-5] ❌ Lỗi thực thi job định thời: ${err.message}`);
             throw err;

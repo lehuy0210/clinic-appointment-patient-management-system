@@ -61,7 +61,7 @@ export default function SystemLogList() {
             borderRadius: '20px',
             border: '1px solid #cbd5e1',
             width: '250px',
-            outline: 'none'
+            outline: 'none',
           }}
         />
       </div>
@@ -82,11 +82,11 @@ export default function SystemLogList() {
                 const logId = log.LogId || log.logId || `LOG-${index}`;
                 const user = log.UserName || log.userName || 'Hệ thống';
                 const content = log.Content || log.content || '-';
-                
+
                 const rawTimestamp = log.Timestamp || log.timestamp;
                 let displayTime = 'N/A';
                 if (rawTimestamp) {
-                   displayTime = rawTimestamp.toString().substring(0, 19).replace('T', ' ');
+                  displayTime = rawTimestamp.toString().substring(0, 19).replace('T', ' ');
                 }
 
                 return (
@@ -94,9 +94,7 @@ export default function SystemLogList() {
                     <td className="sl-log-id">#{logId}</td>
                     <td style={{ fontWeight: '500', color: '#0369a1' }}>{user}</td>
                     <td>{content}</td>
-                    <td className="sl-date">
-                      {displayTime}
-                    </td>
+                    <td className="sl-date">{displayTime}</td>
                   </tr>
                 );
               })

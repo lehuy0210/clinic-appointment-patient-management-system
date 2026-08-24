@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../../components/common/navbar';
 import Footer from '../../components/common/footer';
-import SystemLogList from "../../components/management/system-log-list";
+import SystemLogList from '../../components/management/system-log-list';
 
 export default function SystemLogsPage() {
   const navigate = useNavigate();

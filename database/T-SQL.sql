@@ -1399,5 +1399,110 @@ BEGIN
 END
 GO
 
+CREATE PROCEDURE sp_GetDashboardMetrics
+    @StartDate DATE,
+    @EndDate DATE,
+    @DoctorId NVARCHAR(10) = NULL,
+    @SpecialtyId NVARCHAR(10) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @TotalExams INT;
+    SELECT @TotalExams = ISNULL(COUNT(1), 0) 
+    FROM ExaminationForm ef WITH (NOLOCK)
+    INNER JOIN Appointment a WITH (NOLOCK) ON ef.AppointmentId = a.AppointmentId
+    INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+    INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+    WHERE ts.Date BETWEEN @StartDate AND @EndDate
+      AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+      AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId);
+
+    DECLARE @TotalAppointments INT;
+    DECLARE @NoShowCount INT;
+    DECLARE @NoShowRate FLOAT = 0;
+
+    SELECT @TotalAppointments = ISNULL(COUNT(1), 0) 
+    FROM Appointment a WITH (NOLOCK)
+    INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+    INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+    WHERE ts.Date BETWEEN @StartDate AND @EndDate
+      AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+      AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId);
+
+    SELECT @NoShowCount = ISNULL(COUNT(1), 0) 
+    FROM Appointment a WITH (NOLOCK)
+    INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+    INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+    WHERE a.StatusId IN ('S-05', 'S-06') 
+      AND ts.Date BETWEEN @StartDate AND @EndDate
+      AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+      AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId);
+    
+    IF @TotalAppointments > 0
+        SET @NoShowRate = ROUND((CAST(@NoShowCount AS FLOAT) / @TotalAppointments) * 100, 2);
+
+    DECLARE @TotalUniquePatients INT;
+    DECLARE @ReturningPatients INT;
+    DECLARE @ReturnRate FLOAT = 0;
+
+    SELECT @TotalUniquePatients = ISNULL(COUNT(DISTINCT a.PatientId), 0) 
+    FROM ExaminationForm ef WITH (NOLOCK)
+    INNER JOIN Appointment a WITH (NOLOCK) ON ef.AppointmentId = a.AppointmentId
+    INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+    INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+    WHERE ts.Date BETWEEN @StartDate AND @EndDate
+      AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+      AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId);
+
+    SELECT @ReturningPatients = ISNULL(COUNT(DISTINCT cur.PatientId), 0)
+    FROM (
+        SELECT DISTINCT a.PatientId 
+        FROM ExaminationForm ef WITH (NOLOCK)
+        INNER JOIN Appointment a WITH (NOLOCK) ON ef.AppointmentId = a.AppointmentId
+        INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+        INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+        WHERE ts.Date BETWEEN @StartDate AND @EndDate
+          AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+          AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId)
+    ) AS cur
+    WHERE EXISTS (
+        SELECT 1 
+        FROM ExaminationForm ef_old WITH (NOLOCK)
+        INNER JOIN Appointment a_old WITH (NOLOCK) ON ef_old.AppointmentId = a_old.AppointmentId
+        INNER JOIN TimeSlot ts_old WITH (NOLOCK) ON a_old.TimeSlotId = ts_old.TimeSlotId
+        WHERE a_old.PatientId = cur.PatientId
+          AND ts_old.Date < @StartDate
+    );
+
+    IF @TotalUniquePatients > 0
+        SET @ReturnRate = ROUND((CAST(@ReturningPatients AS FLOAT) / @TotalUniquePatients) * 100, 2);
+
+    SELECT 
+        @TotalExams AS TotalExams,
+        @NoShowRate AS NoShowRate,
+        @ReturnRate AS ReturnRate;
+
+    SELECT 
+        CONVERT(VARCHAR(10), ts.Date, 120) AS ExamDate,
+        COUNT(1) AS ExamCount
+    FROM ExaminationForm ef WITH (NOLOCK)
+    INNER JOIN Appointment a WITH (NOLOCK) ON ef.AppointmentId = a.AppointmentId
+    INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+    INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+    WHERE ts.Date BETWEEN @StartDate AND @EndDate
+      AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+      AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId)
+    GROUP BY ts.Date
+    ORDER BY ExamDate ASC;
+
+    SELECT DoctorId, DoctorName 
+    FROM Doctor WITH (NOLOCK)
+    WHERE (@SpecialtyId IS NULL OR SpecialtyId = @SpecialtyId);
+
+    SELECT SpecialtyId, SpecialtyName FROM Specialty WITH (NOLOCK);
+END
+GO
+
 SELECT COUNT(*) AS Total_Stored_Procedures 
 FROM sys.procedures;

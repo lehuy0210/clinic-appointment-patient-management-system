@@ -501,7 +501,7 @@ CREATE PROCEDURE sp_BookingAppointment
     @DateOfBirth DATE = NULL,         
     @Address NVARCHAR(100) = NULL,   
     @TimeSlotId NVARCHAR(10),
-    @StatusId NVARCHAR(10),                
+    @StatusId NVARCHAR(10),               
     @MedicalHistory NVARCHAR(100) = NULL,
     @GuestPasswordHash NVARCHAR(100) = NULL
 AS
@@ -510,7 +510,7 @@ BEGIN
 
     BEGIN TRY
         BEGIN TRANSACTION;
-
+        
         DECLARE @ResolvedPatientId NVARCHAR(20);
         DECLARE @LogUserId INT = @Id;
         
@@ -526,7 +526,7 @@ BEGIN
         BEGIN
             IF @Id IS NOT NULL AND @Id > 0
             BEGIN
-                THROW 50004, 'UNAUTHORIZED: Tai khoan da dang nhap nhung chua co ho so benh nhan (Patient).', 1;
+                THROW 50004, 'UNAUTHORIZED: Tài khoản đã đăng nhập nhưng chưa có hồ sơ bệnh nhân.', 1;
             END
 
             SELECT @ResolvedPatientId = PatientId 
@@ -542,7 +542,6 @@ BEGIN
                 VALUES (@PhoneNumber, @GuestPasswordHash, 'VT-04', 1);
                 
                 DECLARE @NewUserId INT = SCOPE_IDENTITY();
-                
                 SET @LogUserId = @NewUserId;
                 
                 DECLARE @NextPatientNum INT = 1;
@@ -592,14 +591,14 @@ BEGIN
 
         IF @@ROWCOUNT = 0
         BEGIN
-            THROW 50001, 'SHIFT_OVERLAP: Benh nhan da dat lich trong khung gio nay.', 1;
+            THROW 50001, 'SHIFT_OVERLAP: Bệnh nhân đã đặt lịch trong khung giờ này.', 1;
         END
 
         DECLARE @LogId NVARCHAR(10) = LEFT('LOG' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
         DECLARE @LogContent NVARCHAR(1000);
 
         IF @IsWaitlist = 1
-            SET @LogContent = N'Bệnh nhân đã được xếp vào HÀNG CHỜ do khung giờ khám đã đầy (Mã lịch: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
+            SET @LogContent = N'Bệnh nhân đã được xếp vào hàng chờ do khung giờ khám đã đầy (Mã lịch: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
         ELSE
             SET @LogContent = N'Bệnh nhân/Khách hàng đã đặt lịch khám thành công (Mã lịch khám: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
 

@@ -26,7 +26,6 @@ export default function SystemLogList() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchLogs();
   }, [fetchLogs]);
 
@@ -40,6 +39,24 @@ export default function SystemLogList() {
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentLogs = filteredLogs.slice(indexOfFirstItem, indexOfLastItem);
+
+  const formatDateTimeVN = (rawTimestamp) => {
+    if (!rawTimestamp) return 'N/A';
+    try {
+      const cleanStr = rawTimestamp.toString().replace('T', ' ');
+      const [datePart, timePart = ''] = cleanStr.split(' ');
+      const dateSplits = datePart.split('-');
+      
+      if (dateSplits.length === 3) {
+        const [year, month, day] = dateSplits;
+        const formattedTime = timePart ? timePart.substring(0, 8) : '';
+        return `${day}/${month}/${year}${formattedTime ? ' ' + formattedTime : ''}`;
+      }
+      return cleanStr;
+    } catch {
+      return rawTimestamp;
+    }
+  };
 
   if (loading) return <div className="sl-loading">Đang tải lịch sử hệ thống...</div>;
   if (error) return <div className="sl-error">{error}</div>;
@@ -82,12 +99,8 @@ export default function SystemLogList() {
                 const logId = log.LogId || log.logId || `LOG-${index}`;
                 const user = log.UserName || log.userName || 'Hệ thống';
                 const content = log.Content || log.content || '-';
-
                 const rawTimestamp = log.Timestamp || log.timestamp;
-                let displayTime = 'N/A';
-                if (rawTimestamp) {
-                  displayTime = rawTimestamp.toString().substring(0, 19).replace('T', ' ');
-                }
+                const displayTime = formatDateTimeVN(rawTimestamp);
 
                 return (
                   <tr key={logId}>

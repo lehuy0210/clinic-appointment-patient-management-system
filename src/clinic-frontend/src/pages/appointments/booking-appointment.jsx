@@ -26,6 +26,7 @@ export default function BookingAppointment() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [serverMessage, setServerMessage] = useState(null);
+  const [appointmentId, setAppointmentId] = useState('');
 
   const [bookingData, setBookingData] = useState({
     specialty: null,
@@ -91,7 +92,11 @@ export default function BookingAppointment() {
       };
 
       const response = await apiClient.post('/api/v1/appointments', payload);
-      setServerMessage({ type: 'success', text: `Đặt lịch thành công! Mã: ${response.data.success.details[0].issue}` });
+
+      const newAptId = response.data.success.details[0].issue;
+
+      setAppointmentId(newAptId);
+      setServerMessage({ type: 'success', text: `🎉 Đặt lịch thành công! Mã: ${newAptId}` });
       setStep(5);
     } catch (err) {
       const errorData = err.response?.data;
@@ -184,7 +189,6 @@ export default function BookingAppointment() {
         );
       default:
         return (
-          // 🌟 THIẾT KẾ LẠI MÀN HÌNH THÀNH CÔNG SẠCH SẼ, CHUYÊN NGHIỆP
           <div
             className="step-content step-animated-wrapper"
             style={{ textAlign: 'center', padding: '40px 20px', width: '100%' }}
@@ -193,9 +197,14 @@ export default function BookingAppointment() {
             <h3 style={{ color: '#111827', fontSize: '24px', fontWeight: '600', marginBottom: '8px' }}>
               Đặt lịch thành công!
             </h3>
-            <p style={{ color: '#6b7280', fontSize: '15px', marginBottom: '28px' }}>
+            <p style={{ color: '#6b7280', fontSize: '15px', marginBottom: '16px' }}>
               Lịch khám của bạn đã được ghi nhận. Chúng tôi sẽ liên hệ xác nhận trong thời gian sớm nhất.
             </p>
+            {appointmentId && (
+              <p style={{ color: '#059669', fontSize: '20px', fontWeight: 'bold', marginBottom: '28px' }}>
+                Mã phiếu: {appointmentId}
+              </p>
+            )}
             <button
               className="btn-confirm"
               style={{

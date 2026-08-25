@@ -1,3 +1,4 @@
+using BullMQ.Redis;
 using Dtos.Appointments;
 using Microsoft.Extensions.Configuration;
 using StackExchange.Redis; 
@@ -33,7 +34,9 @@ namespace Services.Appointments
                 throw new ArgumentNullException(nameof(request), "Dữ liệu request từ Controller đang bị null!");
             }
 
-            string appointmentId = $"APT{Guid.NewGuid().ToString().Substring(0, 7).ToUpper()}";
+            var db = _redis.GetDatabase();
+            long nextSeq = await db.StringIncrementAsync("BookingSequence_LH");
+            string appointmentId = $"LH-{nextSeq:D3}";
             string jobId = $"booking-slot-{request.TimeSlotId}-{Guid.NewGuid()}";
 
             var jobData = new
@@ -66,9 +69,11 @@ namespace Services.Appointments
             try
             {
                 var response = await _httpClient.PostAsync(requestUri, content);
+                response.EnsureSuccessStatusCode();
             }
             catch (HttpRequestException)
             {
+                await db.StringDecrementAsync("BookingSequence_LH");
                 throw new InvalidOperationException("Hệ thống đặt lịch tạm thời gián đoạn. Vui lòng thử lại sau ít phút.");
             }
 

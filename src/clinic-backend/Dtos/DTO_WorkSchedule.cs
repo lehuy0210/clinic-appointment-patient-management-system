@@ -11,8 +11,7 @@ namespace Dtos
     {
         public string? DoctorId { get; set; }
         public DateOnly? Date { get; set; }
-        public string? DayOff { get; set;
-        }
+        public string? DayOff { get; set; }
         public TimeOnly? StartTime { get; set; }
         public TimeOnly? EndTime { get; set; }
         [Range(1, int.MaxValue, ErrorMessage = "Số lượng nhận khám không được âm.")]

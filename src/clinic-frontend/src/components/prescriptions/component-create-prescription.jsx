@@ -66,7 +66,12 @@ export default function CreatePrescriptionComponent() {
             const historyRes = await apiClient.get(`/api/v1/examination/${apptId}/history`);
             const historyData = historyRes.data || historyRes;
             finalHistory = historyData.dataReponse || historyData.DataReponse || [];
-          } catch {}
+          } catch {
+            setAlert({
+              type: 'warning',
+              message: 'Không tải được lịch sử khám theo mã hẹn, hệ thống đang chuyển sang tải dự phòng...',
+            });
+          }
         }
 
         if (!finalHistory || finalHistory.length === 0) {
@@ -174,7 +179,6 @@ export default function CreatePrescriptionComponent() {
 
       await apiClient.post('/api/v1/prescription', payload);
 
-      // 🌟 Đã sửa: Lưu thành công sẽ điều hướng sang trang IN ĐƠN THUỐC
       setAlert({ type: 'success', message: 'Kê đơn thành công! Đang chuyển sang trang in...' });
 
       setTimeout(() => {

@@ -128,14 +128,12 @@ const worker = new Worker(
             request.input("MedicalHistory", sql.NVarChar(100), medicalHistory || null);
             request.input("GuestPasswordHash", sql.NVarChar(100), guestPasswordHash);
 
-            // BR-02, BR-03, BR-04: Gọi stored procedure xử lý đặt lịch,
-            // chống trùng, giới hạn lượt và giữ chỗ theo nghiệp vụ CSDL.
             await request.execute("sp_BookingAppointment");
 
             return {
                 success: true,
                 message: `Ghi CSDL thành công!`,
-                appointmentId: appointmentId,
+                appointmentId: appointmentId, 
                 userId: resolvedId
             };
         } catch (err) {
@@ -148,7 +146,14 @@ const worker = new Worker(
 
 worker.on("completed", async (job, returnvalue) => {
     logger.info(`[Booking_Create] ✅ HOÀN THÀNH JobID: ${job.id} | AppointmentId: ${returnvalue.appointmentId || 'N/A'}`);
-    await connection.hset(`job-result:${job.id}`, "status", "SUCCESS", "message", returnvalue.message);
+    
+    await connection.hset(
+        `job-result:${job.id}`, 
+        "status", "SUCCESS", 
+        "message", returnvalue.message,
+        "appointmentId", returnvalue.appointmentId
+    );
+    
     await connection.expire(`job-result:${job.id}`, 30);
 });
 
@@ -175,7 +180,6 @@ const transporter = nodemailer.createTransport({
 const reminderQueue = new Queue("reminder-queue", { connection });
 
 async function setupCronJobs() {
-    // BR-05: Tạo job định kỳ để hệ thống tự động quét và nhắc lịch.
     await reminderQueue.add("qt5-email-sweeper", {}, {
         repeat: { pattern: "* * * * *" }, 
         removeOnComplete: true,
@@ -189,13 +193,11 @@ setupCronJobs();
 const reminderWorker = new Worker(
     "reminder-queue",
     async () => {
-        // BR-05: Job định thời xử lý lịch sắp tới, lịch quá hạn và gửi email nhắc hẹn.
         logger.info(`[QT-5] 🔄 Đang quét CSDL để kiểm tra hết hạn S-01, cập nhật S-06 và nhắc hẹn...`);
         try {
             const pool = await poolPromise;
             const request = pool.request();
-
-
+            //BR-05: (Chính sách cấu hình)
             const dbResult = await request.execute("sp_ProcessRemindersAndNoShows");
             const expiredHolds = dbResult.recordsets[0] || [];  
             const noShows = dbResult.recordsets[1] || []; 

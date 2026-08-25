@@ -60,7 +60,6 @@ export default function Home() {
 
   const [selectedSpecialty, setSelectedSpecialty] = useState(null);
 
-  // Style chung cho các nút điều hướng
   const actionButtonStyle = {
     backgroundColor: '#0284c7',
     color: 'white',
@@ -111,7 +110,7 @@ export default function Home() {
 
                   <div style={{ textAlign: 'center', marginTop: '50px' }}>
                     <button className="btn-back-home" onClick={() => setSelectedSpecialty(null)}>
-                      ← Quay lại chọn chuyên khoa
+                      Quay lại chọn chuyên khoa
                     </button>
                   </div>
                 </div>
@@ -141,23 +140,26 @@ export default function Home() {
                 {roleId === 'VT-01' && (
                   <>
                     <button onClick={() => navigate('/account-management')} style={actionButtonStyle}>
-                      Quản lý tài khoản →
+                      Quản lý tài khoản
                     </button>
                     <button onClick={() => navigate('/system-logs')} style={actionButtonStyle}>
-                      Nhật ký hệ thống →
+                      Nhật ký hệ thống
                     </button>
+                    <button onClick={() => navigate('/dashboard')} style={actionButtonStyle}>
+                    Thống kê & Báo cáo
+                  </button>
                   </>
                 )}
 
                 {roleId === 'VT-02' && (
                   <button onClick={() => navigate('/page-appointment-management')} style={actionButtonStyle}>
-                    Quản lý lịch khám →
+                    Quản lý lịch khám
                   </button>
                 )}
 
                 {roleId === 'VT-03' && (
                   <button onClick={() => navigate('/page-appointment-management')} style={actionButtonStyle}>
-                    Quản lý tiếp đón →
+                    Quản lý tiếp đón
                   </button>
                 )}
               </div>

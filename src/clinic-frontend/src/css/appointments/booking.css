@@ -65,6 +65,56 @@
   font-weight: 600;
 }
 
+.step-content input[type="text"],
+.step-content input[type="email"],
+.step-content input[type="date"],
+.step-content textarea {
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #1e293b;
+  box-sizing: border-box;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.step-content input[type="text"]:focus,
+.step-content input[type="email"]:focus,
+.step-content input[type="date"]:focus,
+.step-content textarea:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+}
+
+.step-content textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.step-content label {
+  display: block;
+  font-weight: 500;
+  color: #334155;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.guest-fields {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.guest-fields p.note {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
 .radio-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -132,6 +182,9 @@
   min-width: 280px;
   position: sticky;
   top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .summary-box {
@@ -175,7 +228,7 @@
 .summary-box li strong,
 .summary-box li b {
   color: #475569;
-  min-width: 90px;
+  min-width: 115px;
   display: inline-block;
   flex-shrink: 0;
   font-weight: 500;
@@ -265,32 +318,6 @@
   background-color: #0369a1;
 }
 
-@media (max-width: 768px) {
-  .wizard-body {
-    flex-direction: column !important;
-    padding: 16px !important;
-    gap: 20px !important;
-  }
-  .wizard-container {
-    width: 92% !important;
-    margin: 20px auto !important;
-  }
-  .radio-list {
-    max-height: none !important;
-    grid-template-columns: 1fr !important;
-  }
-}
-
-.wizard-right-panel {
-  flex: 1;
-  min-width: 280px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  position: sticky;
-  top: 20px;
-}
-
 .wizard-right-panel .step-actions {
   display: flex;
   gap: 10px;
@@ -305,4 +332,20 @@
   padding: 11px 16px;
   text-align: center;
   justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .wizard-body {
+    flex-direction: column !important;
+    padding: 16px !important;
+    gap: 20px !important;
+  }
+  .wizard-container {
+    width: 92% !important;
+    margin: 20px auto !important;
+  }
+  .radio-list {
+    max-height: none !important;
+    grid-template-columns: 1fr !important;
+  }
 }

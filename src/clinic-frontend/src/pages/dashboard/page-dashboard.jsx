@@ -1,5 +1,5 @@
 import DashboardComponent from '../../components/dashboard/component-dashboard';
-import Navbar from '../../components/common/navbar.jsx'; 
+import Navbar from '../../components/common/navbar.jsx';
 import Footer from '../../components/common/footer.jsx';
 
 export default function DashboardPage() {

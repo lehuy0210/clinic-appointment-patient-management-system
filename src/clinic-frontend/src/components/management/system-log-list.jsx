@@ -26,6 +26,7 @@ export default function SystemLogList() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchLogs();
   }, [fetchLogs]);
 
@@ -46,7 +47,7 @@ export default function SystemLogList() {
       const cleanStr = rawTimestamp.toString().replace('T', ' ');
       const [datePart, timePart = ''] = cleanStr.split(' ');
       const dateSplits = datePart.split('-');
-      
+
       if (dateSplits.length === 3) {
         const [year, month, day] = dateSplits;
         const formattedTime = timePart ? timePart.substring(0, 8) : '';

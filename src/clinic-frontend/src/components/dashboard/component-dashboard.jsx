@@ -6,7 +6,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContaine
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
-import '../../css/dashboard/dashboard.css'; 
+import '../../css/dashboard/dashboard.css';
 
 export default function DashboardComponent() {
   const getInitialDates = () => {
@@ -30,7 +30,7 @@ export default function DashboardComponent() {
     returnRate: 0,
     chartData: [],
     doctors: [],
-    specialties: []
+    specialties: [],
   });
 
   const [loading, setLoading] = useState(false);
@@ -62,6 +62,7 @@ export default function DashboardComponent() {
   }, [startDate, endDate, selectedDoctor, selectedSpecialty]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchDashboardData();
   }, [fetchDashboardData]);
 
@@ -97,7 +98,7 @@ export default function DashboardComponent() {
     const formatted = formatDateToAPI(date);
     if (startDate && formatted && formatted < startDate) {
       setAlert({ type: 'error', message: 'Ngày kết thúc không được nhỏ hơn ngày bắt đầu.' });
-      setEndDate(''); 
+      setEndDate('');
       return;
     }
     setAlert({ type: '', message: '' });
@@ -143,11 +144,11 @@ export default function DashboardComponent() {
 
         <div className="filter-group">
           <label>Chuyên khoa</label>
-          <select 
-            value={selectedSpecialty} 
+          <select
+            value={selectedSpecialty}
             onChange={(e) => {
               setSelectedSpecialty(e.target.value);
-              setSelectedDoctor(''); 
+              setSelectedDoctor('');
             }}
           >
             <option value="">-- Tất cả chuyên khoa --</option>
@@ -161,10 +162,7 @@ export default function DashboardComponent() {
 
         <div className="filter-group">
           <label>Bác sĩ</label>
-          <select 
-            value={selectedDoctor} 
-            onChange={(e) => setSelectedDoctor(e.target.value)}
-          >
+          <select value={selectedDoctor} onChange={(e) => setSelectedDoctor(e.target.value)}>
             <option value="">-- Tất cả bác sĩ --</option>
             {dashboardData.doctors?.map((doc) => (
               <option key={doc.id || doc.Id} value={doc.id || doc.Id}>
@@ -175,14 +173,26 @@ export default function DashboardComponent() {
         </div>
 
         {loading && (
-          <div style={{ marginLeft: 'auto', fontSize: '14px', color: '#0284c7', fontWeight: 600, paddingBottom: '8px' }}>
+          <div
+            style={{ marginLeft: 'auto', fontSize: '14px', color: '#0284c7', fontWeight: 600, paddingBottom: '8px' }}
+          >
             Đang cập nhật dữ liệu...
           </div>
         )}
       </div>
 
       {!isDateComplete ? (
-        <div style={{ textAlign: 'center', padding: '60px 20px', background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', color: '#64748b', fontSize: '16px' }}>
+        <div
+          style={{
+            textAlign: 'center',
+            padding: '60px 20px',
+            background: '#ffffff',
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            color: '#64748b',
+            fontSize: '16px',
+          }}
+        >
           Vui lòng chọn đầy đủ <strong>Từ ngày</strong> và <strong>Đến ngày</strong> để hiển thị thống kê.
         </div>
       ) : (
@@ -215,14 +225,14 @@ export default function DashboardComponent() {
                 <ResponsiveContainer>
                   <BarChart data={dashboardData.chartData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis 
-                      dataKey="examDate" 
-                      stroke="#64748b" 
-                      tickFormatter={formatXAxisDate} 
+                    <XAxis
+                      dataKey="examDate"
+                      stroke="#64748b"
+                      tickFormatter={formatXAxisDate}
                       tick={{ fontSize: 13 }}
                     />
                     <YAxis stroke="#64748b" allowDecimals={false} tick={{ fontSize: 13 }} />
-                    <Tooltip 
+                    <Tooltip
                       formatter={(value) => [`${value} lượt khám`, 'Số lượng']}
                       labelFormatter={(label) => `Ngày: ${formatXAxisDate(label)}`}
                     />

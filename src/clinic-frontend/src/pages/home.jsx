@@ -146,8 +146,8 @@ export default function Home() {
                       Nhật ký hệ thống
                     </button>
                     <button onClick={() => navigate('/dashboard')} style={actionButtonStyle}>
-                    Thống kê & Báo cáo
-                  </button>
+                      Thống kê & Báo cáo
+                    </button>
                   </>
                 )}
 

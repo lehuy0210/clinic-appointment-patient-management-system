@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Repositories
 {
-    public class PatientRecordRepository 
+    public class PatientRecordRepository
     {
         private readonly string connectionString;
         public PatientRecordRepository()
@@ -24,6 +24,8 @@ namespace Repositories
             connectionString = configuration.GetConnectionString("DefaultConnection")
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
+        // FR-07: Cập nhật thông tin hồ sơ bệnh nhân.
+        // UC: TestCasePatientRecord
         public virtual async Task SavePatientInfo(int Id, DTO_SavePatientInfoRequest request)
         {
             string nameProc = "sp_savePatientInfo";
@@ -55,9 +57,11 @@ namespace Repositories
             }
         }
 
-           public virtual async Task<int?> CreatePatientRecord(int userId, bool isActive)
-           {
-                string nameProc = "sp_createPatientRecord";
+        // FR-08: Tạo hồ sơ khám.
+        // UC: TestCasePatientRecord
+        public virtual async Task<int?> CreatePatientRecord(int userId, bool isActive)
+        {
+            string nameProc = "sp_createPatientRecord";
             try
             {
                 using (SqlConnection conn = new SqlConnection(connectionString))
@@ -85,10 +89,12 @@ namespace Repositories
             }
         }
 
+        // FR-09: Xem hồ sơ khám.
+        // UC: TestCaseGetPatientRecord
         public virtual async Task<PatientRecordEntity> GetPatientRecordAsync(int userId)
         {
-                string nameProc = "sp_GetPatientRecord";
-                PatientRecordEntity result = null!;
+            string nameProc = "sp_GetPatientRecord";
+            PatientRecordEntity result = null!;
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
@@ -124,6 +130,8 @@ namespace Repositories
             return result;
         }
 
+        // FR-08: Xóa hồ sơ khám.
+        // UC: TestCasePatientRecord
         public virtual async Task DeletePatientRecord(int userId)
         {
             string nameProc = "sp_deletePatientRecord";

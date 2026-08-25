@@ -21,6 +21,8 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-01")]
         [HttpGet]
+        // FR-11: Xem bảng điều khiển và báo cáo.
+        // UC: TestCaseManagementAccount
         public async Task<IActionResult> GetMetrics([FromQuery] string? startDate, [FromQuery] string? endDate, [FromQuery] string? doctorId, [FromQuery] string? specialtyId)
         {
             DateOnly start = string.IsNullOrEmpty(startDate) ? new DateOnly(DateTime.Now.Year, DateTime.Now.Month, 1) : DateOnly.Parse(startDate);

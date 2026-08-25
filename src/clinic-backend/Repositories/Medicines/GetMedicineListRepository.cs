@@ -20,6 +20,8 @@ namespace Repositories.Medicines
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-16: Xem danh mục thuốc.
+        // UC: TestCaseCreatePrescription
         public async Task<List<DTO_MedicineResponse>> GetMedicineList()
         {
             string nameProc = "sp_GetMedicineList";

@@ -18,16 +18,22 @@ namespace Services
         {
             _patientRecordRepository = patientRecordRepository;
         }
+        // FR-07: Cập nhật thông tin hồ sơ bệnh nhân.
+        // UC: TestCasePatientRecord
         public async Task SavePatientInfo(int Id, DTO_SavePatientInfoRequest request)
         {
             await _patientRecordRepository.SavePatientInfo(Id, request);
         }
 
+        // FR-08: Tạo hồ sơ khám.
+        // UC: TestCasePatientRecord
         public async Task<int?> CreatePatientRecord(DTO_CreatePatientRecordRequest request)
         {
             return await _patientRecordRepository.CreatePatientRecord(request.Id, request.IsActive);
         }
 
+        // FR-09: Xem hồ sơ khám.
+        // UC: TestCaseGetPatientRecord
         public async Task<DTO_PatientRecordResponse?> GetPatientRecord(int userId)
         {
             var entity = await _patientRecordRepository.GetPatientRecordAsync(userId);
@@ -57,6 +63,8 @@ namespace Services
             };
         }
 
+        // FR-08: Xóa hồ sơ khám.
+        // UC: TestCasePatientRecord
         public async Task DeletePatientRecord(int userId)
         {
             await _patientRecordRepository.DeletePatientRecord(userId);

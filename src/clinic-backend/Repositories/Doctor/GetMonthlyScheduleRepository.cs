@@ -19,6 +19,8 @@ namespace Repositories.Doctor
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-06: Xem lịch làm việc của bác sĩ.
+        // UC: TestCaseWorkSchedule
         public async Task<(List<DateTime> WorkDates, string? DayOffString)> GetMonthlySchedule(int userId, int month, int year)
         {
             var workDates = new List<DateTime>();

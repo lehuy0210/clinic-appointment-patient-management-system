@@ -21,6 +21,8 @@ namespace Api.Controllers
 
         [Authorize(Roles = "VT-02")]
         [HttpPost]
+        // FR-16: Kê đơn thuốc.
+        // UC: TestCaseCreatePrescription
         public async Task<IActionResult> CreatePrescription([FromBody] DTO_CreatePrescriptionRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

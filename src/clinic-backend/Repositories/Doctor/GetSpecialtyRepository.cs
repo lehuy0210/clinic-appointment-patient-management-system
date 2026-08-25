@@ -20,6 +20,8 @@ namespace Repositories.Doctor
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-05: Xem danh sách chuyên khoa.
+        // UC: TestCaseWorkSchedule
         public async Task<List<DTO_SpecialtyResponse>> GetSpecialtyList()
         {
             string nameProc = "sp_GetSpecialtyList";

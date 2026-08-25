@@ -23,6 +23,8 @@ namespace Api.Controllers
 
         [Authorize(Roles = "VT-02")]
         [HttpPost]
+        // FR-15: Ghi phiếu khám.
+        // UC: TestCaseCreateExaminationForm
         public async Task<IActionResult> CreateExaminationForm([FromBody] DTO_CreateExaminationFormRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -54,6 +56,8 @@ namespace Api.Controllers
 
         [Authorize(Roles = "VT-02,VT-04")]
         [HttpGet("{id}")]
+        // FR-17: Xem phiếu khám.
+        // UC: TestCaseGetExaminationForm
         public async Task<IActionResult> GetExaminationForm(string id)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -97,7 +101,9 @@ namespace Api.Controllers
         }
 
         [Authorize(Roles = "VT-02, VT-04")]
-        [HttpGet] 
+        [HttpGet]
+        // FR-17: Xem phiếu khám.
+        // UC: TestCaseGetExaminationForm
         public async Task<IActionResult> GetAllExaminationForms()
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -137,6 +143,8 @@ namespace Api.Controllers
         }
 
         [HttpGet("{appointmentId}/history")]
+        // FR-17: Xem lịch sử phiếu khám.
+        // UC: TestCaseGetExaminationForm
         public async Task<IActionResult> GetHistoryByAppointmentId(string appointmentId)
         {
             var historyData = await _GetExaminationFormService.GetHistoryByAppointmentId(appointmentId);

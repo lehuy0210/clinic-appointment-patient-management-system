@@ -17,11 +17,15 @@ namespace Services
             _workScheduleRepository = workScheduleRepository;
         }
 
+        // FR-05: Khai báo chuyên khoa.
+        // UC: TestCaseWorkSchedule
         public void RegisterSpecialty(int userId, string specialtyId)
         {
             _workScheduleRepository.RegisterSpecialty(userId, specialtyId);
         }
 
+        // FR-06: Chuẩn hóa danh sách ngày nghỉ.
+        // UC: TestCaseWorkSchedule
         public string? InsertDayOff(string? dayOff)
         {
             if (dayOff == null)
@@ -59,6 +63,8 @@ namespace Services
             return null;
         }
 
+        // FR-06: Quản lý lịch làm việc.
+        // UC: TestCaseWorkSchedule
         public async Task RegisterSchedule(int? userId, DTO_WorkScheduleRequest request)
         {
             string? checkedDayOff = InsertDayOff(request.DayOff);
@@ -90,7 +96,7 @@ namespace Services
                 request.DoctorId ?? "",
                 request.Date.GetValueOrDefault(),
 
-                checkedDayOff ?? "", 
+                checkedDayOff ?? "",
 
                 request.StartTime.GetValueOrDefault(),
                 request.EndTime.GetValueOrDefault(),

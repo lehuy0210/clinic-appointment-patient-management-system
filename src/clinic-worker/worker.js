@@ -53,6 +53,8 @@ const bookingQueue = new Queue("booking-queue", { connection });
 const app = express();
 app.use(express.json());
 
+// BR-02, BR-03, BR-04: Luồng đặt lịch được chuyển vào queue để xử lý tập trung
+// bởi sp_BookingAppointment ở tầng CSDL.
 app.post("/api/internal/enqueue", async (req, res) => {
     try {
         const { JobId, Data } = req.body;
@@ -76,7 +78,6 @@ app.listen(PORT, () => {
     logger.info(`🛡️ API nội bộ đang chạy tại port ${PORT}`);
 });
 
-// 5. Worker xử lý Đặt lịch (Booking)
 const worker = new Worker(
     "booking-queue",
     async (job) => {
@@ -127,6 +128,8 @@ const worker = new Worker(
             request.input("MedicalHistory", sql.NVarChar(100), medicalHistory || null);
             request.input("GuestPasswordHash", sql.NVarChar(100), guestPasswordHash);
 
+            // BR-02, BR-03, BR-04: Gọi stored procedure xử lý đặt lịch,
+            // chống trùng, giới hạn lượt và giữ chỗ theo nghiệp vụ CSDL.
             await request.execute("sp_BookingAppointment");
 
             return {
@@ -172,6 +175,7 @@ const transporter = nodemailer.createTransport({
 const reminderQueue = new Queue("reminder-queue", { connection });
 
 async function setupCronJobs() {
+    // BR-05: Tạo job định kỳ để hệ thống tự động quét và nhắc lịch.
     await reminderQueue.add("qt5-email-sweeper", {}, {
         repeat: { pattern: "* * * * *" }, 
         removeOnComplete: true,
@@ -185,6 +189,7 @@ setupCronJobs();
 const reminderWorker = new Worker(
     "reminder-queue",
     async () => {
+        // BR-05: Job định thời xử lý lịch sắp tới, lịch quá hạn và gửi email nhắc hẹn.
         logger.info(`[QT-5] 🔄 Đang quét CSDL để kiểm tra hết hạn S-01, cập nhật S-06 và nhắc hẹn...`);
         try {
             const pool = await poolPromise;

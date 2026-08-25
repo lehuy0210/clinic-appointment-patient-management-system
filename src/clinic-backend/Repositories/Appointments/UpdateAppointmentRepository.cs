@@ -20,6 +20,8 @@ namespace Repositories.Appointments
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-13: Cập nhật lịch khám.
+        // UC: TestCaseUpdateAppointment
         public virtual async Task<string> UpdateAppointment(string oldAppointmentId, string patientId, string newTimeSlotId, int updatedByUserId)
         {
             string nameProc = "sp_UpdateAppointment";

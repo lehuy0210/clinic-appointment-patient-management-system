@@ -19,7 +19,9 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        [AllowAnonymous] 
+        [AllowAnonymous]
+        // FR-10: Xem khung giờ còn trống để đặt lịch.
+        // UC: TestCaseBookingAppointment
         public async Task<IActionResult> GetAvailableSlotsByDoctor([FromQuery] string doctorId)
         {
             try

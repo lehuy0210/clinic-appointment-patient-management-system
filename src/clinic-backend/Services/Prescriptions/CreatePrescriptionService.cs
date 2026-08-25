@@ -16,6 +16,8 @@ namespace Services.Prescriptions
         {
             _repositoryCreatePrescription = repositoryCreatePrescription;
         }
+        // FR-16: Kê đơn thuốc.
+        // UC: TestCaseCreatePrescription
         public async Task CreatePrescription(DTO_CreatePrescriptionRequest request, int userId)
         {
             await _repositoryCreatePrescription.CreatePrescription(request.FormId, userId, request.Medicines);

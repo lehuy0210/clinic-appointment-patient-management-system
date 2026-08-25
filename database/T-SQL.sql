@@ -1,5 +1,42 @@
 ﻿USE ClinicSystem
 GO
+
+/*
+    TRACEABILITY - FUNCTIONAL REQUIREMENTS (FR)
+    FR-01 Dang nhap: sp_Login
+    FR-02 Dang ky: sp_Register
+    FR-03 Cap nhat mat khau: sp_updatePassword
+    FR-04 Xoa tai khoan: sp_deleteAccount
+    FR-05 Khai bao chuyen khoa: sp_registerSpecialty, sp_GetSpecialtyList, sp_GetDoctorsBySpecialtyId
+    FR-06 Quan ly lich lam viec: sp_registerSchedule, sp_GetDoctorMonthlySchedule, sp_GetAvailableSlotsByDoctor
+    FR-07 Cap nhat thong tin ho so: sp_savePatientInfo
+    FR-08 Xoa ho so kham: sp_deletePatientRecord
+    FR-09 Xem ho so kham: sp_GetPatientRecord, sp_GetExaminationForm, sp_GetExaminationDetailsByAppointmentId
+    FR-10 Dat lich kham: sp_BookingAppointment
+    FR-11 Xem lich kham: sp_GetPatientAppointment, sp_GetAllPatientAppointments, sp_GetAllAppointments
+    FR-12 Huy lich kham: sp_CancelAppointment
+    FR-13 Cap nhat lich kham: sp_UpdateAppointment
+    FR-14 Xac nhan lich hen: sp_ConfirmAppointment
+    FR-15 Ghi phieu kham: sp_CreateExaminationForm
+    FR-16 Ke don thuoc: sp_CreatePrescription
+    FR-17 Xem phieu kham: sp_GetExaminationForm, sp_GetAllExaminationForms
+
+    TRACEABILITY - BUSINESS RULES (BR)
+    BR-01 Moi lich hen gan voi benh nhan, bac si va khung gio: sp_BookingAppointment
+    BR-02 Khong trung lich khi dat dong thoi: sp_BookingAppointment, sp_registerSchedule
+    BR-03 Gioi han luot kham va hang doi khi day: sp_BookingAppointment
+    BR-04 Xac nhan khi con cho; giu cho tam het han: sp_ConfirmAppointment
+        (co che giu cho tam can job/logic bo sung)
+    BR-05 Nhac hen theo cau hinh (email/Zalo): chua co procedure trong file nay
+    BR-06 Chi doi tuong co quyen moi duoc sua/huy lich: sp_UpdateAppointment,
+        sp_CancelAppointment, sp_ConfirmAppointment
+    BR-07 Ghi nhat ky thay doi lich hen, phieu kham, don thuoc: SystemLog
+    BR-08 Bao mat du lieu benh nhan theo vai tro: sp_GetPatientAppointment,
+        sp_GetExaminationForm, sp_GetAllExaminationForms, sp_CreatePrescription
+    BR-09 Uu tien theo muc khan cap/thu tu va can bang tai: chua co procedure trong file nay
+*/
+
+-- FR-02 | Dang ky tai khoan
 CREATE PROC sp_Register
 (
 	@Username nvarchar(100),
@@ -20,6 +57,7 @@ IF EXISTS (SELECT * FROM [User] WHERE Username = @Username)
 END
 GO
 
+-- FR-01 | Dang nhap
 CREATE PROC sp_Login
 (
 	@AccountIdentifier nvarchar(100)
@@ -52,6 +90,7 @@ SELECT
 END
 GO
 
+-- FR-07 | Cap nhat thong tin ho so benh nhan
 CREATE PROC sp_savePatientInfo
 (
 	@Id int,
@@ -108,6 +147,7 @@ BEGIN
 END
 GO
 
+-- FR-09 | Tao ho so benh an tap trung
 CREATE PROC sp_createPatientRecord
 (
     @UserId int,
@@ -140,6 +180,7 @@ END
 
 GO
 
+-- FR-09 | Xem ho so kham
 CREATE PROCEDURE sp_GetPatientRecord
     @UserId INT
 AS
@@ -166,6 +207,8 @@ BEGIN
       AND pr.IsActive = 1 
 END
 GO
+
+-- FR-08 | Xoa ho so kham
 CREATE PROC sp_deletePatientRecord
 (
     @UserId int
@@ -181,6 +224,7 @@ BEGIN
     )
 END
 GO
+-- FR-03 | Cap nhat mat khau
 CREATE PROC sp_updatePassword
 (
 	@Id int,
@@ -195,6 +239,7 @@ BEGIN
     SELECT Username FROM [User] WHERE Id = @Id;
 END
 GO
+-- FR-04 | Xoa tai khoan
 CREATE PROC sp_deleteAccount
 (
     @Id int,
@@ -231,6 +276,7 @@ BEGIN
 END
 GO
 
+-- FR-05 | Tao tai khoan nhan vien theo vai tro
 CREATE PROCEDURE sp_insertAccount
     @Username VARCHAR(50),
     @Password VARCHAR(255),
@@ -295,6 +341,7 @@ BEGIN
 END;
 GO
 
+-- FR-05 | Khai bao chuyen khoa cho bac si
 CREATE PROC sp_registerSpecialty
 (
     @UserId int,
@@ -308,6 +355,7 @@ BEGIN
 END
 GO
 
+-- FR-06 | Quan ly lich lam viec, ngay nghi va suc chua khung gio
 CREATE PROCEDURE sp_registerSchedule
     @DoctorId NVARCHAR(10) = NULL,  
     @UserId INT = NULL,                     
@@ -442,6 +490,7 @@ BEGIN
 END
 GO
 
+-- FR-10 | Dat lich kham; BR-01, BR-02, BR-03
 CREATE PROCEDURE sp_BookingAppointment
     @AppointmentId NVARCHAR(10),
     @Id INT = NULL,                    
@@ -567,6 +616,7 @@ BEGIN
 END
 GO
 
+-- FR-11 | Du lieu lich hen co the tra cuu
 CREATE VIEW view_AppointmentInfo
 AS
 SELECT 
@@ -577,6 +627,7 @@ SELECT
 FROM Appointment;
 GO
 
+-- FR-12 | Huy lich kham; BR-06, BR-07
 CREATE PROCEDURE sp_CancelAppointment
     @AppointmentId NVARCHAR(10),
     @TimeSlotId NVARCHAR(10),
@@ -618,6 +669,7 @@ BEGIN
 END;
 GO
 
+-- FR-13 | Cap nhat/doi lich kham; BR-06, BR-07
 CREATE PROCEDURE sp_UpdateAppointment
     @OldAppointmentId NVARCHAR(10),
     @PatientId NVARCHAR(10),
@@ -690,6 +742,7 @@ BEGIN
 END
 GO
 
+-- FR-14 | Xac nhan va cap nhat vong doi lich hen; BR-04, BR-06, BR-07
 CREATE PROCEDURE sp_ConfirmAppointment
     @AppointmentId NVARCHAR(10),
     @NewStatusId NVARCHAR(10),
@@ -763,6 +816,7 @@ BEGIN
 END
 GO
 
+-- FR-15 | Ghi phieu kham va chi dinh can lam sang; BR-07, BR-08
 CREATE PROCEDURE sp_CreateExaminationForm
     @AppointmentId NVARCHAR(10),
     @Diagnosis NVARCHAR(100),
@@ -817,6 +871,7 @@ BEGIN
 END
 GO
 
+-- FR-11 | Xem chi tiet lich hen; BR-08
 CREATE PROCEDURE sp_GetPatientAppointment
     @AppointmentId NVARCHAR(10), 
     @UserId INT                  
@@ -862,6 +917,7 @@ BEGIN
 END
 GO
 
+-- FR-16 | Ke don thuoc theo danh muc; BR-07, BR-08
 CREATE TYPE dbo.PrescriptionDetailType AS TABLE
 (
     MedicineId NVARCHAR(10),     
@@ -939,6 +995,7 @@ BEGIN
 END
 GO
 
+-- FR-17 | Xem phieu kham va don thuoc; BR-08
 CREATE PROCEDURE sp_GetExaminationForm
     @FormId NVARCHAR(10),
     @UserId INT,
@@ -1003,6 +1060,7 @@ BEGIN
     END CATCH
 END
 GO
+-- FR-11 | Xem danh sach lich kham cua benh nhan
 CREATE PROCEDURE sp_GetAllPatientAppointments
     @UserId INT
 AS
@@ -1040,6 +1098,7 @@ BEGIN
     END CATCH
 END
 GO
+-- FR-17 | Xem danh sach phieu kham; BR-08
 CREATE PROCEDURE sp_GetAllExaminationForms
     @UserId INT,
     @RoleId NVARCHAR(10)
@@ -1079,6 +1138,7 @@ BEGIN
     END CATCH
 END
 GO
+-- FR-06 | Xem khung gio con trong cua bac si
 CREATE PROCEDURE sp_GetAvailableSlotsByDoctor
     @DoctorId NVARCHAR(10),
     @UserId INT, 
@@ -1122,6 +1182,7 @@ BEGIN
 END
 GO
 
+-- FR-05 | Xem bac si theo chuyen khoa
 CREATE PROC sp_GetDoctorsBySpecialtyId
 (
     @SpecialtyId nvarchar(10)
@@ -1135,6 +1196,7 @@ BEGIN
 END
 GO
 
+-- FR-05 | Xem danh sach chuyen khoa
 CREATE PROC sp_GetSpecialtyList
 AS
 BEGIN
@@ -1142,6 +1204,7 @@ BEGIN
     FROM Specialty
 END
 GO
+-- FR-11 | Xem tat ca lich hen cho le tan/quan tri
 CREATE PROC sp_GetAllAppointments
 AS
 BEGIN
@@ -1184,6 +1247,7 @@ CREATE NONCLUSTERED INDEX IX_Appointment_AppointmentId
 ON dbo.Appointment (AppointmentId);
 GO
 
+-- FR-06 | Xem lich lam viec theo thang cua bac si
 CREATE PROCEDURE sp_GetDoctorMonthlySchedule
     @UserId INT,
     @Month INT,
@@ -1209,6 +1273,7 @@ BEGIN
     WHERE DoctorId = @DoctorId;
 END
 GO
+-- FR-16 | Xem danh muc thuoc
 CREATE PROC sp_GetMedicineList
 AS
 BEGIN
@@ -1260,6 +1325,7 @@ BEGIN
     END CATCH
 END;
 GO
+-- BR-07 | Xem nhat ky thay doi/audit trail
 CREATE PROC sp_GetSystemLogs
 AS
 BEGIN
@@ -1289,6 +1355,7 @@ BEGIN
     END CATCH
 END
 GO
+-- FR-09 | Xem chi tiet ho so kham theo lich hen; BR-08
 CREATE PROC sp_GetExaminationDetailsByAppointmentId
     @AppointmentId NVARCHAR(10)
 AS
@@ -1331,6 +1398,7 @@ BEGIN
 END
 GO
 
+-- BR-05 | Xu ly nhac hen/no-show (thoi diem nhac hen can cau hinh them)
 CREATE PROCEDURE sp_ProcessRemindersAndNoShows
 AS
 BEGIN
@@ -1399,6 +1467,7 @@ BEGIN
 END
 GO
 
+-- BR-09 | Bao cao theo bac si/chuyen khoa
 CREATE PROCEDURE sp_GetDashboardMetrics
     @StartDate DATE,
     @EndDate DATE,

@@ -20,6 +20,8 @@ namespace Repositories.Examinations
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-15: Ghi phiếu khám.
+        // UC: TestCaseCreateExaminationForm
         public virtual async Task<string> CreateExaminationForm(string appointmentId, string diagnosis, string? labTestRequest, string? labTestResult, int currentUserId)
         {
             string nameProc = "sp_CreateExaminationForm";

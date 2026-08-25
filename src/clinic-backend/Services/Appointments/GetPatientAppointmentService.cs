@@ -18,6 +18,8 @@ namespace Services.Appointments
             _repositoryGetPatientAppointment = repositoryGetPatientAppointment;
         }
 
+        // FR-11: Xem lịch khám.
+        // UC: TestCaseGetPatientAppointment
         public virtual async Task<DTO_GetPatientAppointmentResponse> GetPatientAppointment(string appointmentId, int userId)
         {
             var appointment = await _repositoryGetPatientAppointment.GetPatientAppointment(appointmentId, userId);
@@ -30,6 +32,8 @@ namespace Services.Appointments
             return appointment;
         }
 
+        // FR-11: Xem danh sách lịch khám của bệnh nhân.
+        // UC: TestCaseGetPatientAppointment
         public async Task<List<DTO_PatientAppointmentListItemResponse>> GetAllPatientAppointments(int userId)
         {
             var appointments = await _repositoryGetPatientAppointment.GetAllPatientAppointments(userId);
@@ -42,6 +46,8 @@ namespace Services.Appointments
             return appointments;
         }
 
+        // FR-11: Xem toàn bộ lịch khám.
+        // UC: TestCaseGetPatientAppointment
         public async Task<List<DTO_PatientAppointmentManagementListItemResponse>> GetAllAppointments()
         {
             return await _repositoryGetPatientAppointment.GetAllAppointments();

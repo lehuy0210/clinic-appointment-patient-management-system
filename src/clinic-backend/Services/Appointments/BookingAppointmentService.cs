@@ -24,7 +24,8 @@ namespace Services.Appointments
             _httpClient = httpClient;
         }
 
-        //Hàm do AI sinh ra
+        // FR-10: Đặt lịch khám.
+        // UC: TestCaseBookingAppointment
         public async Task<string> EnqueueOrExecuteBooking(int? userId, DTO_AppointmentRequest request)
         {
             if (request == null)

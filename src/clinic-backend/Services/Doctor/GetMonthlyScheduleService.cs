@@ -17,6 +17,8 @@ namespace Services.Doctor
             _getMonthlyScheduleRepository = monthlyScheduleRepository;
         }
 
+        // FR-06: Xem lịch làm việc của bác sĩ.
+        // UC: TestCaseWorkSchedule
         public async Task<DTO_MonthlyScheduleResponse> GetMyMonthSchedule(int userId, int month, int year)
         {
             var (dbWorkDates, dayOffString) = await _getMonthlyScheduleRepository.GetMonthlySchedule(userId, month, year);

@@ -26,6 +26,8 @@ namespace Services
         }
 
 
+        // FR-01: Đăng nhập.
+        // UC: TestCaseLogin
         public string GenerateJwtToken(DTO_LoginResponse user)
         {
             var jwtSettings = _configuration.GetSection("Jwt");
@@ -53,6 +55,8 @@ namespace Services
             return tokenHandler.WriteToken(token);
         }
 
+        // FR-02: Đăng ký tài khoản.
+        // UC: TestCaseRegister
         public void Register(DTO_RegisterRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.Username))
@@ -72,6 +76,8 @@ namespace Services
             _authRepository.Register(request);
         }
 
+        // FR-01: Đăng nhập.
+        // UC: TestCaseLogin
         public DTO_LoginResponse Login(DTO_LoginRequest request)
         {
             var userInfo = _authRepository.Login(request);
@@ -96,6 +102,8 @@ namespace Services
             };
         }
 
+        // FR-03: Cập nhật mật khẩu.
+        // UC: TestCaseManagementAccount
         public void UpdatePassword(int id, DTO_UpdatePasswordRequest request, out string username)
         {
             if (string.IsNullOrWhiteSpace(request.NewPassword))
@@ -108,6 +116,8 @@ namespace Services
             _authRepository.UpdatePassword(id, hashedNewPassword, out username);
         }
 
+        // FR-04: Xóa tài khoản.
+        // UC: TestCaseManagementAccount
         public void DeleteAccount(int id, bool isActive)
         {
             _authRepository.DeleteAccount(id, isActive);

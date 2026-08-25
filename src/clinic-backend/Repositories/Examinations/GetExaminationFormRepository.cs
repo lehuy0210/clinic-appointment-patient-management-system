@@ -20,6 +20,8 @@ namespace Repositories.Examinations
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy.");
         }
 
+        // FR-17: Xem phiếu khám.
+        // UC: TestCaseGetExaminationForm
         public async Task<DTO_ExaminationFormResponse?> GetExaminationForm(string formId, int userId, string roleId)
         {
             DTO_ExaminationFormResponse? data = null;
@@ -68,6 +70,8 @@ namespace Repositories.Examinations
             return data;
         }
 
+        // FR-17: Xem danh sách phiếu khám.
+        // UC: TestCaseGetExaminationForm
         public async Task<List<DTO_ExaminationFormListItemResponse>> GetAllExaminationForms(int userId, string roleId)
         {
             string nameProc = "sp_GetAllExaminationForms";
@@ -105,6 +109,8 @@ namespace Repositories.Examinations
             return list;
         }
 
+        // FR-17: Xem lịch sử phiếu khám.
+        // UC: TestCaseGetExaminationForm
         public async Task<IEnumerable<DTO_HistoryExaminationFormList>> GetHistoryByAppointmentId(string appointmentId)
         {
             var examDictionary = new Dictionary<string, DTO_HistoryExaminationFormList>();

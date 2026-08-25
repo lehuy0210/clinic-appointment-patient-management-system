@@ -17,6 +17,8 @@ namespace Services.Dashboard
             _getDashboardRepository = getDashboardRepository;
         }
 
+        // FR-11: Xem bảng điều khiển và báo cáo.
+        // UC: TestCaseManagementAccount
         public async Task<DTO_DashboardResponse> GetDashboardMetrics(DTO_DashboardFilter filter)
         {
             if (filter.StartDate > filter.EndDate)

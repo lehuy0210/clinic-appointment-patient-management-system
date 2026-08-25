@@ -21,6 +21,8 @@ namespace API.Controllers
 
         [AllowAnonymous]
         [HttpPost("register")]
+        // FR-02: Đăng ký tài khoản.
+        // UC: TestCaseRegister
         public IActionResult Register([FromBody] DTO_RegisterRequest request)
         {
             _authService.Register(request);
@@ -43,6 +45,8 @@ namespace API.Controllers
 
         [AllowAnonymous]
         [HttpPost("login")]
+        // FR-01: Đăng nhập.
+        // UC: TestCaseLogin
         public IActionResult Login([FromBody] DTO_LoginRequest request)
         {
             DTO_LoginResponse userInfo = _authService.Login(request);
@@ -52,9 +56,9 @@ namespace API.Controllers
             var cookieOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true, 
+                Secure = true,
                 SameSite = SameSiteMode.Strict,
-                Expires = DateTime.UtcNow.AddMinutes(30) 
+                Expires = DateTime.UtcNow.AddMinutes(30)
             };
 
             Response.Cookies.Append("access_token", accessToken, cookieOptions);
@@ -80,9 +84,11 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-01")]
         [HttpPatch("password")]
+        // FR-03: Cập nhật mật khẩu.
+        // UC: TestCaseManagementAccount
         public IActionResult UpdatePassword([FromBody] DTO_UpdatePasswordRequest request)
-        { 
-            _authService.UpdatePassword(request.Id,request, out string username);
+        {
+            _authService.UpdatePassword(request.Id, request, out string username);
 
             var successResponse = new SuccessResponse
             {
@@ -103,6 +109,8 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-01")]
         [HttpDelete]
+        // FR-04: Xóa tài khoản.
+        // UC: TestCaseManagementAccount
         public IActionResult DeleteAccount([FromBody] DTO_DeleteAccountRequest request)
         {
             _authService.DeleteAccount(request.Id, false);

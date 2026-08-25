@@ -22,6 +22,8 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-03, VT-04")]
         [HttpPut("{Id?}")]
+        // FR-07: Cập nhật thông tin hồ sơ.
+        // UC: TestCasePatientRecord
         public async Task<IActionResult> SavePatientInfo(int? Id, [FromBody] DTO_SavePatientInfoRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -30,8 +32,9 @@ namespace API.Controllers
 
             int targetPatientId;
 
-            if(User.IsInRole("VT-04"))
+            if (User.IsInRole("VT-04"))
             {
+                // BR-08: Bệnh nhân chỉ được cập nhật hồ sơ của chính mình.
                 targetPatientId = currentUserId;
             }
             else
@@ -53,7 +56,7 @@ namespace API.Controllers
 
                 throw new ArgumentException(errorMessage);
             }
-            
+
             await _patientRecordService.SavePatientInfo(targetPatientId, request);
 
             var successResponse = new SuccessResponse
@@ -74,6 +77,8 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-03, VT-04")]
         [HttpPost("{Id?}")]
+        // FR-08: Tạo hồ sơ khám.
+        // UC: TestCasePatientRecord
         public async Task<IActionResult> CreatePatientRecord(int? Id, [FromBody] DTO_CreatePatientRecordRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -116,6 +121,8 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-03, VT-04")]
         [HttpGet("{id?}")]
+        // FR-09: Xem hồ sơ khám.
+        // UC: TestCaseGetPatientRecord
         public async Task<IActionResult> GetPatientRecord(int? id)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -128,6 +135,7 @@ namespace API.Controllers
             {
                 if (id.HasValue && id.Value != currentUserId)
                 {
+                    // BR-08: Bệnh nhân không được xem hồ sơ của người khác.
                     throw new Exception("UNAUTHORIZED: Bạn không có quyền xem hồ sơ bệnh án của người khác!");
                 }
 
@@ -156,7 +164,7 @@ namespace API.Controllers
                         {
                             Field = "Id", Issue = targetPatientId.ToString()
                         }
-                    } 
+                    }
                 },
                 DataReponse = response
             };
@@ -165,6 +173,8 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-03")]
         [HttpDelete]
+        // FR-08: Xóa hồ sơ khám.
+        // UC: TestCasePatientRecord
         public IActionResult DeletePatientRecord([FromBody] DTO_DeletePatientRecordRequest request)
         {
             _patientRecordService.DeletePatientRecord(request.Id);

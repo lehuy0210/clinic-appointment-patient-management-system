@@ -21,11 +21,13 @@ namespace Repositories.Appointments
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-12: Hủy lịch khám.
+        // UC: TestCaseCancelAppointment
         public virtual async Task<DTO_AppointmentInfo?> GetAppointmentInfo(string appointmentId)
         {
             DTO_AppointmentInfo? info = null;
 
-            using(SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 await conn.OpenAsync();
 
@@ -33,7 +35,7 @@ namespace Repositories.Appointments
                     SELECT AppointmentId, PatientId, StatusId, TimeSlotId 
                     FROM view_AppointmentInfo 
                     WHERE AppointmentId = @AppointmentId";
-                SqlCommand cmd = new SqlCommand(query,conn);
+                SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.CommandType = System.Data.CommandType.Text;
 
                 cmd.Parameters.AddWithValue("@AppointmentId", appointmentId);
@@ -56,6 +58,8 @@ namespace Repositories.Appointments
             return info;
         }
 
+        // FR-12: Hủy lịch khám.
+        // UC: TestCaseCancelAppointment
         public virtual async Task CancelAppointment(string appointmentId, string timeSlotId, int currentUserId)
         {
             string nameProc = "sp_CancelAppointment";

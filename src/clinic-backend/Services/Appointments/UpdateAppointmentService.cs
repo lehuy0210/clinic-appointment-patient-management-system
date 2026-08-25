@@ -17,6 +17,8 @@ namespace Services.Appointments
             _updateAppointmentRepository = updateAppointmentRepository;
         }
 
+        // FR-13: Cập nhật lịch khám.
+        // UC: TestCaseUpdateAppointment
         public async Task<string> UpdateAppointment(DTO_UpdateAppointmentRequest request, int currentUserId)
         {
             string newAppointmentId = await _updateAppointmentRepository.UpdateAppointment(

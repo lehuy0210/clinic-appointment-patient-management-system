@@ -23,6 +23,8 @@ namespace Repositories
             connectionString = configuration.GetConnectionString("DefaultConnection")
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
+        // FR-02: Đăng ký tài khoản.
+        // UC: TestCaseRegister
         public virtual void Register(DTO_RegisterRequest request)
         {
             string nameProc = "sp_Register";
@@ -49,6 +51,8 @@ namespace Repositories
             }
         }
 
+        // FR-01: Đăng nhập.
+        // UC: TestCaseLogin
         public virtual DTO_UserInfo? Login(DTO_LoginRequest request)
         {
             string nameProc = "sp_Login";
@@ -87,6 +91,8 @@ namespace Repositories
             }
         }
 
+        // FR-03: Cập nhật mật khẩu.
+        // UC: TestCaseManagementAccount
         public virtual void UpdatePassword(int id, string hashedPassword, out string username)
         {
             string nameProc = "sp_updatePassword";
@@ -118,6 +124,8 @@ namespace Repositories
             }
         }
 
+        // FR-04: Xóa tài khoản.
+        // UC: TestCaseManagementAccount
         public virtual void DeleteAccount(int id, bool isActive)
         {
             string nameProc = "sp_deleteAccount";

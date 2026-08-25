@@ -15,7 +15,7 @@ import PageCreatePrescription from './pages/prescriptions/page-create-prescripti
 import PageAccountManagement from './pages/management/page-management-account';
 import SystemLogsPage from './pages/management/page-system-logs';
 import PrintPrescription from './components/prescriptions/component-print-prescription';
-
+import DashboardPage from './pages/dashboard/page-dashboard';
 export default function App() {
   return (
     <BrowserRouter>
@@ -41,6 +41,7 @@ export default function App() {
         <Route path="/system-logs" element={<SystemLogsPage />} />
 
         <Route path="/print-prescription" element={<PrintPrescription />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
 
         <Route
           path="*"

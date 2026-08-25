@@ -855,7 +855,13 @@ BEGIN
         IF @ApptDoctorId <> @CurrentDoctorId 
             THROW 50000, 'UNAUTHORIZED_DOCTOR: Bạn không được phép ghi phiếu khám cho bệnh nhân của bác sĩ khác.', 1;
 
-        SET @NewFormId = LEFT('EXM' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+        DECLARE @NextId INT;
+        SELECT @NextId = ISNULL(MAX(CAST(SUBSTRING(FormId, 4, LEN(FormId)) AS INT)), 0) + 1 
+        FROM dbo.ExaminationForm 
+        WHERE FormId LIKE 'PK-%'; 
+
+        SET @NewFormId = 'PK-' + RIGHT('000' + CAST(@NextId AS VARCHAR(3)), 3);
+        -----------------------------------------------------------------
 
         INSERT INTO dbo.ExaminationForm (FormId, AppointmentId, Diagnosis, LabTestRequest, LabTestResult)
         VALUES (@NewFormId, @AppointmentId, @Diagnosis, @LabTestRequest, @LabTestResult);
@@ -957,7 +963,13 @@ BEGIN
             THROW 50002, 'PRESCRIPTION_ALREADY_EXISTS: Phiếu khám này đã được kê đơn thuốc!', 1;
         END
 
-        DECLARE @PrescriptionId NVARCHAR(10) = LEFT('PRE' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+        DECLARE @NextId INT;
+        SELECT @NextId = ISNULL(MAX(CAST(SUBSTRING(PrescriptionId, 4, LEN(PrescriptionId)) AS INT)), 0) + 1 
+        FROM dbo.Prescription 
+        WHERE PrescriptionId LIKE 'DT-%';
+
+        DECLARE @PrescriptionId NVARCHAR(10) = 'DT-' + RIGHT('000' + CAST(@NextId AS VARCHAR(3)), 3);
+  
         DECLARE @LogId NVARCHAR(10) = LEFT('LOG' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
 
         INSERT INTO dbo.Prescription (PrescriptionId, FormId, PrescribedDate)

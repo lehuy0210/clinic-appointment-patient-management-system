@@ -1,3 +1,4 @@
+//Tất cả do AI sinh ra
 require("dotenv").config();
 const express = require("express");
 const { Queue, Worker } = require("bullmq");
@@ -224,7 +225,8 @@ const reminderWorker = new Worker(
             for (const item of noShows) {
                 if (item.Email) {
                     try {
-                        const dateStr = new Date(item.AppointmentDate).toLocaleDateString("vi-VN");
+                        const d = new Date(item.AppointmentDate);
+                        const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
                         await transporter.sendMail({
                             from: `"Phòng Khám Đa Khoa" <${process.env.SMTP_USER}>`,
                             to: item.Email,
@@ -239,10 +241,11 @@ const reminderWorker = new Worker(
             }
 
             for (const apt of reminders) {
-                const dateStr = new Date(apt.AppointmentDate).toLocaleDateString("vi-VN");
+                const d = new Date(apt.AppointmentDate);
+                const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
                 let timeStr = apt.StartTime;
                 if (timeStr instanceof Date) {
-                    timeStr = timeStr.toTimeString().substring(0, 5);
+                    timeStr = timeStr.toISOString().substring(11, 16);
                 }
 
                 if (apt.Email) {

@@ -202,7 +202,7 @@ export default function BookingAppointment() {
             </p>
             {appointmentId && (
               <p style={{ color: '#059669', fontSize: '20px', fontWeight: 'bold', marginBottom: '28px' }}>
-                Mã phiếu: {appointmentId}
+                Mã khám: {appointmentId}
               </p>
             )}
             <button

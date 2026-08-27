@@ -88,7 +88,7 @@ export default function BookingWizard() {
           finalDob = `${yyyy}-${mm}-${dd}`;
         }
       }
-      
+
       const payload = {
         doctorId: bookingData.doctor?.id,
         timeSlotId: bookingData.slot?.id || bookingData.slot,
@@ -237,7 +237,7 @@ export default function BookingWizard() {
                   <label style={{ display: 'block', marginBottom: '5px' }}>
                     <strong>Ngày sinh:</strong>
                   </label>
-                  
+
                   <div style={{ width: '100%' }}>
                     <DatePicker
                       selected={bookingData.dateOfBirth}
@@ -248,14 +248,19 @@ export default function BookingWizard() {
                       showMonthDropdown
                       dropdownMode="select"
                       customInput={
-                        <input 
-                          type="text" 
-                          style={{ width: '100%', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '6px', boxSizing: 'border-box' }} 
+                        <input
+                          type="text"
+                          style={{
+                            width: '100%',
+                            padding: '10px 14px',
+                            border: '1px solid #cbd5e1',
+                            borderRadius: '6px',
+                            boxSizing: 'border-box',
+                          }}
                         />
                       }
                     />
                   </div>
-
                 </div>
 
                 <input
@@ -288,7 +293,7 @@ export default function BookingWizard() {
             </p>
             {appointmentId && (
               <p style={{ color: '#059669', fontSize: '20px', fontWeight: 'bold', marginBottom: '28px' }}>
-                Mã phiếu: {appointmentId}
+                Mã khám: {appointmentId}
               </p>
             )}
             <button

@@ -19,7 +19,7 @@ namespace Data
                 .SetBasePath(basePath)
                 .AddJsonFile("appsettings.json", optional: true)
                 .AddJsonFile("appsettings.Development.json", optional: true)
-                //.AddJsonFile("appsettings.Example.json", optional: true)
+                .AddJsonFile("appsettings.Example.json", optional: true)
                 .Build();
 
             var connectionString = configuration.GetConnectionString("DefaultConnection");

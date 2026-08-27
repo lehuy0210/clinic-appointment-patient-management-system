@@ -51,6 +51,9 @@ namespace Data.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<bool>("IsReminded")
+                        .HasColumnType("bit");
+
                     b.Property<string>("PatientId")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");

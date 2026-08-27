@@ -65,9 +65,9 @@
   font-weight: 600;
 }
 
-.step-content input[type="text"],
-.step-content input[type="email"],
-.step-content input[type="date"],
+.step-content input[type='text'],
+.step-content input[type='email'],
+.step-content input[type='date'],
 .step-content textarea {
   width: 100%;
   padding: 10px 14px;
@@ -82,9 +82,9 @@
   transition: all 0.2s ease;
 }
 
-.step-content input[type="text"]:focus,
-.step-content input[type="email"]:focus,
-.step-content input[type="date"]:focus,
+.step-content input[type='text']:focus,
+.step-content input[type='email']:focus,
+.step-content input[type='date']:focus,
 .step-content textarea:focus {
   border-color: #0284c7;
   box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);

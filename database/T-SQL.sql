@@ -513,25 +513,30 @@ BEGIN
         
         DECLARE @ResolvedPatientId NVARCHAR(20);
         DECLARE @LogUserId INT = @Id;
-        
+        DECLARE @CallerRoleId NVARCHAR(10) = NULL;
+
         IF @Id IS NOT NULL AND @Id > 0
         BEGIN
-            SELECT @ResolvedPatientId = p.PatientId 
-            FROM [User] u
-            INNER JOIN Patient p ON u.Id = p.Id
-            WHERE u.Id = @Id AND u.RoleId = 'VT-04';
+            SELECT @CallerRoleId = RoleId FROM [User] WHERE Id = @Id;
         END
 
-        IF @ResolvedPatientId IS NULL
+        IF @CallerRoleId = 'VT-04'
         BEGIN
-            IF @Id IS NOT NULL AND @Id > 0
-            BEGIN
-                THROW 50004, 'UNAUTHORIZED: Tài khoản đã đăng nhập nhưng chưa có hồ sơ bệnh nhân.', 1;
-            END
+            SELECT @ResolvedPatientId = p.PatientId 
+            FROM Patient p
+            WHERE p.Id = @Id;
 
+            IF @ResolvedPatientId IS NULL
+            BEGIN
+                THROW 50004, 'UNAUTHORIZED: Tài khoản bệnh nhân chưa có hồ sơ.', 1;
+            END
+        END
+        ELSE
+        BEGIN
             SELECT @ResolvedPatientId = PatientId 
             FROM Patient WITH (UPDLOCK, HOLDLOCK)
             WHERE PhoneNumber = @PhoneNumber;
+
 
             IF @ResolvedPatientId IS NULL
             BEGIN
@@ -542,7 +547,8 @@ BEGIN
                 VALUES (@PhoneNumber, @GuestPasswordHash, 'VT-04', 1);
                 
                 DECLARE @NewUserId INT = SCOPE_IDENTITY();
-                SET @LogUserId = @NewUserId;
+                
+                IF @LogUserId IS NULL SET @LogUserId = @NewUserId;
                 
                 DECLARE @NextPatientNum INT = 1;
                 SELECT @NextPatientNum = ISNULL(MAX(TRY_CAST(SUBSTRING(PatientId, 4, LEN(PatientId)) AS INT)), 0) + 1
@@ -552,11 +558,7 @@ BEGIN
                 SET @ResolvedPatientId = 'BN-' + CAST(@NextPatientNum AS VARCHAR(10));
                 
                 INSERT INTO Patient (PatientId, Id, FullName, PhoneNumber, Email, Gender, DateOfBirth, Address, MedicalHistory)
-                VALUES (@ResolvedPatientId, @LogUserId, @FullName, @PhoneNumber, @Email, @Gender, @DateOfBirth, @Address, @MedicalHistory);
-            END
-            ELSE
-            BEGIN
-                SELECT @LogUserId = Id FROM Patient WHERE PatientId = @ResolvedPatientId;
+                VALUES (@ResolvedPatientId, @NewUserId, @FullName, @PhoneNumber, @Email, @Gender, @DateOfBirth, @Address, @MedicalHistory);
             END
         END
 
@@ -600,7 +602,7 @@ BEGIN
         IF @IsWaitlist = 1
             SET @LogContent = N'Bệnh nhân đã được xếp vào hàng chờ do khung giờ khám đã đầy (Mã lịch: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
         ELSE
-            SET @LogContent = N'Bệnh nhân/Khách hàng đã đặt lịch khám thành công (Mã lịch khám: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
+            SET @LogContent = N'Lịch khám đã được tạo thành công (Mã lịch khám: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
 
         INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
         VALUES (@LogId, @LogUserId, @LogContent, SYSDATETIME());
@@ -1458,16 +1460,31 @@ BEGIN
         FROM Appointment a 
         INNER JOIN @TempNoShows t ON a.AppointmentId = t.AppointmentId;
 
-        SELECT * FROM @TempExpiredHolds; -- DS hủy do sát giờ (<4h) chưa xác nhận
-        SELECT * FROM @TempNoShows;      -- DS bỏ hẹn (Đã xác nhận nhưng không đến)
-        
-        SELECT a.AppointmentId, p.FullName AS PatientName, p.Email, ts.[Date] AS AppointmentDate, ts.StartTime
+
+        DECLARE @TempReminders TABLE (
+            AppointmentId NVARCHAR(10), PatientName NVARCHAR(100), Email NVARCHAR(100), 
+            AppointmentDate DATE, StartTime TIME
+        );
+
+        INSERT INTO @TempReminders (AppointmentId, PatientName, Email, AppointmentDate, StartTime)
+        SELECT a.AppointmentId, p.FullName, p.Email, ts.[Date], ts.StartTime
         FROM Appointment a
         INNER JOIN Patient p ON a.PatientId = p.PatientId  
         INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
         WHERE a.StatusId = 'S-02'
+          AND ISNULL(a.IsReminded, 0) = 0 
           AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.StartTime), CAST(ts.[Date] AS DATETIME)) 
               BETWEEN @CurrentDateTime AND DATEADD(hour, 24, @CurrentDateTime);
+
+        UPDATE a
+        SET a.IsReminded = 1
+        FROM Appointment a
+        INNER JOIN @TempReminders t ON a.AppointmentId = t.AppointmentId;
+
+
+        SELECT * FROM @TempExpiredHolds;
+        SELECT * FROM @TempNoShows;      
+        SELECT * FROM @TempReminders;    
 
         COMMIT TRANSACTION;
     END TRY

@@ -182,7 +182,7 @@ const reminderQueue = new Queue("reminder-queue", { connection });
 
 async function setupCronJobs() {
     await reminderQueue.add("qt5-email-sweeper", {}, {
-        repeat: { pattern: "* * * * *" }, 
+        repeat: { pattern: "*/30 * * * *" }, 
         removeOnComplete: true,
         removeOnFail: true
     });

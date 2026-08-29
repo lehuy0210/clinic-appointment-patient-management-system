@@ -1,0 +1,95 @@
+@urlAuth = http://localhost:5285/api/v1/users
+@urlPatients = http://localhost:5285/api/v1/patients
+
+### =========================================================
+### [CHUẨN BỊ] ĐĂNG NHẬP QUYỀN BỆNH NHÂN (VT-04)
+### =========================================================
+
+# @name loginPatient
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "nguyenvanp",
+  "password": "123456"
+}
+
+
+### =========================================================
+### [UC3.1] LƯU THÔNG TIN HỒ SƠ (BỞI CHÍNH BỆNH NHÂN)
+### =========================================================
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-001] Luồng chính: Cập nhật thông tin
+### Method: PUT
+### URL không cần ID: /api/v1/patients
+### ---------------------------------------------------------
+PUT {{urlPatients}}
+Content-Type: application/json
+Cookie: {{loginPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Nguyen Van B",
+  "phoneNumber": "1241241255",
+  "medicalHistory": "Khong co",
+  "gender": "Nam",
+  "address": "TP HCM",
+  "dateOfBirth": "1990-01-01",
+  "allergies": "Khong",
+  "email": "nvb@gmail.com"
+}
+
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-002] Luồng thay thế: Tạo hồ sơ khám
+### Method: POST
+### URL không cần ID: /api/v1/patients
+### ---------------------------------------------------------
+POST {{urlPatients}}
+Content-Type: application/json
+Cookie: {{loginPatient.response.headers.Set-Cookie}}
+
+{
+  "isActive": true
+}
+
+
+### =========================================================
+### [TC-SAVE PATIENT INFO-003] Luồng ngoại lệ 1: Không tìm thấy tài khoản
+### Mục tiêu: Test Stored Procedure (T-SQL) quăng lỗi khi ID không tồn tại
+### =========================================================
+PUT {{urlPatients}}/16
+Content-Type: application/json
+# Bắt buộc dùng Cookie của Lễ tân để ép hệ thống nhận số 16
+Cookie: {{loginVT03.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Nguyễn Văn A",
+  "phoneNumber": "12312451251",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Đường ABC",
+  "dateOfBirth": "1990-05-20",
+  "allergies": "Không",
+  "email": "test@gmail.com"
+}
+
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-004] Luồng ngoại lệ 2: Email sai định dạng
+### Method: PUT
+### ---------------------------------------------------------
+PUT {{urlPatients}}
+Content-Type: application/json
+Cookie: {{loginPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Nguyễn Văn A",
+  "phoneNumber": "12312451251",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Đường ABC",
+  "dateOfBirth": "1990-05-20",
+  "allergies": "Không",
+  "email": "test" 
+}

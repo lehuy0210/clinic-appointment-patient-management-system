@@ -198,7 +198,7 @@ const reminderWorker = new Worker(
         try {
             const pool = await poolPromise;
             const request = pool.request();
-            //BR-05: (Chính sách cấu hình)
+            
             const dbResult = await request.execute("sp_ProcessRemindersAndNoShows");
             const expiredHolds = dbResult.recordsets[0] || [];  
             const noShows = dbResult.recordsets[1] || []; 
@@ -207,6 +207,7 @@ const reminderWorker = new Worker(
             logger.info(`[QT-5] 📊 Thống kê: Hủy ${expiredHolds.length} đơn giữ tạm | Chuyển ${noShows.length} ca sang S-06 | Gửi ${reminders.length} email nhắc hẹn.`);
 
             for (const item of expiredHolds) {
+                // Gửi Bệnh nhân
                 if (item.Email) {
                     try {
                         await transporter.sendMail({
@@ -220,13 +221,28 @@ const reminderWorker = new Worker(
                         logger.error(`[Email S-05] ❌ Lỗi gửi email tới ${item.Email}: ${mailErr.message}`);
                     }
                 }
+                
+                if (item.DoctorEmail) {
+                    try {
+                        await transporter.sendMail({
+                            from: `"Hệ thống Phòng Khám" <${process.env.SMTP_USER}>`,
+                            to: item.DoctorEmail,
+                            subject: `Hệ thống: Hủy lịch khám của bệnh nhân ${item.PatientName}`,
+                            text: `Chào bác sĩ ${item.DoctorName},\n\nBệnh nhân ${item.PatientName} (Mã lịch: ${item.AppointmentId}) đã quá hạn xác nhận lịch khám (Sát giờ khám). Hệ thống đã tự động giải phóng ca khám này.\n\nTrân trọng.`
+                        });
+                        logger.info(`[Email S-05] ✅ Đã báo hủy ca khám cho Bác sĩ tới ${item.DoctorEmail}`);
+                    } catch (mailErr) {
+                        logger.error(`[Email S-05] ❌ Lỗi báo hủy Bác sĩ ${item.DoctorEmail}: ${mailErr.message}`);
+                    }
+                }
             }
 
             for (const item of noShows) {
+                const d = new Date(item.AppointmentDate);
+                const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+                
                 if (item.Email) {
                     try {
-                        const d = new Date(item.AppointmentDate);
-                        const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
                         await transporter.sendMail({
                             from: `"Phòng Khám Đa Khoa" <${process.env.SMTP_USER}>`,
                             to: item.Email,
@@ -236,6 +252,20 @@ const reminderWorker = new Worker(
                         logger.info(`[Email S-06] ✅ Đã gửi email cảnh báo bỏ hẹn tới ${item.Email}`);
                     } catch (mailErr) {
                         logger.error(`[Email S-06] ❌ Lỗi gửi email tới ${item.Email}: ${mailErr.message}`);
+                    }
+                }
+                
+                if (item.DoctorEmail) {
+                    try {
+                        await transporter.sendMail({
+                            from: `"Hệ thống Phòng Khám" <${process.env.SMTP_USER}>`,
+                            to: item.DoctorEmail,
+                            subject: `Hệ thống: Bệnh nhân ${item.PatientName} bỏ hẹn`,
+                            text: `Chào bác sĩ ${item.DoctorName},\n\nBệnh nhân ${item.PatientName} (Mã lịch: ${item.AppointmentId}) đã không đến khám đúng giờ vào ngày ${dateStr}. Ca khám này đã được hệ thống tự động đánh dấu là Bỏ hẹn (No-show).\n\nTrân trọng.`
+                        });
+                        logger.info(`[Email S-06] ✅ Đã báo bỏ hẹn cho Bác sĩ tới ${item.DoctorEmail}`);
+                    } catch (mailErr) {
+                        logger.error(`[Email S-06] ❌ Lỗi báo Bác sĩ ${item.DoctorEmail}: ${mailErr.message}`);
                     }
                 }
             }
@@ -256,9 +286,23 @@ const reminderWorker = new Worker(
                             subject: "Nhắc nhở lịch hẹn khám bệnh",
                             text: `Xin chào ${apt.PatientName},\n\nPhòng khám xin nhắc bạn có lịch hẹn khám bệnh vào ngày ${dateStr} lúc ${timeStr}.\nVui lòng đến đúng giờ để được phục vụ tốt nhất.\n\nTrân trọng!`,
                         });
-                        logger.info(`[Email QT-5] ✅ Đã gửi nhắc lịch thành công tới ${apt.Email}`);
+                        logger.info(`[Email QT-5] ✅ Đã gửi nhắc lịch thành công tới Bệnh nhân ${apt.Email}`);
                     } catch (mailErr) {
-                        logger.error(`[Email QT-5] ❌ Lỗi khi gửi email tới ${apt.Email}: ${mailErr.message}`);
+                        logger.error(`[Email QT-5] ❌ Lỗi nhắc Bệnh nhân ${apt.Email}: ${mailErr.message}`);
+                    }
+                }
+                
+                if (apt.DoctorEmail) {
+                    try {
+                        await transporter.sendMail({
+                            from: `"Hệ thống Phòng Khám" <${process.env.SMTP_USER}>`,
+                            to: apt.DoctorEmail,
+                            subject: `Nhắc lịch: Khám bệnh nhân ${apt.PatientName}`,
+                            text: `Chào bác sĩ ${apt.DoctorName},\n\nHệ thống xin nhắc bác sĩ có lịch khám cho bệnh nhân ${apt.PatientName} (Mã lịch: ${apt.AppointmentId}) vào ngày ${dateStr} lúc ${timeStr}.\n\nTrân trọng.`
+                        });
+                        logger.info(`[Email QT-5] ✅ Đã gửi nhắc lịch thành công tới Bác sĩ ${apt.DoctorEmail}`);
+                    } catch (mailErr) {
+                        logger.error(`[Email QT-5] ❌ Lỗi nhắc lịch Bác sĩ ${apt.DoctorEmail}: ${mailErr.message}`);
                     }
                 }
             }

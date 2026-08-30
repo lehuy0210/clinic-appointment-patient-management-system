@@ -282,7 +282,8 @@ CREATE PROCEDURE sp_insertAccount
     @Password VARCHAR(255),
     @RoleId VARCHAR(10),
     @IsActive BIT,
-    @FullName NVARCHAR(100)
+    @FullName NVARCHAR(100),
+    @Email VARCHAR(100) 
 AS
 BEGIN
     BEGIN TRAN;
@@ -298,39 +299,41 @@ BEGIN
         IF @RoleId = 'VT-01' 
         BEGIN
             SELECT @NextNumber = ISNULL(MAX(CAST(SUBSTRING(AdminId, CHARINDEX('-', AdminId) + 1, LEN(AdminId)) AS INT)), 0) + 1 
-            FROM [Admin]
+            FROM [Admin] WITH (UPDLOCK, HOLDLOCK)
             WHERE AdminId LIKE 'AD-%'; 
             
             SET @NewIdAccount = 'AD-' + CAST(@NextNumber AS NVARCHAR(7));
 
-            INSERT INTO [Admin] (AdminId, AdminName, Id)
-            VALUES (@NewIdAccount, @FullName, @NewUserId);
+            INSERT INTO [Admin] (AdminId, AdminName, Id, Email)
+            VALUES (@NewIdAccount, @FullName, @NewUserId, @Email);
         END
         
         ELSE IF @RoleId = 'VT-02' 
         BEGIN
             SELECT @NextNumber = ISNULL(MAX(CAST(SUBSTRING(DoctorId, CHARINDEX('-', DoctorId) + 1, LEN(DoctorId)) AS INT)), 0) + 1 
-            FROM [Doctor]
+            FROM [Doctor] WITH (UPDLOCK, HOLDLOCK)
             WHERE DoctorId LIKE 'BS-%'; 
             
             SET @NewIdAccount = 'BS-' + CAST(@NextNumber AS NVARCHAR(7));
 
-            INSERT INTO [Doctor] (DoctorId, DoctorName, Id)
-            VALUES (@NewIdAccount, @FullName, @NewUserId);
+            INSERT INTO [Doctor] (DoctorId, DoctorName, Id, Email)
+            VALUES (@NewIdAccount, @FullName, @NewUserId, @Email);
         END
         
         ELSE IF @RoleId = 'VT-03' 
         BEGIN
             SELECT @NextNumber = ISNULL(MAX(CAST(SUBSTRING(ReceptionistId, CHARINDEX('-', ReceptionistId) + 1, LEN(ReceptionistId)) AS INT)), 0) + 1 
-            FROM [Receptionist]
+            FROM [Receptionist] WITH (UPDLOCK, HOLDLOCK)
             WHERE ReceptionistId LIKE 'LT-%';
             
             SET @NewIdAccount = 'LT-' + CAST(@NextNumber AS NVARCHAR(7));
 
-            INSERT INTO [Receptionist] (ReceptionistId, ReceptionistName, Id)
-            VALUES (@NewIdAccount, @FullName, @NewUserId);
+ 
+            INSERT INTO [Receptionist] (ReceptionistId, ReceptionistName, Id, Email)
+            VALUES (@NewIdAccount, @FullName, @NewUserId, @Email);
         END
-            SELECT @NewUserId AS InsertedId;
+        
+        SELECT @NewUserId AS InsertedId;
 
         COMMIT TRAN;
     END TRY
@@ -338,7 +341,7 @@ BEGIN
         ROLLBACK TRAN;
         THROW;
     END CATCH
-END;
+END
 GO
 
 -- FR-05 | Khai bao chuyen khoa cho bac si
@@ -1317,7 +1320,8 @@ BEGIN
             u.RoleId,
             r.RoleName,
             u.IsActive,
-            COALESCE(a.AdminName, d.DoctorName, rc.ReceptionistName, u.Username) AS FullName
+            COALESCE(a.AdminName, d.DoctorName, rc.ReceptionistName, u.Username) AS FullName,
+            COALESCE(a.Email, d.Email, rc.Email, '') AS Email -- 🌟 Gom Email từ 3 bảng lại
         FROM 
             dbo.[User] u
         INNER JOIN 
@@ -1336,7 +1340,7 @@ BEGIN
     BEGIN CATCH
         THROW;
     END CATCH
-END;
+END
 GO
 -- BR-07 | Xem nhat ky thay doi/audit trail
 CREATE PROC sp_GetSystemLogs
@@ -1424,14 +1428,17 @@ BEGIN
         DECLARE @HoldExpirationHours INT = 4; 
 
         DECLARE @TempExpiredHolds TABLE (
-            AppointmentId NVARCHAR(10), PatientName NVARCHAR(100), Email NVARCHAR(100)
+            AppointmentId NVARCHAR(10), 
+            PatientName NVARCHAR(100), Email NVARCHAR(100),
+            DoctorName NVARCHAR(100), DoctorEmail NVARCHAR(100)
         );
 
-        INSERT INTO @TempExpiredHolds (AppointmentId, PatientName, Email)
-        SELECT a.AppointmentId, p.FullName, p.Email
+        INSERT INTO @TempExpiredHolds (AppointmentId, PatientName, Email, DoctorName, DoctorEmail)
+        SELECT a.AppointmentId, p.FullName, p.Email, d.DoctorName, d.Email
         FROM Appointment a
         INNER JOIN Patient p ON a.PatientId = p.PatientId
         INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        INNER JOIN Doctor d ON ts.DoctorId = d.DoctorId
         WHERE a.StatusId = 'S-01'
           AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.StartTime), CAST(ts.[Date] AS DATETIME)) 
               <= DATEADD(hour, @HoldExpirationHours, @CurrentDateTime); 
@@ -1443,15 +1450,18 @@ BEGIN
 
 
         DECLARE @TempNoShows TABLE (
-            AppointmentId NVARCHAR(10), PatientName NVARCHAR(100), Email NVARCHAR(100), 
-            AppointmentDate DATE, StartTime TIME, EndTime TIME
+            AppointmentId NVARCHAR(10), 
+            PatientName NVARCHAR(100), Email NVARCHAR(100), 
+            AppointmentDate DATE, StartTime TIME, EndTime TIME,
+            DoctorName NVARCHAR(100), DoctorEmail NVARCHAR(100)
         );
 
-        INSERT INTO @TempNoShows (AppointmentId, PatientName, Email, AppointmentDate, StartTime, EndTime)
-        SELECT a.AppointmentId, p.FullName, p.Email, ts.[Date], ts.StartTime, ts.EndTime
+        INSERT INTO @TempNoShows (AppointmentId, PatientName, Email, AppointmentDate, StartTime, EndTime, DoctorName, DoctorEmail)
+        SELECT a.AppointmentId, p.FullName, p.Email, ts.[Date], ts.StartTime, ts.EndTime, d.DoctorName, d.Email
         FROM Appointment a
         INNER JOIN Patient p ON a.PatientId = p.PatientId
         INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        INNER JOIN Doctor d ON ts.DoctorId = d.DoctorId -- 🌟 JOIN lấy thông tin Bác sĩ
         WHERE a.StatusId = 'S-02'
           AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.EndTime), CAST(ts.[Date] AS DATETIME)) < @CurrentDateTime;
 
@@ -1462,15 +1472,18 @@ BEGIN
 
 
         DECLARE @TempReminders TABLE (
-            AppointmentId NVARCHAR(10), PatientName NVARCHAR(100), Email NVARCHAR(100), 
-            AppointmentDate DATE, StartTime TIME
+            AppointmentId NVARCHAR(10), 
+            PatientName NVARCHAR(100), Email NVARCHAR(100), 
+            AppointmentDate DATE, StartTime TIME,
+            DoctorName NVARCHAR(100), DoctorEmail NVARCHAR(100)
         );
 
-        INSERT INTO @TempReminders (AppointmentId, PatientName, Email, AppointmentDate, StartTime)
-        SELECT a.AppointmentId, p.FullName, p.Email, ts.[Date], ts.StartTime
+        INSERT INTO @TempReminders (AppointmentId, PatientName, Email, AppointmentDate, StartTime, DoctorName, DoctorEmail)
+        SELECT a.AppointmentId, p.FullName, p.Email, ts.[Date], ts.StartTime, d.DoctorName, d.Email
         FROM Appointment a
         INNER JOIN Patient p ON a.PatientId = p.PatientId  
         INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        INNER JOIN Doctor d ON ts.DoctorId = d.DoctorId
         WHERE a.StatusId = 'S-02'
           AND ISNULL(a.IsReminded, 0) = 0 
           AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.StartTime), CAST(ts.[Date] AS DATETIME)) 
@@ -1494,7 +1507,6 @@ BEGIN
     END CATCH
 END
 GO
-
 -- BR-09 | Bao cao theo bac si/chuyen khoa
 CREATE PROCEDURE sp_GetDashboardMetrics
     @StartDate DATE,

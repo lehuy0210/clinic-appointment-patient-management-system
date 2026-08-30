@@ -61,6 +61,10 @@ namespace Dtos
         public required string Password { get; set; }
         [Required(ErrorMessage = "Họ tên không được để trống")]
         public required string FullName { get; set; }
+
+        [Required(ErrorMessage = "Email không được để trống")]
+        [EmailAddress(ErrorMessage = "Email không đúng định dạng.")]
+        public required string Email { get; set; }
         public required string Role { get; set; }
     }
 
@@ -69,6 +73,7 @@ namespace Dtos
         public int Id { get; set; }
         public required string Username { get; set; }
         public required string Password { get; set; }
+        public required string Email { get; set; }
         public string? RoleId { get; set; }
         public required string FullName { get; set; }
     }
@@ -77,6 +82,7 @@ namespace Dtos
     {
         public int Id { get; set; }
         public string Username { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
         public string RoleId { get; set; } = string.Empty;
         public string RoleName { get; set; } = string.Empty;
         public bool IsActive { get; set; }

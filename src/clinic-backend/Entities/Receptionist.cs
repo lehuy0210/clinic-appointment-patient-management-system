@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -8,6 +9,7 @@ using System.Threading.Tasks;
 
 namespace Entities
 {
+    [Index(nameof(Email), IsUnique = true)]
     public class Receptionist
     {
         [Key]
@@ -16,6 +18,8 @@ namespace Entities
 
         [Required, MaxLength(100)]
         public string? ReceptionistName { get; set; }
+        [Required, MaxLength(100), EmailAddress]
+        public string? Email { get; set; }
 
         public int? Id { get; set; }
 

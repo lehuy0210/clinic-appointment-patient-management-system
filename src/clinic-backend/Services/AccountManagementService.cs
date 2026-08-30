@@ -49,6 +49,7 @@ namespace Services
                 Id = newAccountId,
                 Username = request.Username,
                 Password = hashedPassword,
+                Email = request.Email,
                 RoleId = roleId,
                 FullName = request.FullName
             };

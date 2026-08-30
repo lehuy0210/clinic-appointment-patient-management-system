@@ -40,6 +40,7 @@ namespace Repositories
                 cmd.Parameters.AddWithValue("@RoleId", roleId);
                 cmd.Parameters.AddWithValue("@IsActive", true);
                 cmd.Parameters.AddWithValue("@FullName", request.FullName);
+                cmd.Parameters.AddWithValue("@Email", request.Email);
 
                 conn.Open();
                 object result = cmd.ExecuteScalar();
@@ -70,6 +71,7 @@ namespace Repositories
                         {
                             Id = reader["Id"] != DBNull.Value ? Convert.ToInt32(reader["Id"]) : 0,
                             Username = reader["Username"]?.ToString() ?? "",
+                            Email = reader["Email"]?.ToString() ?? "",
                             RoleId = reader["RoleId"]?.ToString() ?? "",
                             RoleName = reader["RoleName"]?.ToString() ?? "",
                             IsActive = reader["IsActive"] != DBNull.Value && Convert.ToBoolean(reader["IsActive"]),

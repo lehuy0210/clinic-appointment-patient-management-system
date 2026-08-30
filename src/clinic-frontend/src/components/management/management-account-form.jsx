@@ -17,6 +17,7 @@ export default function AccountManagement() {
   const [formData, setFormData] = useState({
     username: '',
     password: '',
+    email: '',
     role: 'VT-02',
     fullName: '',
   });
@@ -45,8 +46,6 @@ export default function AccountManagement() {
 
   const filteredAccounts = accounts.filter((acc) => acc.username.toLowerCase().includes(searchQuery.toLowerCase()));
 
-  // 🌟 Đã xóa useEffect lắng nghe searchQuery ở đây để tránh lỗi Linter
-
   const totalPages = Math.ceil(filteredAccounts.length / itemsPerPage) || 1;
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -60,15 +59,18 @@ export default function AccountManagement() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setAlert({ type: '', message: '' });
-    if (!formData.username || !formData.password || !formData.fullName) {
-      setAlert({ type: 'error', message: 'Vui lòng nhập đầy đủ thông tin.' });
+
+    if (!formData.username || !formData.password || !formData.fullName || !formData.email) {
+      setAlert({ type: 'error', message: 'Vui lòng nhập đầy đủ thông tin (bao gồm cả Email).' });
       return;
     }
+
     try {
       setLoadingSubmit(true);
       await apiClient.post('/api/v1/accounts', formData);
       setAlert({ type: 'success', message: 'Thêm tài khoản thành công.' });
-      setFormData({ username: '', password: '', role: 'VT-02', fullName: '' });
+
+      setFormData({ username: '', password: '', email: '', role: 'VT-02', fullName: '' });
       fetchActiveAccounts();
     } catch (error) {
       const errorMsg = error.response?.data?.error?.message || 'Không thể thêm tài khoản.';
@@ -126,7 +128,6 @@ export default function AccountManagement() {
       )}
 
       <div className="am-grid-layout">
-        {/* FORM THÊM TÀI KHOẢN */}
         <div className="am-card">
           <h3 className="am-card-title">Thêm tài khoản mới</h3>
           <form onSubmit={handleSubmit}>
@@ -164,6 +165,17 @@ export default function AccountManagement() {
               />
             </div>
             <div className="am-form-group">
+              <label className="am-label">Email</label>
+              <input
+                type="email"
+                name="email"
+                className="am-input"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Nhập địa chỉ email..."
+              />
+            </div>
+            <div className="am-form-group">
               <label className="am-label">Vai trò</label>
               <select name="role" className="am-select" value={formData.role} onChange={handleChange}>
                 <option value="VT-01">Quản trị viên</option>
@@ -187,7 +199,6 @@ export default function AccountManagement() {
               className="am-input am-search-input"
               placeholder="🔍 Tìm kiếm Username..."
               value={searchQuery}
-              // 🌟 Tích hợp reset trang 1 trực tiếp vào đây
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
@@ -205,6 +216,7 @@ export default function AccountManagement() {
                     <th>ID</th>
                     <th>Họ tên</th>
                     <th>Username</th>
+                    <th>Email</th>
                     <th>Vai trò</th>
                     <th style={{ textAlign: 'center' }}>Thao tác</th>
                   </tr>
@@ -215,6 +227,7 @@ export default function AccountManagement() {
                       <td>{acc.id}</td>
                       <td style={{ fontWeight: '500', color: '#1e293b' }}>{acc.fullName}</td>
                       <td>{acc.username}</td>
+                      <td style={{ color: '#475569' }}>{acc.email || acc.Email || '-'}</td>
                       <td>
                         <span className="am-role-badge">{acc.roleName || acc.roleId}</span>
                       </td>

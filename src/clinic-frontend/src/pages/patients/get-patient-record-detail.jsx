@@ -36,7 +36,19 @@ export default function PatientRecord() {
 
         setRecord(response.data.dataReponse);
       } catch (err) {
-        const errorMessage = err.response?.data?.message ?? 'Không thể tải hồ sơ bệnh án. Vui lòng thử lại sau.';
+        const statusCode = err.response?.status;
+        const errorCode = err.response?.data?.error?.code;
+
+        if (statusCode === 404 || errorCode === 'NOT_FOUND') {
+          navigate('/create-patient-record', { replace: true });
+          return;
+        }
+
+        const errorMessage =
+          err.response?.data?.error?.message ||
+          err.response?.data?.message ||
+          'Không thể tải hồ sơ bệnh án. Vui lòng thử lại sau.';
+
         setError(errorMessage);
       } finally {
         setLoading(false);

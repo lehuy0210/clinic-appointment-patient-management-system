@@ -178,9 +178,9 @@ namespace API.Controllers
         [HttpDelete]
         // FR-08: Xóa hồ sơ khám.
         // UC: TestCasePatientRecord
-        public IActionResult DeletePatientRecord([FromBody] DTO_DeletePatientRecordRequest request)
+        public async Task<IActionResult> DeletePatientRecord([FromBody] DTO_DeletePatientRecordRequest request)
         {
-            _patientRecordService.DeletePatientRecord(request.Id);
+            await _patientRecordService.DeletePatientRecord(request.Id);
 
             return StatusCode(204);
         }

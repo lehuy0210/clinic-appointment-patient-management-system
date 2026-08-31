@@ -148,36 +148,44 @@ END
 GO
 
 -- FR-09 | Tao ho so benh an tap trung
-CREATE PROC sp_createPatientRecord
+ALTER PROC sp_createPatientRecord
 (
     @UserId int,
-	@isActive bit
+    @isActive bit
 )
 AS
 BEGIN
-    DECLARE @GeneratedRecordId NVARCHAR(10)
-    DECLARE @PatientId NVARCHAR(10)
+    SET XACT_ABORT ON;
+
+    DECLARE @GeneratedRecordId NVARCHAR(10);
+    DECLARE @PatientId NVARCHAR(10);
 
     SELECT @PatientId = p.PatientId FROM Patient p WHERE p.Id = @UserId;
 
     IF @PatientId IS NOT NULL
     BEGIN
-        IF NOT EXISTS (SELECT 1 FROM PatientRecord WHERE PatientId = @PatientId AND IsActive = 1)
-        BEGIN
-            SET @GeneratedRecordId = 'HS' + @PatientId;
+        SET @GeneratedRecordId = 'HS' + @PatientId;
 
+        IF EXISTS (SELECT 1 FROM PatientRecord WHERE PatientId = @PatientId)
+        BEGIN
+            UPDATE PatientRecord
+            SET IsActive = @isActive,
+                CreatedDate = GETUTCDATE()
+            WHERE PatientId = @PatientId;
+        END
+        ELSE
+        BEGIN
             INSERT INTO PatientRecord (RecordId, PatientId, CreatedDate, IsActive)
             VALUES (@GeneratedRecordId, @PatientId, GETUTCDATE(), @isActive);
-
-            SELECT @UserId AS Id
         END
+
+        SELECT @UserId AS Id;
     END
     ELSE
     BEGIN
-        THROW 51004, N'Tài khoản không tồn tại', 1;
+        THROW 50000, 'NOT_FOUND: Tài khoản không tồn tại.', 1;
     END
 END
-
 GO
 
 -- FR-09 | Xem ho so kham
@@ -217,6 +225,16 @@ AS
 BEGIN
     SET XACT_ABORT ON;
 
+    IF NOT EXISTS (
+        SELECT 1 
+        FROM PatientRecord pr
+        INNER JOIN Patient p ON pr.PatientId = p.PatientId
+        WHERE p.Id = @UserId AND pr.IsActive = 1
+    )
+    BEGIN
+        THROW 50000, 'NOT_FOUND: Hồ sơ bệnh nhân không tồn tại.', 1;
+    END
+
     UPDATE PatientRecord
     SET IsActive = 0
     WHERE PatientId = (
@@ -224,11 +242,6 @@ BEGIN
         FROM Patient 
         WHERE Id = @UserId
     );
-
-    IF @@ROWCOUNT = 0
-    BEGIN
-        THROW 51004, N'Hồ sơ bệnh nhân không tồn tại', 1;
-    END
 END
 GO
 -- FR-03 | Cap nhat mat khau

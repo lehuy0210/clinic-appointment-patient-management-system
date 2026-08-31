@@ -174,7 +174,7 @@ namespace API.Controllers
             return StatusCode(200, successResponse);
         }
 
-        [Authorize(Roles = "VT-03")]
+        [Authorize(Roles = "VT-01")]
         [HttpDelete]
         // FR-08: Xóa hồ sơ khám.
         // UC: TestCasePatientRecord

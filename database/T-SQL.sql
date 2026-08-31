@@ -215,26 +215,38 @@ CREATE PROC sp_deletePatientRecord
 )
 AS
 BEGIN
+    SET XACT_ABORT ON;
+
     UPDATE PatientRecord
     SET IsActive = 0
     WHERE PatientId = (
         SELECT PatientId 
         FROM Patient 
         WHERE Id = @UserId
-    )
+    );
+
+    IF @@ROWCOUNT = 0
+    BEGIN
+        THROW 51004, N'Hồ sơ bệnh nhân không tồn tại', 1;
+    END
 END
 GO
 -- FR-03 | Cap nhat mat khau
 CREATE PROC sp_updatePassword
 (
-	@Id int,
-	@Password nvarchar(100)
+    @Id int,
+    @Password nvarchar(100)
 )
 AS
 BEGIN
-	UPDATE [User]
-	SET Password = @Password
-	WHERE Id = @Id
+    UPDATE [User]
+    SET Password = @Password
+    WHERE Id = @Id;
+
+    IF @@ROWCOUNT = 0
+    BEGIN
+        THROW 51004, N'Tài khoản không tồn tại', 1;
+    END
 
     SELECT Username FROM [User] WHERE Id = @Id;
 END
@@ -247,7 +259,6 @@ CREATE PROC sp_deleteAccount
 )
 AS
 BEGIN
-    -- Vẫn giữ XACT_ABORT để bảo vệ an toàn cho dữ liệu khi có lỗi
     SET XACT_ABORT ON;
 
     BEGIN TRAN;
@@ -286,13 +297,17 @@ CREATE PROCEDURE sp_insertAccount
     @Email VARCHAR(100) 
 AS
 BEGIN
+    IF EXISTS (SELECT 1 FROM [User] WHERE Username = @Username)
+    BEGIN
+        THROW 51003, N'Tên đăng nhập đã tồn tại', 1;
+    END
+
     BEGIN TRAN;
     BEGIN TRY
         INSERT INTO [User] (Username, Password, RoleId, IsActive)
         VALUES (@Username, @Password, @RoleId, @IsActive);
 
         DECLARE @NewUserId INT = SCOPE_IDENTITY();
-        
         DECLARE @NewIdAccount NVARCHAR(10);
         DECLARE @NextNumber INT;
         
@@ -328,7 +343,6 @@ BEGIN
             
             SET @NewIdAccount = 'LT-' + CAST(@NextNumber AS NVARCHAR(7));
 
- 
             INSERT INTO [Receptionist] (ReceptionistId, ReceptionistName, Id, Email)
             VALUES (@NewIdAccount, @FullName, @NewUserId, @Email);
         END
@@ -643,6 +657,9 @@ BEGIN
 
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        IF NOT EXISTS (SELECT 1 FROM dbo.Appointment WHERE AppointmentId = @AppointmentId)
+            THROW 50000, 'NOT_FOUND: Không tìm thấy lịch khám cần hủy.', 1;
 
         UPDATE Appointment
         SET StatusId = 'S-05'

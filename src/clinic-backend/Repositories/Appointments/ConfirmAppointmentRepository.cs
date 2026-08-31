@@ -19,6 +19,8 @@ namespace Repositories.Appointments
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-14: Xác nhận lịch hẹn.
+        // UC: TestCaseConfirmAppointment
         public virtual async Task ConfirmAppointment(string appointmentId, string newStatusId, int updatedBy)
         {
             string nameProc = "sp_ConfirmAppointment";
@@ -31,7 +33,7 @@ namespace Repositories.Appointments
                 cmd.Parameters.AddWithValue("@AppointmentId", appointmentId);
                 cmd.Parameters.AddWithValue("@NewStatusId", newStatusId);
                 cmd.Parameters.AddWithValue("@UpdatedBy", updatedBy);
-         
+
                 await conn.OpenAsync();
                 await cmd.ExecuteNonQueryAsync();
 

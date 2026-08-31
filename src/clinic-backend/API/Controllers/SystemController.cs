@@ -18,6 +18,8 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-01")]
         [HttpGet]
+        // FR-04: Xem nhật ký hệ thống.
+        // UC: TestCaseManagementAccount
         public async Task<IActionResult> GetSystemLogs()
         {
             var logs = await _getSystemLogService.GetSystemLogs();

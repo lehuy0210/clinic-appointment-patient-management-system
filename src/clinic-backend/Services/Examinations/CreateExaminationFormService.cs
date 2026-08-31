@@ -17,6 +17,8 @@ namespace Services.Examinations
             _createExaminationFormRepository = createExaminationFormRepository;
         }
 
+        // FR-15: Ghi phiếu khám.
+        // UC: TestCaseCreateExaminationForm
         public async Task<string> CreateExaminationForm(DTO_CreateExaminationFormRequest request, int currentUserId)
         {
             return await _createExaminationFormRepository.CreateExaminationForm(

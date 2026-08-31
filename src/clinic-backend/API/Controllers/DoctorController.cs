@@ -23,6 +23,8 @@ namespace API.Controllers
 
         [HttpGet]
         [AllowAnonymous]
+        // FR-05: Xem bác sĩ theo chuyên khoa.
+        // UC: TestCaseWorkSchedule
         public async Task<IActionResult> GetDoctorsBySpecialtyId([FromQuery] string specialtyId)
         {
             var doctors = await _getDoctorService.GetDoctorsBySpecialtyId(specialtyId);
@@ -46,6 +48,8 @@ namespace API.Controllers
 
         [HttpGet("specialties")]
         [AllowAnonymous]
+        // FR-05: Xem danh sách chuyên khoa.
+        // UC: TestCaseWorkSchedule
         public async Task<IActionResult> GetSpecialtyList()
         {
             var specialties = await _getSpecialtyService.GetSpecialtyList();
@@ -66,6 +70,8 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-01, VT-02")]
         [HttpGet("my-schedule")]
+        // FR-06: Xem lịch làm việc của bác sĩ.
+        // UC: TestCaseWorkSchedule
         public async Task<IActionResult> GetMySchedule([FromQuery] int month, [FromQuery] int year)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;

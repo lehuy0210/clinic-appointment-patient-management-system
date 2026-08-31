@@ -41,6 +41,24 @@ export default function SystemLogList() {
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentLogs = filteredLogs.slice(indexOfFirstItem, indexOfLastItem);
 
+  const formatDateTimeVN = (rawTimestamp) => {
+    if (!rawTimestamp) return 'N/A';
+    try {
+      const cleanStr = rawTimestamp.toString().replace('T', ' ');
+      const [datePart, timePart = ''] = cleanStr.split(' ');
+      const dateSplits = datePart.split('-');
+
+      if (dateSplits.length === 3) {
+        const [year, month, day] = dateSplits;
+        const formattedTime = timePart ? timePart.substring(0, 8) : '';
+        return `${day}/${month}/${year}${formattedTime ? ' ' + formattedTime : ''}`;
+      }
+      return cleanStr;
+    } catch {
+      return rawTimestamp;
+    }
+  };
+
   if (loading) return <div className="sl-loading">Đang tải lịch sử hệ thống...</div>;
   if (error) return <div className="sl-error">{error}</div>;
 
@@ -61,7 +79,7 @@ export default function SystemLogList() {
             borderRadius: '20px',
             border: '1px solid #cbd5e1',
             width: '250px',
-            outline: 'none'
+            outline: 'none',
           }}
         />
       </div>
@@ -82,21 +100,15 @@ export default function SystemLogList() {
                 const logId = log.LogId || log.logId || `LOG-${index}`;
                 const user = log.UserName || log.userName || 'Hệ thống';
                 const content = log.Content || log.content || '-';
-                
                 const rawTimestamp = log.Timestamp || log.timestamp;
-                let displayTime = 'N/A';
-                if (rawTimestamp) {
-                   displayTime = rawTimestamp.toString().substring(0, 19).replace('T', ' ');
-                }
+                const displayTime = formatDateTimeVN(rawTimestamp);
 
                 return (
                   <tr key={logId}>
                     <td className="sl-log-id">#{logId}</td>
                     <td style={{ fontWeight: '500', color: '#0369a1' }}>{user}</td>
                     <td>{content}</td>
-                    <td className="sl-date">
-                      {displayTime}
-                    </td>
+                    <td className="sl-date">{displayTime}</td>
                   </tr>
                 );
               })

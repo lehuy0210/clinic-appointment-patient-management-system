@@ -34,8 +34,8 @@ export default function CreateExaminationComponent() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (loading) return; 
+
+    if (loading) return;
 
     if (!formData.appointmentId) {
       setAlert({ type: 'error', message: 'Mã lịch hẹn không hợp lệ!' });
@@ -66,15 +66,14 @@ export default function CreateExaminationComponent() {
           navigate('/page-appointment-management');
         }
       }, 1200);
-      
     } catch (error) {
       const errorMsg =
         error.response?.data?.message ||
         error.response?.data?.error?.message ||
         'Không thể lập phiếu khám. Vui lòng kiểm tra lại.';
       setAlert({ type: 'error', message: errorMsg });
-      
-      setLoading(false); 
+
+      setLoading(false);
     }
   };
 
@@ -115,7 +114,7 @@ export default function CreateExaminationComponent() {
               value={formData.labTestRequest}
               onChange={handleChange}
               rows="2"
-              disabled={loading} 
+              disabled={loading}
               className="ce-textarea"
               placeholder="Nhập yêu cầu xét nghiệm (nếu có)..."
             ></textarea>
@@ -128,25 +127,25 @@ export default function CreateExaminationComponent() {
               value={formData.labTestResult}
               onChange={handleChange}
               rows="2"
-              disabled={loading} 
+              disabled={loading}
               className="ce-textarea"
               placeholder="Nhập kết quả xét nghiệm (nếu có)..."
             ></textarea>
           </div>
 
           <div className="ce-actions">
-            <button 
-              type="button" 
-              className="ce-btn-secondary" 
+            <button
+              type="button"
+              className="ce-btn-secondary"
               onClick={() => navigate('/page-appointment-management')}
-              disabled={loading} 
+              disabled={loading}
               style={{ opacity: loading ? 0.6 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}
             >
               Hủy
             </button>
-            <button 
-              type="submit" 
-              className="ce-btn-primary" 
+            <button
+              type="submit"
+              className="ce-btn-primary"
               disabled={loading || !formData.appointmentId}
               style={{ opacity: loading ? 0.7 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}
             >

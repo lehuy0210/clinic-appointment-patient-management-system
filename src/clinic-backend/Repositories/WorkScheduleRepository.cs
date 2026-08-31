@@ -23,6 +23,8 @@ namespace Repositories
             connectionString = configuration.GetConnectionString("DefaultConnection")
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
+        // FR-05: Khai báo chuyên khoa.
+        // UC: TestCaseWorkSchedule
         public virtual void RegisterSpecialty(int userId, string specialtyId)
         {
             string nameProc = "sp_registerSpecialty";
@@ -42,32 +44,34 @@ namespace Repositories
 
         }
 
-        public virtual async Task RegisterSchedule(int? Id, string? doctorId,DateOnly date, string? dayOff, TimeOnly startTime, TimeOnly endTime, int maxSlots)
+        // FR-06: Quản lý lịch làm việc.
+        // UC: TestCaseWorkSchedule
+        public virtual async Task RegisterSchedule(int? Id, string? doctorId, DateOnly date, string? dayOff, TimeOnly startTime, TimeOnly endTime, int maxSlots)
         {
             string nameProc = "sp_registerSchedule";
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
-                    SqlCommand cmd = new SqlCommand(nameProc, conn);
-                    cmd.CommandType = CommandType.StoredProcedure;
+                SqlCommand cmd = new SqlCommand(nameProc, conn);
+                cmd.CommandType = CommandType.StoredProcedure;
 
-                    cmd.Parameters.AddWithValue("@UserId", Id);
-                    cmd.Parameters.AddWithValue("@DoctorId", string.IsNullOrEmpty(doctorId) ? DBNull.Value : (object)doctorId);
-                    cmd.Parameters.AddWithValue("@Date", date);
-                    if (string.IsNullOrEmpty(dayOff))
-                    {
-                        cmd.Parameters.AddWithValue("@DayOff", DBNull.Value);
-                    }
-                    else
-                    {
-                        cmd.Parameters.AddWithValue("@DayOff", dayOff);
-                    }
-                    cmd.Parameters.AddWithValue("@StartTime", startTime);
-                    cmd.Parameters.AddWithValue("@EndTime", endTime);
-                    cmd.Parameters.AddWithValue("@MaxSlots", maxSlots);
+                cmd.Parameters.AddWithValue("@UserId", Id);
+                cmd.Parameters.AddWithValue("@DoctorId", string.IsNullOrEmpty(doctorId) ? DBNull.Value : (object)doctorId);
+                cmd.Parameters.AddWithValue("@Date", date);
+                if (string.IsNullOrEmpty(dayOff))
+                {
+                    cmd.Parameters.AddWithValue("@DayOff", DBNull.Value);
+                }
+                else
+                {
+                    cmd.Parameters.AddWithValue("@DayOff", dayOff);
+                }
+                cmd.Parameters.AddWithValue("@StartTime", startTime);
+                cmd.Parameters.AddWithValue("@EndTime", endTime);
+                cmd.Parameters.AddWithValue("@MaxSlots", maxSlots);
 
-                    await conn.OpenAsync();
-                    await cmd.ExecuteNonQueryAsync();
+                await conn.OpenAsync();
+                await cmd.ExecuteNonQueryAsync();
             }
         }
     }

@@ -29,6 +29,8 @@ namespace Api.Controllers
         }
         [HttpPost]
         [AllowAnonymous]
+        // FR-10: Đặt lịch khám.
+        // UC: TestCaseBookingAppointment
         public async Task<IActionResult> CreateBooking([FromBody] DTO_AppointmentRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -86,12 +88,14 @@ namespace Api.Controllers
                 }
             };
 
-             return StatusCode(200, successResponse);
+            return StatusCode(200, successResponse);
 
         }
 
         [Authorize(Roles = "VT-03")]
         [HttpPut("cancel")]
+        // FR-12: Hủy lịch khám.
+        // UC: TestCaseCancelAppointment
         public async Task<IActionResult> CancelAppointment([FromBody] DTO_CancelAppointmentRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -108,12 +112,12 @@ namespace Api.Controllers
             {
                 Success = new SuccessDetailInfo
                 {
-                    Code = "CANCEL_APPOINTMENT_SUCCESS", 
-                    Message = "Hủy lịch khám thành công.", 
+                    Code = "CANCEL_APPOINTMENT_SUCCESS",
+                    Message = "Hủy lịch khám thành công.",
                     Details = new List<SuccessDetail>
                     {
                          new SuccessDetail { Field = "appointmentId", Issue = request.AppointmentId }
-                    }       
+                    }
                 }
             };
 
@@ -122,6 +126,8 @@ namespace Api.Controllers
 
         [Authorize(Roles = "VT-03")]
         [HttpPut("update")]
+        // FR-13: Cập nhật lịch khám.
+        // UC: TestCaseUpdateAppointment
         public async Task<IActionResult> UpdateBooking([FromBody] DTO_UpdateAppointmentRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -153,6 +159,8 @@ namespace Api.Controllers
 
         [Authorize(Roles = "VT-02, VT-03")]
         [HttpPatch]
+        // FR-14: Xác nhận lịch hẹn.
+        // UC: TestCaseConfirmAppointment
         public async Task<IActionResult> ConfirmAppointment([FromBody] DTO_ConfirmAppointmentRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -194,6 +202,8 @@ namespace Api.Controllers
 
         [Authorize(Roles = "VT-04")]
         [HttpGet("{id}")]
+        // FR-11: Xem lịch khám.
+        // UC: TestCaseGetPatientAppointment
         public async Task<IActionResult> GetPatientAppointment(string id)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -204,7 +214,7 @@ namespace Api.Controllers
                 currentUserId = parsedId;
             }
 
-            var appointment = await _serviceGetPatientAppointment.GetPatientAppointment(id,currentUserId);
+            var appointment = await _serviceGetPatientAppointment.GetPatientAppointment(id, currentUserId);
 
             var successResponse = new SuccessResponse
             {
@@ -232,6 +242,8 @@ namespace Api.Controllers
 
         [Authorize(Roles = "VT-04")]
         [HttpGet]
+        // FR-11: Xem lịch khám.
+        // UC: TestCaseGetPatientAppointment
         public async Task<IActionResult> GetAllPatientAppointments()
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -263,6 +275,8 @@ namespace Api.Controllers
 
         [Authorize(Roles = "VT-02,VT-03")]
         [HttpGet("all")]
+        // FR-11: Xem lịch khám.
+        // UC: TestCaseGetPatientAppointment
         public async Task<IActionResult> GetAllAppointments()
         {
             var appointments = await _serviceGetPatientAppointment.GetAllAppointments();

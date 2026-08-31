@@ -17,6 +17,8 @@ namespace Services.Medicines
             _getMedicineListRepository = getMedicineListRepository;
         }
 
+        // FR-16: Xem danh mục thuốc.
+        // UC: TestCaseCreatePrescription
         public async Task<List<DTO_MedicineResponse>> GetMedicineList()
         {
             return await _getMedicineListRepository.GetMedicineList();

@@ -21,6 +21,8 @@ namespace API.Controllers
         }
         [Authorize(Roles = "VT-02")]
         [HttpPut("register-specialty")]
+        // FR-05: Khai báo chuyên khoa.
+        // UC: TestCaseWorkSchedule
         public IActionResult RegisterSpecialty([FromBody] DTO_RegisterSpecialtyRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -47,6 +49,8 @@ namespace API.Controllers
         }
         [Authorize(Roles = "VT-01, VT-02")]
         [HttpPost]
+        // FR-06: Quản lý lịch làm việc.
+        // UC: TestCaseWorkSchedule
         public async Task<IActionResult> RegisterSchedule([FromBody] DTO_WorkScheduleRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

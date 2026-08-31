@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-import Home from "./pages/Home.jsx";
+import Home from './pages/Home.jsx';
 import Login from './pages/auth/login';
 import Register from './pages/auth/register';
 import CreatePatientRecord from './pages/patients/create-patient-record';
@@ -14,7 +14,8 @@ import PageCreateExamination from './pages/examination/page-create-examination';
 import PageCreatePrescription from './pages/prescriptions/page-create-prescription';
 import PageAccountManagement from './pages/management/page-management-account';
 import SystemLogsPage from './pages/management/page-system-logs';
-
+import PrintPrescription from './components/prescriptions/component-print-prescription';
+import DashboardPage from './pages/dashboard/page-dashboard';
 export default function App() {
   return (
     <BrowserRouter>
@@ -38,6 +39,9 @@ export default function App() {
         <Route path="/register-schedule" element={<PageRegisterSchedule />} />
         <Route path="/account-management" element={<PageAccountManagement />} />
         <Route path="/system-logs" element={<SystemLogsPage />} />
+
+        <Route path="/print-prescription" element={<PrintPrescription />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
 
         <Route
           path="*"

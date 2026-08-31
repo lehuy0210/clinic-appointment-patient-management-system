@@ -17,6 +17,8 @@ namespace Services.SystemLog
             _getSystemLogRepository = getSystemLogRepository;
         }
 
+        // FR-04: Xem nhật ký hệ thống.
+        // UC: TestCaseManagementAccount
         public async Task<List<DTO_SystemLogResponse>> GetSystemLogs()
         {
             return await _getSystemLogRepository.GetSystemLogs();

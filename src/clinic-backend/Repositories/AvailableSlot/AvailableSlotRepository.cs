@@ -20,6 +20,8 @@ namespace Repositories.AvailableSlot
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-10: Xem khung giờ còn trống để đặt lịch.
+        // UC: TestCaseBookingAppointment
         public virtual async Task<DTO_DoctorScheduleResponse> GetAvailableSchedule(string doctorId, int userId, string roleId)
         {
             var response = new DTO_DoctorScheduleResponse();

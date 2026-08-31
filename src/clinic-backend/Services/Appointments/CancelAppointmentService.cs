@@ -17,6 +17,8 @@ namespace Services.Appointments
             _repositoryCancelAppointment = repositoryCancelAppointment;
         }
 
+        // FR-12: Hủy lịch khám.
+        // UC: TestCaseCancelAppointment
         public async Task CancelAppointment(DTO_CancelAppointmentRequest request, int currentUserId)
         {
             var appointment = await _repositoryCancelAppointment.GetAppointmentInfo(request.AppointmentId);

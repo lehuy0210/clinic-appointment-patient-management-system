@@ -1,0 +1,53 @@
+@urlAuth = http://localhost:5285/api/v1/users
+@urlSchedules = http://localhost:5285/api/v1/schedules
+
+### ---------------------------------------------------------
+### 0. (Tiền điều kiện) Đăng nhập bằng tài khoản Bác sĩ
+### Mục tiêu: Gọi API này để sinh ra Cookie cho Bác sĩ (Quyền VT-02)
+# @name loginDoctor
+### ---------------------------------------------------------
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "doctor",
+  "password": "123456"
+}
+
+
+### ---------------------------------------------------------
+### 1. [TC-REGISTER_Specialty-001] Luồng chính: Khai báo chuyên khoa
+### Method: PUT | URL: /api/v1/schedules/register-specialty
+### Header: Content-Type: application/json, Cookie (Tự động lấy từ loginDoctor)
+### Body gửi đi: {"specialtyId": "CK-01"}
+### HTTP code mong đợi: 201 Created
+### Các trường bắt buộc có trong phản hồi: code (REGISTER_SPECIALTY_SUCCESS), message, details (chứa Id, SpecialtyId)
+### ---------------------------------------------------------
+PUT {{urlSchedules}}/register-specialty
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+
+{
+  "specialtyId": "CK-01"
+}
+
+
+### ---------------------------------------------------------
+### 2. [TC-WORK-SCHEDULE-001] Luồng chính: Quản lý lịch làm việc (Đăng ký giờ khám)
+### Method: POST | URL: /api/v1/schedules
+### Header: Content-Type: application/json, Cookie (Tự động lấy từ loginDoctor)
+### Body gửi đi: Chứa đầy đủ model, dayOff để rỗng
+### HTTP code mong đợi: 201 Created
+### Các trường bắt buộc có trong phản hồi: code (REGISTER_SCHEDULE_SUCCESS), message, details
+### ---------------------------------------------------------
+POST {{urlSchedules}}
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+{
+  "doctorId": null,
+  "date": "2026-08-26",
+  "dayOff": null,
+  "startTime": "08:00:00",
+  "endTime": "11:30:00",
+  "maxSlots": 20
+}

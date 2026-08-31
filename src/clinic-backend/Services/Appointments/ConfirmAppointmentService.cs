@@ -16,6 +16,8 @@ namespace Services.Appointments
             _repositoryConfirmAppointment = repositoryConfirmAppointment;
         }
 
+        // FR-14: Xác nhận lịch hẹn.
+        // UC: TestCaseConfirmAppointment
         public async Task ConfirmAppointment(DTO_ConfirmAppointmentRequest request, int currentUserId)
         {
             await _repositoryConfirmAppointment.ConfirmAppointment(

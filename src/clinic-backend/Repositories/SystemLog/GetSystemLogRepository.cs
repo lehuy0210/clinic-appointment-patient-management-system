@@ -20,6 +20,8 @@ namespace Repositories.SystemLog
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-04: Xem nhật ký hệ thống.
+        // UC: TestCaseManagementAccount
         public async Task<List<DTO_SystemLogResponse>> GetSystemLogs()
         {
             string nameProc = "sp_GetSystemLogs";

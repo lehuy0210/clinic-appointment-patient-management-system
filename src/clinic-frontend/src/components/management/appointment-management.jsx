@@ -68,8 +68,6 @@ export default function AppointmentManager() {
 
   const [activeTab, setActiveTab] = useState(isReceptionist ? 'ALL' : 'CONFIRMED');
 
-  // 🌟 ĐÃ XÓA useEffect chứa setCurrentPage để tránh lỗi Cascading Renders của Linter
-
   useEffect(() => {
     const controller = new AbortController();
 
@@ -141,8 +139,10 @@ export default function AppointmentManager() {
     }
   };
 
-  const handleUpdate = (appointmentId) => {
-    alert(`Mở form cập nhật cho lịch khám: ${appointmentId}`);
+  const handleUpdate = (appt) => {
+    const patientId = appt.PatientId || appt.patientId;
+
+    navigate(`/booking-appointment?mode=update&oldApptId=${appt.appointmentId}&patientId=${patientId}`);
   };
 
   const handleCreateExaminationForm = (appointmentId) => {
@@ -205,7 +205,6 @@ export default function AppointmentManager() {
           type="text"
           placeholder="🔍 Tìm số điện thoại..."
           value={searchPhone}
-          // 🌟 ĐÃ SỬA: Thêm setCurrentPage(1) thẳng vào onChange
           onChange={(e) => {
             setSearchPhone(e.target.value);
             setCurrentPage(1);
@@ -444,7 +443,7 @@ export default function AppointmentManager() {
                             {showUpdateCancelBtn && (
                               <>
                                 <button
-                                  onClick={() => handleUpdate(appt.appointmentId)}
+                                  onClick={() => handleUpdate(appt)}
                                   disabled={isRowLoading}
                                   className="btn-action btn-update"
                                 >

@@ -17,6 +17,8 @@ namespace Services.Doctor
             _getDoctorRepository = getDoctorRepository;
         }
 
+        // FR-05: Xem bác sĩ theo chuyên khoa.
+        // UC: TestCaseWorkSchedule
         public async Task<List<DTO_DoctorResponse>> GetDoctorsBySpecialtyId(string specialtyId)
         {
             return await _getDoctorRepository.GetDoctorsBySpecialtyId(specialtyId);

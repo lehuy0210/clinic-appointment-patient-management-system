@@ -54,6 +54,10 @@ namespace ApiTest
                 TimeSlotId = "TS8100005"
             };
 
+            _mockDatabase
+                .Setup(db => db.StringIncrementAsync(It.IsAny<RedisKey>(), 1, CommandFlags.None))
+                .ReturnsAsync(1);
+
             _mockHttpMessageHandler
                 .Protected()
                 .Setup<Task<HttpResponseMessage>>(
@@ -64,21 +68,13 @@ namespace ApiTest
                 .ReturnsAsync(new HttpResponseMessage
                 {
                     StatusCode = HttpStatusCode.OK,
-                    Content = new StringContent("{\"status\":\"ok\"}")
+                    Content = new StringContent("{\"success\":true}")
                 });
-
-            _mockDatabase
-                .Setup(db => db.KeyExistsAsync(It.IsAny<RedisKey>(), CommandFlags.None))
-                .ReturnsAsync(true);
-
-            _mockDatabase
-                .Setup(db => db.HashGetAsync(It.IsAny<RedisKey>(), "status", CommandFlags.None))
-                .ReturnsAsync("SUCCESS");
 
             var result = await _bookingService.EnqueueOrExecuteBooking(userId, request);
 
             Assert.NotNull(result);
-            Assert.StartsWith("APT", result);
+            Assert.StartsWith("LH-", result);
         }
 
         [Fact]
@@ -97,6 +93,10 @@ namespace ApiTest
                 MedicalHistory = "Ho 3 ngay lien tuc"
             };
 
+            _mockDatabase
+                .Setup(db => db.StringIncrementAsync(It.IsAny<RedisKey>(), 1, CommandFlags.None))
+                .ReturnsAsync(2);
+
             _mockHttpMessageHandler
                 .Protected()
                 .Setup<Task<HttpResponseMessage>>(
@@ -107,21 +107,13 @@ namespace ApiTest
                 .ReturnsAsync(new HttpResponseMessage
                 {
                     StatusCode = HttpStatusCode.OK,
-                    Content = new StringContent("{\"status\":\"ok\"}")
+                    Content = new StringContent("{\"success\":true}")
                 });
-
-            _mockDatabase
-                .Setup(db => db.KeyExistsAsync(It.IsAny<RedisKey>(), CommandFlags.None))
-                .ReturnsAsync(true);
-
-            _mockDatabase
-                .Setup(db => db.HashGetAsync(It.IsAny<RedisKey>(), "status", CommandFlags.None))
-                .ReturnsAsync("SUCCESS");
 
             var result = await _bookingService.EnqueueOrExecuteBooking(userId, request);
 
             Assert.NotNull(result);
-            Assert.StartsWith("APT", result);
+            Assert.StartsWith("LH-", result);
         }
     }
 }

@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Repositories
 {
-    public class AccountManagementRepository 
+    public class AccountManagementRepository
     {
         private readonly string connectionString;
         public AccountManagementRepository()
@@ -24,6 +24,8 @@ namespace Repositories
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-04: Quản lý tài khoản.
+        // UC: TestCaseManagementAccount
         public virtual int InsertAccount(DTO_InsertAccountRequest request, string hashedPassword, string roleId)
         {
             string nameProc = "sp_insertAccount";
@@ -34,9 +36,9 @@ namespace Repositories
                 cmd.CommandType = CommandType.StoredProcedure;
 
                 cmd.Parameters.AddWithValue("@Username", request.Username);
-                cmd.Parameters.AddWithValue("@Password", hashedPassword); 
+                cmd.Parameters.AddWithValue("@Password", hashedPassword);
                 cmd.Parameters.AddWithValue("@RoleId", roleId);
-                cmd.Parameters.AddWithValue("@IsActive", true); 
+                cmd.Parameters.AddWithValue("@IsActive", true);
                 cmd.Parameters.AddWithValue("@FullName", request.FullName);
 
                 conn.Open();
@@ -46,6 +48,8 @@ namespace Repositories
             }
         }
 
+        // FR-04: Xem danh sách tài khoản đang hoạt động.
+        // UC: TestCaseManagementAccount
         public async Task<List<DTO_UserListItemResponse>> GetUsersIsActiveListAsync()
         {
             string nameProc = "sp_GetUsersIsActiveList";

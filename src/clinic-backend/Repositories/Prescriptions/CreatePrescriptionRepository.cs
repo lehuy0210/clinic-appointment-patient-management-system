@@ -21,6 +21,8 @@ namespace Repositories.Prescriptions
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-16: Kê đơn thuốc.
+        // UC: TestCaseCreatePrescription
         public virtual async Task CreatePrescription(string formId, int userId, List<DTO_PrescriptionDetailRequest> medicines)
         {
             DataTable dtMedicines = new DataTable();

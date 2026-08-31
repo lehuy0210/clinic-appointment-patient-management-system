@@ -18,6 +18,8 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-02")]
         [HttpGet]
+        // FR-16: Xem danh mục thuốc khi kê đơn.
+        // UC: TestCaseCreatePrescription
         public async Task<IActionResult> GetMedicineList()
         {
             var medicines = await _getMedicineListService.GetMedicineList();

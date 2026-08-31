@@ -10,6 +10,7 @@ using Microsoft.OpenApi.Models;
 using Repositories;
 using Repositories.Appointments;
 using Repositories.AvailableSlot;
+using Repositories.Dashboard;
 using Repositories.Doctor;
 using Repositories.Examinations;
 using Repositories.Medicines;
@@ -18,6 +19,7 @@ using Repositories.SystemLog;
 using Services;
 using Services.Appointments;
 using Services.AvailableSlot;
+using Services.Dashboard;
 using Services.Doctor;
 using Services.Examinations;
 using Services.Medicines;
@@ -70,6 +72,8 @@ builder.Services.AddScoped<GetMedicineListRepository>();
 builder.Services.AddScoped<GetMedicineListService>();
 builder.Services.AddScoped<GetSystemLogRepository>();
 builder.Services.AddScoped<GetSystemLogService>();
+builder.Services.AddScoped<GetDashboardRepository>();
+builder.Services.AddScoped<GetDashboardService>();
 
 builder.Services.AddHttpClient();
 

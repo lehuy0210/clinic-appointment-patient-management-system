@@ -18,11 +18,13 @@ namespace Services.Examinations
             _repositoryGetExaminationForm = getExaminationFormRepository;
         }
 
+        // FR-17: Xem phiếu khám.
+        // UC: TestCaseGetExaminationForm
         public virtual async Task<DTO_ExaminationFormResponse?> GetExaminationForm(string formId, int userId, string roleId)
         {
             var data = await _repositoryGetExaminationForm.GetExaminationForm(formId, userId, roleId);
 
-            if(data == null)
+            if (data == null)
             {
                 throw new Exception("NOT_FOUND: Không tìm thấy phiếu khám.");
             }
@@ -30,6 +32,8 @@ namespace Services.Examinations
             return data;
         }
 
+        // FR-17: Xem danh sách phiếu khám.
+        // UC: TestCaseGetExaminationForm
         public async Task<List<DTO_ExaminationFormListItemResponse>> GetAllExaminationForms(int userId, string roleId)
         {
             var list = await _repositoryGetExaminationForm.GetAllExaminationForms(userId, roleId);
@@ -42,6 +46,8 @@ namespace Services.Examinations
             return list;
         }
 
+        // FR-17: Xem lịch sử phiếu khám.
+        // UC: TestCaseGetExaminationForm
         public async Task<IEnumerable<DTO_HistoryExaminationFormList>> GetHistoryByAppointmentId(string appointmentId)
         {
             return await _repositoryGetExaminationForm.GetHistoryByAppointmentId(appointmentId);

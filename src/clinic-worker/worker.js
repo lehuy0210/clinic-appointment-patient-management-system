@@ -1,3 +1,4 @@
+//Tất cả do AI sinh ra
 require("dotenv").config();
 const express = require("express");
 const { Queue, Worker } = require("bullmq");
@@ -5,6 +6,7 @@ const IORedis = require("ioredis");
 const sql = require("mssql");
 const bcrypt = require("bcrypt");
 const winston = require("winston");
+const nodemailer = require("nodemailer");
 
 const logger = winston.createLogger({
     level: process.env.LOG_LEVEL || 'debug',
@@ -30,9 +32,8 @@ const dbConfig = {
     database: process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    port: parseInt(process.env.DB_PORT) || 1433,
+    port: parseInt(process.env.DB_PORT),
     options: {
-        instanceName: process.env.DB_INSTANCE,
         encrypt: false, 
         trustServerCertificate: true, 
     },
@@ -41,7 +42,7 @@ const dbConfig = {
 const poolPromise = new sql.ConnectionPool(dbConfig)
     .connect()
     .then((pool) => {
-        logger.info("✅ Đã kết nối thành công tới SQL Server (Pure JS Driver)");
+        logger.info("✅ Đã kết nối thành công tới SQL Server");
         return pool;
     })
     .catch((err) => {
@@ -53,6 +54,8 @@ const bookingQueue = new Queue("booking-queue", { connection });
 const app = express();
 app.use(express.json());
 
+// BR-02, BR-03, BR-04: Luồng đặt lịch được chuyển vào queue để xử lý tập trung
+// bởi sp_BookingAppointment ở tầng CSDL.
 app.post("/api/internal/enqueue", async (req, res) => {
     try {
         const { JobId, Data } = req.body;
@@ -131,7 +134,7 @@ const worker = new Worker(
             return {
                 success: true,
                 message: `Ghi CSDL thành công!`,
-                appointmentId: appointmentId,
+                appointmentId: appointmentId, 
                 userId: resolvedId
             };
         } catch (err) {
@@ -139,15 +142,19 @@ const worker = new Worker(
             throw err;
         }
     },
-    {
-        connection,
-        concurrency: 3,
-    },
+    { connection, concurrency: 3 }
 );
 
 worker.on("completed", async (job, returnvalue) => {
     logger.info(`[Booking_Create] ✅ HOÀN THÀNH JobID: ${job.id} | AppointmentId: ${returnvalue.appointmentId || 'N/A'}`);
-    await connection.hset(`job-result:${job.id}`, "status", "SUCCESS", "message", returnvalue.message);
+    
+    await connection.hset(
+        `job-result:${job.id}`, 
+        "status", "SUCCESS", 
+        "message", returnvalue.message,
+        "appointmentId", returnvalue.appointmentId
+    );
+    
     await connection.expire(`job-result:${job.id}`, 30);
 });
 
@@ -160,3 +167,112 @@ worker.on("failed", async (job, err) => {
         await connection.expire(`job-result:${job.id}`, 30);
     }
 });
+
+const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: process.env.SMTP_PORT,
+    secure: false,
+    auth: {
+        user: process.env.SMTP_USER, 
+        pass: process.env.SMTP_PASS, 
+    },
+});
+
+const reminderQueue = new Queue("reminder-queue", { connection });
+
+async function setupCronJobs() {
+    await reminderQueue.add("qt5-email-sweeper", {}, {
+        repeat: { pattern: "*/30 * * * *" }, 
+        removeOnComplete: true,
+        removeOnFail: true
+    });
+    logger.info("⏱️ Đã lên lịch Job QT-5: Quét bỏ hẹn (S-06) và nhắc lịch Email thành công.");
+}
+setupCronJobs();
+
+// eslint-disable-next-line no-unused-vars
+const reminderWorker = new Worker(
+    "reminder-queue",
+    async () => {
+        logger.info(`[QT-5] 🔄 Đang quét CSDL để kiểm tra hết hạn S-01, cập nhật S-06 và nhắc hẹn...`);
+        try {
+            const pool = await poolPromise;
+            const request = pool.request();
+            //BR-05: (Chính sách cấu hình)
+            const dbResult = await request.execute("sp_ProcessRemindersAndNoShows");
+            const expiredHolds = dbResult.recordsets[0] || [];  
+            const noShows = dbResult.recordsets[1] || []; 
+            const reminders = dbResult.recordsets[2] || []; 
+
+            logger.info(`[QT-5] 📊 Thống kê: Hủy ${expiredHolds.length} đơn giữ tạm | Chuyển ${noShows.length} ca sang S-06 | Gửi ${reminders.length} email nhắc hẹn.`);
+
+            for (const item of expiredHolds) {
+                if (item.Email) {
+                    try {
+                        await transporter.sendMail({
+                            from: `"Phòng Khám Đa Khoa" <${process.env.SMTP_USER}>`,
+                            to: item.Email,
+                            subject: "Thông báo: Hủy lịch hẹn do quá hạn xác nhận",
+                            text: `Xin chào ${item.PatientName},\n\nDo phòng khám không thể xác nhận lịch hẹn của bạn trong thời gian quy định (trước 4 tiếng), hệ thống đã tự động hủy lịch giữ tạm để nhường chỗ cho bệnh nhân khác.\n\nVui lòng đặt lại lịch mới nếu bạn vẫn có nhu cầu đến khám.\n\nTrân trọng!`,
+                        });
+                        logger.info(`[Email S-05] ✅ Đã gửi email báo hủy giữ tạm tới ${item.Email}`);
+                    } catch (mailErr) {
+                        logger.error(`[Email S-05] ❌ Lỗi gửi email tới ${item.Email}: ${mailErr.message}`);
+                    }
+                }
+            }
+
+            for (const item of noShows) {
+                if (item.Email) {
+                    try {
+                        const d = new Date(item.AppointmentDate);
+                        const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+                        await transporter.sendMail({
+                            from: `"Phòng Khám Đa Khoa" <${process.env.SMTP_USER}>`,
+                            to: item.Email,
+                            subject: "Thông báo: Lịch hẹn khám bệnh đã bị hủy do quá giờ",
+                            text: `Xin chào ${item.PatientName},\n\nPhòng khám ghi nhận bạn đã bỏ lỡ lịch hẹn vào ngày ${dateStr}.\nLịch hẹn của bạn đã tự động chuyển sang trạng thái hủy (Bỏ hẹn).\n\nNếu cần hỗ trợ, vui lòng liên hệ lại với phòng khám.\n\nTrân trọng!`,
+                        });
+                        logger.info(`[Email S-06] ✅ Đã gửi email cảnh báo bỏ hẹn tới ${item.Email}`);
+                    } catch (mailErr) {
+                        logger.error(`[Email S-06] ❌ Lỗi gửi email tới ${item.Email}: ${mailErr.message}`);
+                    }
+                }
+            }
+
+            for (const apt of reminders) {
+                const d = new Date(apt.AppointmentDate);
+                const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+                let timeStr = apt.StartTime;
+                if (timeStr instanceof Date) {
+                    timeStr = timeStr.toISOString().substring(11, 16);
+                }
+
+                if (apt.Email) {
+                    try {
+                        await transporter.sendMail({
+                            from: `"Phòng Khám Đa Khoa" <${process.env.SMTP_USER}>`,
+                            to: apt.Email,
+                            subject: "Nhắc nhở lịch hẹn khám bệnh",
+                            text: `Xin chào ${apt.PatientName},\n\nPhòng khám xin nhắc bạn có lịch hẹn khám bệnh vào ngày ${dateStr} lúc ${timeStr}.\nVui lòng đến đúng giờ để được phục vụ tốt nhất.\n\nTrân trọng!`,
+                        });
+                        logger.info(`[Email QT-5] ✅ Đã gửi nhắc lịch thành công tới ${apt.Email}`);
+                    } catch (mailErr) {
+                        logger.error(`[Email QT-5] ❌ Lỗi khi gửi email tới ${apt.Email}: ${mailErr.message}`);
+                    }
+                }
+            }
+
+            return { 
+                success: true, 
+                expiredHolds: expiredHolds.length, 
+                noShowsUpdated: noShows.length, 
+                emailsSent: reminders.length 
+            };
+        } catch (err) {
+            logger.error(`[QT-5] ❌ Lỗi thực thi job định thời: ${err.message}`);
+            throw err;
+        }
+    },
+    { connection, concurrency: 1 }
+);

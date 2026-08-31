@@ -21,6 +21,8 @@ namespace Repositories.Appointments
                                 ?? throw new InvalidOperationException("Connection string không tìm thấy");
         }
 
+        // FR-11: Xem lịch khám.
+        // UC: TestCaseGetPatientAppointment
         public async Task<DTO_GetPatientAppointmentResponse?> GetPatientAppointment(string appointmentId, int userId)
         {
             string nameProc = "sp_GetPatientAppointment";
@@ -55,6 +57,8 @@ namespace Repositories.Appointments
             return appointment;
         }
 
+        // FR-11: Xem danh sách lịch khám của bệnh nhân.
+        // UC: TestCaseGetPatientAppointment
         public async Task<List<DTO_PatientAppointmentListItemResponse>> GetAllPatientAppointments(int userId)
         {
             string nameProc = "sp_GetAllPatientAppointments";
@@ -96,6 +100,8 @@ namespace Repositories.Appointments
             }
             return appointments;
         }
+        // FR-11: Xem toàn bộ lịch khám.
+        // UC: TestCaseGetPatientAppointment
         public async Task<List<DTO_PatientAppointmentManagementListItemResponse>> GetAllAppointments()
         {
             string nameProc = "sp_GetAllAppointments";

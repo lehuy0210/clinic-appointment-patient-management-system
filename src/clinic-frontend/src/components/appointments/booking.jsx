@@ -7,6 +7,8 @@ import AvailableSlotList from './available-slot-list';
 import { formatDateVN } from '../../utils/date-formatter';
 import '../../css/appointments/booking.css';
 
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 //Tất cả do AI sinh ra
 export default function BookingWizard() {
   const [user] = useState(() => {
@@ -24,6 +26,7 @@ export default function BookingWizard() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [serverMessage, setServerMessage] = useState(null);
+  const [appointmentId, setAppointmentId] = useState('');
 
   const [bookingData, setBookingData] = useState({
     specialty: null,
@@ -35,7 +38,7 @@ export default function BookingWizard() {
     phoneNumber: user?.phoneNumber || '',
     email: user?.email || '',
     gender: user?.gender || '',
-    dateOfBirth: user?.dateOfBirth || '',
+    dateOfBirth: user?.dateOfBirth ? new Date(user.dateOfBirth) : null, // Chuyển thành Date object cho DatePicker
     address: user?.address || '',
   });
 
@@ -75,6 +78,17 @@ export default function BookingWizard() {
     try {
       setLoading(true);
 
+      let finalDob = null;
+      if (bookingData.dateOfBirth) {
+        const d = new Date(bookingData.dateOfBirth);
+        if (!isNaN(d.getTime())) {
+          const yyyy = d.getFullYear();
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const dd = String(d.getDate()).padStart(2, '0');
+          finalDob = `${yyyy}-${mm}-${dd}`;
+        }
+      }
+
       const payload = {
         doctorId: bookingData.doctor?.id,
         timeSlotId: bookingData.slot?.id || bookingData.slot,
@@ -84,14 +98,23 @@ export default function BookingWizard() {
         phoneNumber: finalPhone,
         email: user?.email || bookingData.email?.trim() || null,
         gender: user?.gender || bookingData.gender || null,
-        dateOfBirth: user?.dateOfBirth || bookingData.dateOfBirth || null,
+        dateOfBirth: finalDob,
         address: user?.address || bookingData.address?.trim() || null,
       };
 
-      const response = await apiClient.post('/api/v1/appointment', payload);
+      const response = await apiClient.post('/api/v1/appointments', payload);
 
-      setServerMessage({ type: 'success', text: `Đặt lịch thành công! Mã: ${response.data.success.details[0].issue}` });
-      setStep(5);
+      const details = response.data?.success?.details || [];
+      const aptDetail = details.find((d) => d.field === 'appointmentId' || d.field === 'jobId');
+      const newAptId = aptDetail?.issue;
+
+      if (newAptId) {
+        setAppointmentId(newAptId);
+        setServerMessage({ type: 'success', text: `🎉 Đặt lịch thành công! Mã: ${newAptId}` });
+        setStep(5);
+      } else {
+        throw new Error('Không nhận được mã phiếu từ máy chủ.');
+      }
     } catch (err) {
       const errorData = err.response?.data;
       let errorMessage = 'Có lỗi xảy ra khi đặt lịch.';
@@ -214,12 +237,30 @@ export default function BookingWizard() {
                   <label style={{ display: 'block', marginBottom: '5px' }}>
                     <strong>Ngày sinh:</strong>
                   </label>
-                  <input
-                    type="date"
-                    value={bookingData.dateOfBirth}
-                    onChange={(e) => handleChange('dateOfBirth', e.target.value)}
-                    style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
-                  />
+
+                  <div style={{ width: '100%' }}>
+                    <DatePicker
+                      selected={bookingData.dateOfBirth}
+                      onChange={(date) => handleChange('dateOfBirth', date)}
+                      dateFormat="dd/MM/yyyy"
+                      placeholderText="dd/mm/yyyy"
+                      showYearDropdown
+                      showMonthDropdown
+                      dropdownMode="select"
+                      customInput={
+                        <input
+                          type="text"
+                          style={{
+                            width: '100%',
+                            padding: '10px 14px',
+                            border: '1px solid #cbd5e1',
+                            borderRadius: '6px',
+                            boxSizing: 'border-box',
+                          }}
+                        />
+                      }
+                    />
+                  </div>
                 </div>
 
                 <input
@@ -242,10 +283,24 @@ export default function BookingWizard() {
         );
       default:
         return (
-          <div className="step-content success-screen">
-            <h3>🎉 Chúc mừng!</h3>
-            <p>Bạn đã đặt lịch khám thành công.</p>
-            <button className="btn-next" onClick={() => (window.location.href = '/home')}>
+          <div className="step-content success-screen" style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '56px', marginBottom: '16px' }}>🎉</div>
+            <h3 style={{ color: '#111827', fontSize: '24px', fontWeight: '600', marginBottom: '8px' }}>
+              Đặt lịch thành công!
+            </h3>
+            <p style={{ color: '#6b7280', fontSize: '15px', marginBottom: '16px' }}>
+              Lịch khám của bạn đã được ghi nhận. Chúng tôi sẽ liên hệ xác nhận trong thời gian sớm nhất.
+            </p>
+            {appointmentId && (
+              <p style={{ color: '#059669', fontSize: '20px', fontWeight: 'bold', marginBottom: '28px' }}>
+                Mã khám: {appointmentId}
+              </p>
+            )}
+            <button
+              className="btn-next"
+              style={{ padding: '12px 32px', width: 'auto', display: 'inline-block' }}
+              onClick={() => (window.location.href = '/home')}
+            >
               Về trang chủ
             </button>
           </div>

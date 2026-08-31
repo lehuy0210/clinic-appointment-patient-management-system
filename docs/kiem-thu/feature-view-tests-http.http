@@ -1,0 +1,72 @@
+@urlExaminations = http://localhost:5285/api/v1/Examination
+@urlAppointments = http://localhost:5285/api/v1/appointments
+@urlAuth = http://localhost:5285/api/v1/users
+@urlPatients = http://localhost:5285/api/v1/patients
+
+### =========================================================
+### [CHUẨN BỊ] ĐĂNG NHẬP ĐỂ LẤY COOKIE (CHẠY ĐẦU TIÊN)
+### =========================================================
+
+# @name loginPatient
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "nguyenvana",
+  "password": "123456"
+}
+
+###
+# @name loginDoctor
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "doctor",
+  "password": "123456"
+}
+
+
+### =========================================================
+### [UC3.3] XEM HỒ SƠ KHÁM (GET PATIENT RECORD)
+### =========================================================
+
+### ---------------------------------------------------------
+### [TC-GET-PatientRecord-001] Luồng chính: Bệnh nhân xem hồ sơ cá nhân
+### Method: GET
+### URL: /api/v1/patients/10 (hoặc gọi trống /api/v1/patients nếu lấy theo token)
+### Expected HTTP Code: 200 OK
+### Require: code (GET_RECORD_SUCCESS), message (Lấy thông tin thành công), details (Id: 10), dataReponse (recordId, patientId,...)
+### ---------------------------------------------------------
+GET {{urlPatients}}/10
+Cookie: {{loginPatient.response.headers.Set-Cookie}}
+
+
+### =========================================================
+### [UC4.2] XEM LỊCH KHÁM (GET PATIENT APPOINTMENT)
+### =========================================================
+
+### ---------------------------------------------------------
+### [TC-GET-PatientAppointment-001] Luồng chính: Xem chi tiết lịch khám
+### Method: GET
+### URL: /api/v1/appointments/LH-001
+### Expected HTTP Code: 200 OK
+### Require: code (GET_PATIENT_APPOINTMENT_SUCCESS), message (Lấy thông tin lịch khám thành công), details (Id, AppointmentId), dataReponse
+### ---------------------------------------------------------
+GET {{urlAppointments}}/LH-001
+Cookie: {{loginPatient.response.headers.Set-Cookie}}
+
+
+### =========================================================
+### [UC5.3] XEM PHIẾU KHÁM (GET EXAMINATION FORM)
+### =========================================================
+
+### ---------------------------------------------------------
+### [TC-GET-ExaminationForm-001] Luồng chính: Xem phiếu khám theo FormId
+### Method: GET
+### URL: /api/v1/Examination/PK-001
+### Expected HTTP Code: 200 OK
+### Require: code (GET_EXAMINATION_FORM_SUCCESS), message (Lấy thông tin phiếu khám thành công.), details (FormId), dataReponse (formId, diagnosis, medicines...)
+### ---------------------------------------------------------
+GET {{urlExaminations}}/PK-001
+Cookie: {{loginPatient.response.headers.Set-Cookie}}

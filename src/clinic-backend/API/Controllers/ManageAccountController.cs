@@ -21,6 +21,8 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-01")]
         [HttpPost]
+        // FR-04: Quản lý tài khoản.
+        // UC: TestCaseManagementAccount
         public IActionResult InsertAccount([FromBody] DTO_InsertAccountRequest request)
         {
             DTO_InsertAccountReponse createdAccountRequest = _accountManagementService.InsertAccount(request, request.Role);
@@ -45,6 +47,8 @@ namespace API.Controllers
 
         [Authorize(Roles = "VT-01")]
         [HttpGet]
+        // FR-04: Xem danh sách tài khoản đang hoạt động.
+        // UC: TestCaseManagementAccount
         public async Task<IActionResult> GetUsersIsActiveList()
         {
             var users = await _accountManagementService.GetUsersIsActiveListAsync();

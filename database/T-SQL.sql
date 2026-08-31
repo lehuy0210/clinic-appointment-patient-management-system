@@ -1,5 +1,42 @@
 ﻿USE ClinicSystem
 GO
+
+/*
+    TRACEABILITY - FUNCTIONAL REQUIREMENTS (FR)
+    FR-01 Dang nhap: sp_Login
+    FR-02 Dang ky: sp_Register
+    FR-03 Cap nhat mat khau: sp_updatePassword
+    FR-04 Xoa tai khoan: sp_deleteAccount
+    FR-05 Khai bao chuyen khoa: sp_registerSpecialty, sp_GetSpecialtyList, sp_GetDoctorsBySpecialtyId
+    FR-06 Quan ly lich lam viec: sp_registerSchedule, sp_GetDoctorMonthlySchedule, sp_GetAvailableSlotsByDoctor
+    FR-07 Cap nhat thong tin ho so: sp_savePatientInfo
+    FR-08 Xoa ho so kham: sp_deletePatientRecord
+    FR-09 Xem ho so kham: sp_GetPatientRecord, sp_GetExaminationForm, sp_GetExaminationDetailsByAppointmentId
+    FR-10 Dat lich kham: sp_BookingAppointment
+    FR-11 Xem lich kham: sp_GetPatientAppointment, sp_GetAllPatientAppointments, sp_GetAllAppointments
+    FR-12 Huy lich kham: sp_CancelAppointment
+    FR-13 Cap nhat lich kham: sp_UpdateAppointment
+    FR-14 Xac nhan lich hen: sp_ConfirmAppointment
+    FR-15 Ghi phieu kham: sp_CreateExaminationForm
+    FR-16 Ke don thuoc: sp_CreatePrescription
+    FR-17 Xem phieu kham: sp_GetExaminationForm, sp_GetAllExaminationForms
+
+    TRACEABILITY - BUSINESS RULES (BR)
+    BR-01 Moi lich hen gan voi benh nhan, bac si va khung gio: sp_BookingAppointment
+    BR-02 Khong trung lich khi dat dong thoi: sp_BookingAppointment, sp_registerSchedule
+    BR-03 Gioi han luot kham va hang doi khi day: sp_BookingAppointment
+    BR-04 Xac nhan khi con cho; giu cho tam het han: sp_ConfirmAppointment
+        (co che giu cho tam can job/logic bo sung)
+    BR-05 Nhac hen theo cau hinh (email/Zalo): chua co procedure trong file nay
+    BR-06 Chi doi tuong co quyen moi duoc sua/huy lich: sp_UpdateAppointment,
+        sp_CancelAppointment, sp_ConfirmAppointment
+    BR-07 Ghi nhat ky thay doi lich hen, phieu kham, don thuoc: SystemLog
+    BR-08 Bao mat du lieu benh nhan theo vai tro: sp_GetPatientAppointment,
+        sp_GetExaminationForm, sp_GetAllExaminationForms, sp_CreatePrescription
+    BR-09 Uu tien theo muc khan cap/thu tu va can bang tai: chua co procedure trong file nay
+*/
+
+-- FR-02 | Dang ky tai khoan
 CREATE PROC sp_Register
 (
 	@Username nvarchar(100),
@@ -20,6 +57,7 @@ IF EXISTS (SELECT * FROM [User] WHERE Username = @Username)
 END
 GO
 
+-- FR-01 | Dang nhap
 CREATE PROC sp_Login
 (
 	@AccountIdentifier nvarchar(100)
@@ -52,6 +90,7 @@ SELECT
 END
 GO
 
+-- FR-07 | Cap nhat thong tin ho so benh nhan
 CREATE PROC sp_savePatientInfo
 (
 	@Id int,
@@ -108,6 +147,7 @@ BEGIN
 END
 GO
 
+-- FR-09 | Tao ho so benh an tap trung
 CREATE PROC sp_createPatientRecord
 (
     @UserId int,
@@ -140,6 +180,7 @@ END
 
 GO
 
+-- FR-09 | Xem ho so kham
 CREATE PROCEDURE sp_GetPatientRecord
     @UserId INT
 AS
@@ -166,6 +207,8 @@ BEGIN
       AND pr.IsActive = 1 
 END
 GO
+
+-- FR-08 | Xoa ho so kham
 CREATE PROC sp_deletePatientRecord
 (
     @UserId int
@@ -181,6 +224,7 @@ BEGIN
     )
 END
 GO
+-- FR-03 | Cap nhat mat khau
 CREATE PROC sp_updatePassword
 (
 	@Id int,
@@ -195,6 +239,7 @@ BEGIN
     SELECT Username FROM [User] WHERE Id = @Id;
 END
 GO
+-- FR-04 | Xoa tai khoan
 CREATE PROC sp_deleteAccount
 (
     @Id int,
@@ -231,6 +276,7 @@ BEGIN
 END
 GO
 
+-- FR-05 | Tao tai khoan nhan vien theo vai tro
 CREATE PROCEDURE sp_insertAccount
     @Username VARCHAR(50),
     @Password VARCHAR(255),
@@ -295,6 +341,7 @@ BEGIN
 END;
 GO
 
+-- FR-05 | Khai bao chuyen khoa cho bac si
 CREATE PROC sp_registerSpecialty
 (
     @UserId int,
@@ -308,6 +355,7 @@ BEGIN
 END
 GO
 
+-- FR-06 | Quan ly lich lam viec, ngay nghi va suc chua khung gio
 CREATE PROCEDURE sp_registerSchedule
     @DoctorId NVARCHAR(10) = NULL,  
     @UserId INT = NULL,                     
@@ -442,6 +490,7 @@ BEGIN
 END
 GO
 
+-- FR-10 | Dat lich kham; BR-01, BR-02, BR-03
 CREATE PROCEDURE sp_BookingAppointment
     @AppointmentId NVARCHAR(10),
     @Id INT = NULL,                    
@@ -461,28 +510,33 @@ BEGIN
 
     BEGIN TRY
         BEGIN TRANSACTION;
-
+        
         DECLARE @ResolvedPatientId NVARCHAR(20);
         DECLARE @LogUserId INT = @Id;
-        
+        DECLARE @CallerRoleId NVARCHAR(10) = NULL;
+
         IF @Id IS NOT NULL AND @Id > 0
         BEGIN
-            SELECT @ResolvedPatientId = p.PatientId 
-            FROM [User] u
-            INNER JOIN Patient p ON u.Id = p.Id
-            WHERE u.Id = @Id AND u.RoleId = 'VT-04';
+            SELECT @CallerRoleId = RoleId FROM [User] WHERE Id = @Id;
         END
 
-        IF @ResolvedPatientId IS NULL
+        IF @CallerRoleId = 'VT-04'
         BEGIN
-            IF @Id IS NOT NULL AND @Id > 0
-            BEGIN
-                THROW 50004, 'UNAUTHORIZED: Tai khoan da dang nhap nhung chua co ho so benh nhan (Patient).', 1;
-            END
+            SELECT @ResolvedPatientId = p.PatientId 
+            FROM Patient p
+            WHERE p.Id = @Id;
 
+            IF @ResolvedPatientId IS NULL
+            BEGIN
+                THROW 50004, 'UNAUTHORIZED: Tài khoản bệnh nhân chưa có hồ sơ.', 1;
+            END
+        END
+        ELSE
+        BEGIN
             SELECT @ResolvedPatientId = PatientId 
             FROM Patient WITH (UPDLOCK, HOLDLOCK)
             WHERE PhoneNumber = @PhoneNumber;
+
 
             IF @ResolvedPatientId IS NULL
             BEGIN
@@ -494,7 +548,7 @@ BEGIN
                 
                 DECLARE @NewUserId INT = SCOPE_IDENTITY();
                 
-                SET @LogUserId = @NewUserId;
+                IF @LogUserId IS NULL SET @LogUserId = @NewUserId;
                 
                 DECLARE @NextPatientNum INT = 1;
                 SELECT @NextPatientNum = ISNULL(MAX(TRY_CAST(SUBSTRING(PatientId, 4, LEN(PatientId)) AS INT)), 0) + 1
@@ -504,26 +558,34 @@ BEGIN
                 SET @ResolvedPatientId = 'BN-' + CAST(@NextPatientNum AS VARCHAR(10));
                 
                 INSERT INTO Patient (PatientId, Id, FullName, PhoneNumber, Email, Gender, DateOfBirth, Address, MedicalHistory)
-                VALUES (@ResolvedPatientId, @LogUserId, @FullName, @PhoneNumber, @Email, @Gender, @DateOfBirth, @Address, @MedicalHistory);
-            END
-            ELSE
-            BEGIN
-                SELECT @LogUserId = Id FROM Patient WHERE PatientId = @ResolvedPatientId;
+                VALUES (@ResolvedPatientId, @NewUserId, @FullName, @PhoneNumber, @Email, @Gender, @DateOfBirth, @Address, @MedicalHistory);
             END
         END
 
-        UPDATE TimeSlot
-        SET BookedSlots = BookedSlots + 1
-        WHERE TimeSlotId = @TimeSlotId 
-          AND BookedSlots < MaxSlots;
+        DECLARE @CurrentBooked INT;
+        DECLARE @MaxSlots INT;
 
-        IF @@ROWCOUNT = 0
+        SELECT @CurrentBooked = BookedSlots, @MaxSlots = MaxSlots
+        FROM TimeSlot WITH (UPDLOCK, HOLDLOCK)
+        WHERE TimeSlotId = @TimeSlotId;
+
+        DECLARE @FinalStatusId NVARCHAR(10) = @StatusId;
+        DECLARE @IsWaitlist BIT = 0;
+
+        IF @CurrentBooked >= @MaxSlots
         BEGIN
-            THROW 50002, 'FULL_SLOT: Khung gio da day', 1;
+            SET @FinalStatusId = 'S-07';
+            SET @IsWaitlist = 1;
+        END
+        ELSE
+        BEGIN
+            UPDATE TimeSlot
+            SET BookedSlots = BookedSlots + 1
+            WHERE TimeSlotId = @TimeSlotId;
         END
 
         INSERT INTO Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
-        SELECT @AppointmentId, @TimeSlotId, @ResolvedPatientId, @StatusId
+        SELECT @AppointmentId, @TimeSlotId, @ResolvedPatientId, @FinalStatusId
         WHERE NOT EXISTS (
             SELECT 1 FROM Appointment 
             WHERE PatientId = @ResolvedPatientId AND TimeSlotId = @TimeSlotId
@@ -531,18 +593,19 @@ BEGIN
 
         IF @@ROWCOUNT = 0
         BEGIN
-            THROW 50001, 'SHIFT_OVERLAP: Benh nhan da dat lich trong khung gio nay.', 1;
+            THROW 50001, 'SHIFT_OVERLAP: Bệnh nhân đã đặt lịch trong khung giờ này.', 1;
         END
 
         DECLARE @LogId NVARCHAR(10) = LEFT('LOG' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+        DECLARE @LogContent NVARCHAR(1000);
+
+        IF @IsWaitlist = 1
+            SET @LogContent = N'Bệnh nhân đã được xếp vào hàng chờ do khung giờ khám đã đầy (Mã lịch: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
+        ELSE
+            SET @LogContent = N'Lịch khám đã được tạo thành công (Mã lịch khám: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
 
         INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
-        VALUES (
-            @LogId,
-            @LogUserId,
-            N'Bệnh nhân/Khách hàng đã đặt lịch khám thành công (Mã lịch khám: ' + @AppointmentId + N', Mã khung giờ: ' + @TimeSlotId + N')',
-            SYSDATETIME()
-        );
+        VALUES (@LogId, @LogUserId, @LogContent, SYSDATETIME());
 
         COMMIT TRANSACTION;
     END TRY
@@ -554,6 +617,7 @@ BEGIN
 END
 GO
 
+-- FR-11 | Du lieu lich hen co the tra cuu
 CREATE VIEW view_AppointmentInfo
 AS
 SELECT 
@@ -564,6 +628,7 @@ SELECT
 FROM Appointment;
 GO
 
+-- FR-12 | Huy lich kham; BR-06, BR-07
 CREATE PROCEDURE sp_CancelAppointment
     @AppointmentId NVARCHAR(10),
     @TimeSlotId NVARCHAR(10),
@@ -605,6 +670,7 @@ BEGIN
 END;
 GO
 
+-- FR-13 | Cap nhat/doi lich kham; BR-06, BR-07
 CREATE PROCEDURE sp_UpdateAppointment
     @OldAppointmentId NVARCHAR(10),
     @PatientId NVARCHAR(10),
@@ -677,6 +743,7 @@ BEGIN
 END
 GO
 
+-- FR-14 | Xac nhan va cap nhat vong doi lich hen; BR-04, BR-06, BR-07
 CREATE PROCEDURE sp_ConfirmAppointment
     @AppointmentId NVARCHAR(10),
     @NewStatusId NVARCHAR(10),
@@ -750,6 +817,7 @@ BEGIN
 END
 GO
 
+-- FR-15 | Ghi phieu kham va chi dinh can lam sang; BR-07, BR-08
 CREATE PROCEDURE sp_CreateExaminationForm
     @AppointmentId NVARCHAR(10),
     @Diagnosis NVARCHAR(100),
@@ -789,7 +857,13 @@ BEGIN
         IF @ApptDoctorId <> @CurrentDoctorId 
             THROW 50000, 'UNAUTHORIZED_DOCTOR: Bạn không được phép ghi phiếu khám cho bệnh nhân của bác sĩ khác.', 1;
 
-        SET @NewFormId = LEFT('EXM' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+        DECLARE @NextId INT;
+        SELECT @NextId = ISNULL(MAX(CAST(SUBSTRING(FormId, 4, LEN(FormId)) AS INT)), 0) + 1 
+        FROM dbo.ExaminationForm 
+        WHERE FormId LIKE 'PK-%'; 
+
+        SET @NewFormId = 'PK-' + RIGHT('000' + CAST(@NextId AS VARCHAR(3)), 3);
+        -----------------------------------------------------------------
 
         INSERT INTO dbo.ExaminationForm (FormId, AppointmentId, Diagnosis, LabTestRequest, LabTestResult)
         VALUES (@NewFormId, @AppointmentId, @Diagnosis, @LabTestRequest, @LabTestResult);
@@ -804,6 +878,7 @@ BEGIN
 END
 GO
 
+-- FR-11 | Xem chi tiet lich hen; BR-08
 CREATE PROCEDURE sp_GetPatientAppointment
     @AppointmentId NVARCHAR(10), 
     @UserId INT                  
@@ -849,6 +924,7 @@ BEGIN
 END
 GO
 
+-- FR-16 | Ke don thuoc theo danh muc; BR-07, BR-08
 CREATE TYPE dbo.PrescriptionDetailType AS TABLE
 (
     MedicineId NVARCHAR(10),     
@@ -889,7 +965,13 @@ BEGIN
             THROW 50002, 'PRESCRIPTION_ALREADY_EXISTS: Phiếu khám này đã được kê đơn thuốc!', 1;
         END
 
-        DECLARE @PrescriptionId NVARCHAR(10) = LEFT('PRE' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
+        DECLARE @NextId INT;
+        SELECT @NextId = ISNULL(MAX(CAST(SUBSTRING(PrescriptionId, 4, LEN(PrescriptionId)) AS INT)), 0) + 1 
+        FROM dbo.Prescription 
+        WHERE PrescriptionId LIKE 'DT-%';
+
+        DECLARE @PrescriptionId NVARCHAR(10) = 'DT-' + RIGHT('000' + CAST(@NextId AS VARCHAR(3)), 3);
+  
         DECLARE @LogId NVARCHAR(10) = LEFT('LOG' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
 
         INSERT INTO dbo.Prescription (PrescriptionId, FormId, PrescribedDate)
@@ -926,6 +1008,7 @@ BEGIN
 END
 GO
 
+-- FR-17 | Xem phieu kham va don thuoc; BR-08
 CREATE PROCEDURE sp_GetExaminationForm
     @FormId NVARCHAR(10),
     @UserId INT,
@@ -990,6 +1073,7 @@ BEGIN
     END CATCH
 END
 GO
+-- FR-11 | Xem danh sach lich kham cua benh nhan
 CREATE PROCEDURE sp_GetAllPatientAppointments
     @UserId INT
 AS
@@ -1027,6 +1111,7 @@ BEGIN
     END CATCH
 END
 GO
+-- FR-17 | Xem danh sach phieu kham; BR-08
 CREATE PROCEDURE sp_GetAllExaminationForms
     @UserId INT,
     @RoleId NVARCHAR(10)
@@ -1066,6 +1151,7 @@ BEGIN
     END CATCH
 END
 GO
+-- FR-06 | Xem khung gio con trong cua bac si
 CREATE PROCEDURE sp_GetAvailableSlotsByDoctor
     @DoctorId NVARCHAR(10),
     @UserId INT, 
@@ -1109,6 +1195,7 @@ BEGIN
 END
 GO
 
+-- FR-05 | Xem bac si theo chuyen khoa
 CREATE PROC sp_GetDoctorsBySpecialtyId
 (
     @SpecialtyId nvarchar(10)
@@ -1122,6 +1209,7 @@ BEGIN
 END
 GO
 
+-- FR-05 | Xem danh sach chuyen khoa
 CREATE PROC sp_GetSpecialtyList
 AS
 BEGIN
@@ -1129,6 +1217,7 @@ BEGIN
     FROM Specialty
 END
 GO
+-- FR-11 | Xem tat ca lich hen cho le tan/quan tri
 CREATE PROC sp_GetAllAppointments
 AS
 BEGIN
@@ -1171,6 +1260,7 @@ CREATE NONCLUSTERED INDEX IX_Appointment_AppointmentId
 ON dbo.Appointment (AppointmentId);
 GO
 
+-- FR-06 | Xem lich lam viec theo thang cua bac si
 CREATE PROCEDURE sp_GetDoctorMonthlySchedule
     @UserId INT,
     @Month INT,
@@ -1196,6 +1286,7 @@ BEGIN
     WHERE DoctorId = @DoctorId;
 END
 GO
+-- FR-16 | Xem danh muc thuoc
 CREATE PROC sp_GetMedicineList
 AS
 BEGIN
@@ -1247,6 +1338,7 @@ BEGIN
     END CATCH
 END;
 GO
+-- BR-07 | Xem nhat ky thay doi/audit trail
 CREATE PROC sp_GetSystemLogs
 AS
 BEGIN
@@ -1276,6 +1368,7 @@ BEGIN
     END CATCH
 END
 GO
+-- FR-09 | Xem chi tiet ho so kham theo lich hen; BR-08
 CREATE PROC sp_GetExaminationDetailsByAppointmentId
     @AppointmentId NVARCHAR(10)
 AS
@@ -1315,6 +1408,196 @@ BEGIN
     BEGIN CATCH
         THROW;
     END CATCH
+END
+GO
+
+-- BR-05 | Xu ly nhac hen/no-show (thoi diem nhac hen can cau hinh them)
+CREATE PROCEDURE sp_ProcessRemindersAndNoShows
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        DECLARE @CurrentDateTime DATETIME = GETDATE();
+        
+        DECLARE @HoldExpirationHours INT = 4; 
+
+        DECLARE @TempExpiredHolds TABLE (
+            AppointmentId NVARCHAR(10), PatientName NVARCHAR(100), Email NVARCHAR(100)
+        );
+
+        INSERT INTO @TempExpiredHolds (AppointmentId, PatientName, Email)
+        SELECT a.AppointmentId, p.FullName, p.Email
+        FROM Appointment a
+        INNER JOIN Patient p ON a.PatientId = p.PatientId
+        INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        WHERE a.StatusId = 'S-01'
+          AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.StartTime), CAST(ts.[Date] AS DATETIME)) 
+              <= DATEADD(hour, @HoldExpirationHours, @CurrentDateTime); 
+
+        UPDATE a
+        SET a.StatusId = 'S-05' 
+        FROM Appointment a
+        INNER JOIN @TempExpiredHolds t ON a.AppointmentId = t.AppointmentId;
+
+
+        DECLARE @TempNoShows TABLE (
+            AppointmentId NVARCHAR(10), PatientName NVARCHAR(100), Email NVARCHAR(100), 
+            AppointmentDate DATE, StartTime TIME, EndTime TIME
+        );
+
+        INSERT INTO @TempNoShows (AppointmentId, PatientName, Email, AppointmentDate, StartTime, EndTime)
+        SELECT a.AppointmentId, p.FullName, p.Email, ts.[Date], ts.StartTime, ts.EndTime
+        FROM Appointment a
+        INNER JOIN Patient p ON a.PatientId = p.PatientId
+        INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        WHERE a.StatusId = 'S-02'
+          AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.EndTime), CAST(ts.[Date] AS DATETIME)) < @CurrentDateTime;
+
+        UPDATE a 
+        SET a.StatusId = 'S-06'
+        FROM Appointment a 
+        INNER JOIN @TempNoShows t ON a.AppointmentId = t.AppointmentId;
+
+
+        DECLARE @TempReminders TABLE (
+            AppointmentId NVARCHAR(10), PatientName NVARCHAR(100), Email NVARCHAR(100), 
+            AppointmentDate DATE, StartTime TIME
+        );
+
+        INSERT INTO @TempReminders (AppointmentId, PatientName, Email, AppointmentDate, StartTime)
+        SELECT a.AppointmentId, p.FullName, p.Email, ts.[Date], ts.StartTime
+        FROM Appointment a
+        INNER JOIN Patient p ON a.PatientId = p.PatientId  
+        INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
+        WHERE a.StatusId = 'S-02'
+          AND ISNULL(a.IsReminded, 0) = 0 
+          AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.StartTime), CAST(ts.[Date] AS DATETIME)) 
+              BETWEEN @CurrentDateTime AND DATEADD(hour, 24, @CurrentDateTime);
+
+        UPDATE a
+        SET a.IsReminded = 1
+        FROM Appointment a
+        INNER JOIN @TempReminders t ON a.AppointmentId = t.AppointmentId;
+
+
+        SELECT * FROM @TempExpiredHolds;
+        SELECT * FROM @TempNoShows;      
+        SELECT * FROM @TempReminders;    
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO
+
+-- BR-09 | Bao cao theo bac si/chuyen khoa
+CREATE PROCEDURE sp_GetDashboardMetrics
+    @StartDate DATE,
+    @EndDate DATE,
+    @DoctorId NVARCHAR(10) = NULL,
+    @SpecialtyId NVARCHAR(10) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @TotalExams INT;
+    SELECT @TotalExams = ISNULL(COUNT(1), 0) 
+    FROM ExaminationForm ef WITH (NOLOCK)
+    INNER JOIN Appointment a WITH (NOLOCK) ON ef.AppointmentId = a.AppointmentId
+    INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+    INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+    WHERE ts.Date BETWEEN @StartDate AND @EndDate
+      AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+      AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId);
+
+    DECLARE @TotalAppointments INT;
+    DECLARE @NoShowCount INT;
+    DECLARE @NoShowRate FLOAT = 0;
+
+    SELECT @TotalAppointments = ISNULL(COUNT(1), 0) 
+    FROM Appointment a WITH (NOLOCK)
+    INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+    INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+    WHERE ts.Date BETWEEN @StartDate AND @EndDate
+      AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+      AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId);
+
+    SELECT @NoShowCount = ISNULL(COUNT(1), 0) 
+    FROM Appointment a WITH (NOLOCK)
+    INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+    INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+    WHERE a.StatusId IN ('S-05', 'S-06') 
+      AND ts.Date BETWEEN @StartDate AND @EndDate
+      AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+      AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId);
+    
+    IF @TotalAppointments > 0
+        SET @NoShowRate = ROUND((CAST(@NoShowCount AS FLOAT) / @TotalAppointments) * 100, 2);
+
+    DECLARE @TotalUniquePatients INT;
+    DECLARE @ReturningPatients INT;
+    DECLARE @ReturnRate FLOAT = 0;
+
+    SELECT @TotalUniquePatients = ISNULL(COUNT(DISTINCT a.PatientId), 0) 
+    FROM ExaminationForm ef WITH (NOLOCK)
+    INNER JOIN Appointment a WITH (NOLOCK) ON ef.AppointmentId = a.AppointmentId
+    INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+    INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+    WHERE ts.Date BETWEEN @StartDate AND @EndDate
+      AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+      AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId);
+
+    SELECT @ReturningPatients = ISNULL(COUNT(DISTINCT cur.PatientId), 0)
+    FROM (
+        SELECT DISTINCT a.PatientId 
+        FROM ExaminationForm ef WITH (NOLOCK)
+        INNER JOIN Appointment a WITH (NOLOCK) ON ef.AppointmentId = a.AppointmentId
+        INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+        INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+        WHERE ts.Date BETWEEN @StartDate AND @EndDate
+          AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+          AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId)
+    ) AS cur
+    WHERE EXISTS (
+        SELECT 1 
+        FROM ExaminationForm ef_old WITH (NOLOCK)
+        INNER JOIN Appointment a_old WITH (NOLOCK) ON ef_old.AppointmentId = a_old.AppointmentId
+        INNER JOIN TimeSlot ts_old WITH (NOLOCK) ON a_old.TimeSlotId = ts_old.TimeSlotId
+        WHERE a_old.PatientId = cur.PatientId
+          AND ts_old.Date < @StartDate
+    );
+
+    IF @TotalUniquePatients > 0
+        SET @ReturnRate = ROUND((CAST(@ReturningPatients AS FLOAT) / @TotalUniquePatients) * 100, 2);
+
+    SELECT 
+        @TotalExams AS TotalExams,
+        @NoShowRate AS NoShowRate,
+        @ReturnRate AS ReturnRate;
+
+    SELECT 
+        CONVERT(VARCHAR(10), ts.Date, 120) AS ExamDate,
+        COUNT(1) AS ExamCount
+    FROM ExaminationForm ef WITH (NOLOCK)
+    INNER JOIN Appointment a WITH (NOLOCK) ON ef.AppointmentId = a.AppointmentId
+    INNER JOIN TimeSlot ts WITH (NOLOCK) ON a.TimeSlotId = ts.TimeSlotId
+    INNER JOIN Doctor d WITH (NOLOCK) ON ts.DoctorId = d.DoctorId
+    WHERE ts.Date BETWEEN @StartDate AND @EndDate
+      AND (@DoctorId IS NULL OR ts.DoctorId = @DoctorId)
+      AND (@SpecialtyId IS NULL OR d.SpecialtyId = @SpecialtyId)
+    GROUP BY ts.Date
+    ORDER BY ExamDate ASC;
+
+    SELECT DoctorId, DoctorName 
+    FROM Doctor WITH (NOLOCK)
+    WHERE (@SpecialtyId IS NULL OR SpecialtyId = @SpecialtyId);
+
+    SELECT SpecialtyId, SpecialtyName FROM Specialty WITH (NOLOCK);
 END
 GO
 

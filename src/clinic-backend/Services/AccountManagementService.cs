@@ -16,6 +16,8 @@ namespace Services
         {
             _accountManagementRepository = accountManagementRepository;
         }
+        // FR-04: Quản lý tài khoản.
+        // UC: TestCaseManagementAccount
         public DTO_InsertAccountReponse InsertAccount(DTO_InsertAccountRequest request, string role)
         {
             string hashedPassword = BCrypt.Net.BCrypt.HashPassword(request.Password);
@@ -52,6 +54,8 @@ namespace Services
             };
         }
 
+        // FR-04: Xem danh sách tài khoản đang hoạt động.
+        // UC: TestCaseManagementAccount
         public async Task<List<DTO_UserListItemResponse>> GetUsersIsActiveListAsync()
         {
             return await _accountManagementRepository.GetUsersIsActiveListAsync();

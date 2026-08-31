@@ -375,7 +375,6 @@ export default function AccountManagement() {
         </div>
       </div>
 
-      {/* Modal Đổi mật khẩu */}
       {passwordModal.isOpen && (
         <div className="am-modal-overlay">
           <div className="am-modal-content">

@@ -28,7 +28,11 @@ namespace Api.Controllers
         public async Task<IActionResult> CreateExaminationForm([FromBody] DTO_CreateExaminationFormRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            int currentUserId = 0;
+
+            if (!int.TryParse(userIdClaim, out int currentUserId))
+            {
+                throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
+            }
 
             if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
             {
@@ -61,12 +65,10 @@ namespace Api.Controllers
         public async Task<IActionResult> GetExaminationForm(string id)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            int currentUserId = 0;
 
-
-            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            if (!int.TryParse(userIdClaim, out int currentUserId))
             {
-                currentUserId = parsedId;
+                throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
             }
 
             string currentRoleId = "";
@@ -108,9 +110,9 @@ namespace Api.Controllers
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int currentUserId))
+            if (!int.TryParse(userIdClaim, out int currentUserId))
             {
-                throw new Exception("UNAUTHORIZED: Không thể xác thực danh tính người dùng hoặc Token không hợp lệ.");
+                throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
             }
 
             string currentRoleId = string.Empty;
@@ -142,11 +144,18 @@ namespace Api.Controllers
             return StatusCode(200, successResponse);
         }
 
+        [Authorize(Roles = "VT-02")]
         [HttpGet("{appointmentId}/history")]
         // FR-17: Xem lịch sử phiếu khám.
         // UC: TestCaseGetExaminationForm
         public async Task<IActionResult> GetHistoryByAppointmentId(string appointmentId)
         {
+            var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdClaim, out _))
+            {
+                throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
+            }
+
             var historyData = await _GetExaminationFormService.GetHistoryByAppointmentId(appointmentId);
 
             var successResponse = new SuccessResponse

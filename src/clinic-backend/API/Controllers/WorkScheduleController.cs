@@ -27,7 +27,10 @@ namespace API.Controllers
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            int currentUserId = Convert.ToInt32(userIdClaim);
+            if (!int.TryParse(userIdClaim, out int currentUserId))
+            {
+                throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
+            }
 
             _workScheduleService.RegisterSpecialty(currentUserId, request.SpecialtyId);
 
@@ -55,7 +58,10 @@ namespace API.Controllers
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            int currentUserId = Convert.ToInt32(userIdClaim);
+            if (!int.TryParse(userIdClaim, out int currentUserId))
+            {
+                throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
+            }
 
             int? targetUserId = null;
             string? targetDoctorId = null;

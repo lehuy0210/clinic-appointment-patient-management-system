@@ -28,7 +28,10 @@ namespace API.Controllers
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            int currentUserId = Convert.ToInt32(userIdClaim);
+            if (!int.TryParse(userIdClaim, out int currentUserId))
+            {
+                throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
+            }
 
             int targetPatientId;
 
@@ -136,7 +139,7 @@ namespace API.Controllers
                 if (id.HasValue && id.Value != currentUserId)
                 {
                     // BR-08: Bệnh nhân không được xem hồ sơ của người khác.
-                    throw new Exception("UNAUTHORIZED: Bạn không có quyền xem hồ sơ bệnh án của người khác!");
+                    throw new ArgumentException("FORBIDDEN: Bạn không có quyền xem hồ sơ bệnh án của người khác!");
                 }
 
                 targetPatientId = currentUserId;

@@ -27,11 +27,9 @@ namespace Api.Controllers
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            int currentUserId = 0;
-
-            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedId))
+            if (!int.TryParse(userIdClaim, out int currentUserId))
             {
-                currentUserId = parsedId;
+                throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
             }
 
             await _serviceCreatePrescription.CreatePrescription(request, currentUserId);

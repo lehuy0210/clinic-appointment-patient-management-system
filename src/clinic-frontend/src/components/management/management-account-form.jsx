@@ -26,12 +26,12 @@ export default function AccountManagement() {
   const [passwordModal, setPasswordModal] = useState({ isOpen: false, userId: null, username: '' });
   const [newPassword, setNewPassword] = useState('');
 
-  const [confirmModal, setConfirmModal] = useState({ 
-    isOpen: false, 
+  const [confirmModal, setConfirmModal] = useState({
+    isOpen: false,
     action: null,
-    userId: null, 
-    username: '', 
-    message: '' 
+    userId: null,
+    username: '',
+    message: '',
   });
 
   const fetchActiveAccounts = useCallback(async () => {
@@ -119,14 +119,13 @@ export default function AccountManagement() {
     }
   };
 
-  // 🌟 Các hàm bật Confirm Modal thay vì dùng window.confirm
   const promptDeleteAccount = (id, username) => {
     setConfirmModal({
       isOpen: true,
       action: 'delete_account',
       userId: id,
       username: username,
-      message: `Bạn có chắc chắn muốn xóa tài khoản "${username}" không? (Thao tác này sẽ xóa luôn cả hồ sơ khám liên quan)`
+      message: `Bạn có chắc chắn muốn xóa tài khoản "${username}" không? (Thao tác này sẽ xóa luôn cả hồ sơ khám liên quan)`,
     });
   };
 
@@ -136,7 +135,7 @@ export default function AccountManagement() {
       action: 'delete_record',
       userId: id,
       username: username,
-      message: `Bạn có chắc chắn chỉ muốn xóa hồ sơ khám của "${username}" không? (Tài khoản vẫn giữ nguyên)`
+      message: `Bạn có chắc chắn chỉ muốn xóa hồ sơ khám của "${username}" không? (Tài khoản vẫn giữ nguyên)`,
     });
   };
 
@@ -146,7 +145,7 @@ export default function AccountManagement() {
 
   const executeConfirmAction = async () => {
     const { action, userId, username } = confirmModal;
-    
+
     closeConfirmModal();
 
     if (action === 'delete_account') {
@@ -239,11 +238,20 @@ export default function AccountManagement() {
         </div>
 
         <div className="am-card">
-          <div className="am-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          <div
+            className="am-card-header"
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '10px',
+            }}
+          >
             <h3 className="am-card-title" style={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}>
               Danh sách tài khoản ({filteredAccounts.length})
             </h3>
-            
+
             <div style={{ display: 'flex', gap: '10px' }}>
               <select
                 className="am-select"
@@ -260,7 +268,7 @@ export default function AccountManagement() {
                 <option value="VT-03">Lễ tân</option>
                 <option value="VT-04">Bệnh nhân</option>
               </select>
-              
+
               <input
                 type="text"
                 className="am-input am-search-input"
@@ -309,7 +317,7 @@ export default function AccountManagement() {
                           >
                             Đổi MK
                           </button>
-                          
+
                           {acc.roleId === 'VT-04' && (
                             <button
                               className="am-btn-action"
@@ -336,7 +344,7 @@ export default function AccountManagement() {
               </table>
             ) : (
               <div className="am-no-data">
-                {(searchQuery || roleFilter)
+                {searchQuery || roleFilter
                   ? 'Không tìm thấy tài khoản nào khớp với điều kiện lọc.'
                   : 'Không có tài khoản nào được tìm thấy.'}
               </div>
@@ -399,18 +407,12 @@ export default function AccountManagement() {
         <div className="am-modal-overlay">
           <div className="am-modal-content">
             <h3 className="am-modal-title">Xác nhận thao tác</h3>
-            <p className="am-modal-desc">
-              {confirmModal.message}
-            </p>
+            <p className="am-modal-desc">{confirmModal.message}</p>
             <div className="am-modal-actions" style={{ marginTop: '20px' }}>
               <button className="am-btn-cancel" onClick={closeConfirmModal}>
                 Hủy
               </button>
-              <button 
-                className="am-btn-confirm" 
-                style={{ backgroundColor: '#dc2626' }} 
-                onClick={executeConfirmAction}
-              >
+              <button className="am-btn-confirm" style={{ backgroundColor: '#dc2626' }} onClick={executeConfirmAction}>
                 Xác nhận
               </button>
             </div>

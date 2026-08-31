@@ -45,7 +45,13 @@ namespace API.Middlewares
             {
                 int errorCodeFromSql = sqlEx.Number - 50000;
 
-                if (errorCodeFromSql == (int)DTO_ErrorCode.Account_Not_Found)
+                if (sqlEx.Message.StartsWith("NOT_FOUND:"))
+                {
+                    statusCode = 404;
+                    errorCode = "NOT_FOUND";
+                    message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (errorCodeFromSql == (int)DTO_ErrorCode.Account_Not_Found)
                 {
                     statusCode = 404;
                     errorCode = DTO_ErrorCode.Account_Not_Found.ToString();
@@ -138,6 +144,19 @@ namespace API.Middlewares
                     errorCode = "WORKER_CONNECTION_ERROR";
                     message = exception.Message;
                 }
+                else if (exception.Message.StartsWith("UNAUTHORIZED:"))
+                {
+                    statusCode = 401;
+                    errorCode = "UNAUTHORIZED";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (exception.Message.StartsWith("FORBIDDEN:"))
+                {
+                    statusCode = 403;
+                    errorCode = "FORBIDDEN";
+                    message = exception.Message.Substring(exception.Message.IndexOf(':') + 1).Trim();
+                }
+
                 else
                 {
                     statusCode = (int)HttpStatusCode.BadRequest;

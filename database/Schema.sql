@@ -1,9 +1,4 @@
-﻿CREATE DATABASE ClinicSystem
-GO
-USE ClinicSystem
-GO
-
-IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
+﻿IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
 BEGIN
     CREATE TABLE [__EFMigrationsHistory] (
         [MigrationId] nvarchar(150) NOT NULL,
@@ -530,6 +525,19 @@ GO
 
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
 VALUES (N'20260830054029_AddEmailToAdminAndReceptionist', N'8.0.29');
+GO
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+GO
+
+ALTER TABLE [Appointment] ADD [IsConfirmEmailSent] bit NOT NULL DEFAULT CAST(0 AS bit);
+GO
+
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260901091511_AddIsConfirmEmailSentToAppointment', N'8.0.29');
 GO
 
 COMMIT;

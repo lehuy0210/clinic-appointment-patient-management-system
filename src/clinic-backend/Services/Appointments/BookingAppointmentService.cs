@@ -69,12 +69,35 @@ namespace Services.Appointments
             try
             {
                 var response = await _httpClient.PostAsync(requestUri, content);
-                response.EnsureSuccessStatusCode();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    await db.StringDecrementAsync("BookingSequence_LH");
+
+  
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    string exactErrorMessage = "Hệ thống đặt lịch tạm thời gián đoạn. Vui lòng thử lại sau ít phút."; 
+
+                    try
+                    {
+                        using var jsonDoc = JsonDocument.Parse(errorContent);
+                        if (jsonDoc.RootElement.TryGetProperty("message", out var msgElement))
+                        {
+                            exactErrorMessage = msgElement.GetString() ?? exactErrorMessage;
+                        }
+                    }
+                    catch
+                    {
+
+                    }
+
+                    throw new InvalidOperationException(exactErrorMessage);
+                }
             }
             catch (HttpRequestException)
             {
                 await db.StringDecrementAsync("BookingSequence_LH");
-                throw new InvalidOperationException("Hệ thống đặt lịch tạm thời gián đoạn. Vui lòng thử lại sau ít phút.");
+                throw new InvalidOperationException("Hệ thống xử lý ngầm đang tắt hoặc mất kết nối. Vui lòng thử lại sau.");
             }
 
 

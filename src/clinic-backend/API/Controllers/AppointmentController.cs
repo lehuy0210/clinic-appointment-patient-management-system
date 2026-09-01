@@ -34,10 +34,15 @@ namespace Api.Controllers
         public async Task<IActionResult> CreateBooking([FromBody] DTO_AppointmentRequest request)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int? currentUserId = null;
 
-            if (!int.TryParse(userIdClaim, out int currentUserId))
+            if (!string.IsNullOrWhiteSpace(userIdClaim))
             {
-                throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
+                if (!int.TryParse(userIdClaim, out int parsedUserId))
+                {
+                    throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
+                }
+                currentUserId = parsedUserId;
             }
 
             if (!ModelState.IsValid)

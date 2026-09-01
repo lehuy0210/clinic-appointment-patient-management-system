@@ -59,6 +59,9 @@ namespace Data.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<bool>("IsConfirmEmailSent")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsReminded")
                         .HasColumnType("bit");
 

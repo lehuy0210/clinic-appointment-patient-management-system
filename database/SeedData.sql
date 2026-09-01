@@ -198,34 +198,34 @@ GO
 -- Bệnh nhân BN-1 khám ca TS-01 (Đã hoàn tất khám - Trạng thái S-04)
 INSERT INTO dbo.Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
 VALUES 
-(N'APT-01', N'TS-01', N'BN-1', N'S-04'), -- S-04: Hoàn tất (Đã khám xong và có đơn thuốc, khớp với Data bên dưới)
-(N'APT-02', N'TS-02', N'BN-1', N'S-01'), -- S-01: Chờ xác nhận (Bệnh nhân mới đặt, lễ tân chưa duyệt)
-(N'APT-03', N'TS-03', N'BN-1', N'S-02'), -- S-02: Đã xác nhận (Lễ tân đã duyệt, chờ đến giờ khám)
-(N'APT-04', N'TS-04', N'BN-1', N'S-03'), -- S-03: Đã khám (Bác sĩ khám xong nhưng chưa hoàn tất thủ tục/thanh toán)
-(N'APT-05', N'TS-05', N'BN-1', N'S-05'), -- S-05: Đã hủy (Bệnh nhân hoặc phòng khám hủy hẹn)
-(N'APT-06', N'TS-06', N'BN-1', N'S-06'); -- S-06: Bỏ hẹn (Bệnh nhân không đến khám)
+(N'LH-001', N'TS-01', N'BN-1', N'S-04'), -- S-04: Hoàn tất (Đã khám xong và có đơn thuốc, khớp với Data bên dưới)
+(N'LH-002', N'TS-02', N'BN-1', N'S-01'), -- S-01: Chờ xác nhận (Bệnh nhân mới đặt, lễ tân chưa duyệt)
+(N'LH-003', N'TS-03', N'BN-1', N'S-02'), -- S-02: Đã xác nhận (Lễ tân đã duyệt, chờ đến giờ khám)
+(N'LH-004', N'TS-04', N'BN-1', N'S-03'), -- S-03: Đã khám (Bác sĩ khám xong nhưng chưa hoàn tất thủ tục/thanh toán)
+(N'LH-005', N'TS-05', N'BN-1', N'S-05'), -- S-05: Đã hủy (Bệnh nhân hoặc phòng khám hủy hẹn)
+(N'LH-006', N'TS-06', N'BN-1', N'S-06'); -- S-06: Bỏ hẹn (Bệnh nhân không đến khám)
 GO
 
 -- 2. Thêm phiếu khám bệnh (ExaminationForm)
 -- Bác sĩ tim mạch ghi nhận chẩn đoán cho lịch hẹn APT-01
 INSERT INTO dbo.ExaminationForm (FormId, AppointmentId, Diagnosis, LabTestRequest, LabTestResult)
 VALUES 
-(N'EXM-01', N'APT-01', N'Tăng huyết áp vô căn, mỡ máu cao', N'Đo điện tâm đồ (ECG), Xét nghiệm sinh hóa máu', N'Cholesterol cao, ECG bình thường');
+(N'PK-001', N'LH-001', N'Tăng huyết áp vô căn, mỡ máu cao', N'Đo điện tâm đồ (ECG), Xét nghiệm sinh hóa máu', N'Cholesterol cao, ECG bình thường');
 GO
 
 -- 3. Thêm đơn thuốc (Prescription)
 -- Cấp đơn thuốc cho phiếu khám EXM-01
 INSERT INTO dbo.Prescription (PrescriptionId, FormId, PrescribedDate)
 VALUES 
-(N'PRE-01', N'EXM-01', GETDATE());
+(N'DT-001', N'PK-001', GETDATE());
 GO
 
 -- 4. Thêm chi tiết đơn thuốc (PrescriptionDetail)
 -- Kê thuốc Tim mạch (MED001, MED003) lấy từ danh mục của bạn
 INSERT INTO dbo.PrescriptionDetail (PrescriptionId, MedicineId, Dosage, PrescribedQuantity)
 VALUES 
-(N'PRE-01', N'MED001', N'Uống 1 viên vào buổi sáng sau khi ăn', 30),
-(N'PRE-01', N'MED003', N'Uống 1 viên vào buổi tối sau khi ăn', 30);
+(N'DT-001', N'MED001', N'Uống 1 viên vào buổi sáng sau khi ăn', 30),
+(N'DT-001', N'MED003', N'Uống 1 viên vào buổi tối sau khi ăn', 30);
 GO
 
 -- 5. Cập nhật lại tồn kho thuốc (Trừ đi số lượng đã kê)
@@ -237,6 +237,68 @@ GO
 -- Ghi nhận thao tác của Bác sĩ (Id = 2)
 INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
 VALUES 
-(N'LOG-01', 2, N'Bác sĩ BS-1 đã hoàn tất khám cho bệnh nhân BN-1 (Mã lịch: APT-01)', GETDATE()),
-(N'LOG-02', 2, N'Hệ thống ghi nhận đơn thuốc PRE-01 được xuất cho phiếu khám EXM-01', GETDATE());
+(N'LOG-001', 2, N'Bác sĩ BS-1 đã hoàn tất khám cho bệnh nhân BN-1 (Mã lịch: LH-001)', GETDATE()),
+(N'LOG-002', 2, N'Hệ thống ghi nhận đơn thuốc DT-001 được xuất cho phiếu khám PK-001', GETDATE());
+GO
+
+-- Du lieu bo sung cho cac HTTP defect test
+IF NOT EXISTS (SELECT 1 FROM [User] WHERE Username = N'inactiveuser')
+BEGIN
+    INSERT INTO [User](Username, Password, RoleId, IsActive)
+    VALUES(N'inactiveuser', N'$2a$11$VnvGnm9.gm28mg2ediLgmut.gjBXi/whGoQQvz.rCnC0x6QMhr5VW', N'VT-04', 0);
+END
+
+IF NOT EXISTS (SELECT 1 FROM [User] WHERE Username = N'patienttwo')
+BEGIN
+    INSERT INTO [User](Username, Password, RoleId, IsActive)
+    VALUES(N'patienttwo', N'$2a$11$VnvGnm9.gm28mg2ediLgmut.gjBXi/whGoQQvz.rCnC0x6QMhr5VW', N'VT-04', 1);
+
+    DECLARE @PatientTwoUserId INT = SCOPE_IDENTITY();
+    INSERT INTO Patient(PatientId, Id, FullName, Email, PhoneNumber, MedicalHistory, Gender, Address, DateOfBirth, Allergies)
+    VALUES(N'BN-2', @PatientTwoUserId, N'Nguyen Van B', N'patienttwo@gmail.com', N'0902222222', N'Khong co', N'Nam', N'Da Nang', '1998-05-10', N'Khong');
+    INSERT INTO PatientRecord(RecordId, PatientId, CreatedDate, IsActive)
+    VALUES(N'HSBN-2', N'BN-2', GETDATE(), 1);
+END
+
+IF NOT EXISTS (SELECT 1 FROM [User] WHERE Username = N'doctor2')
+BEGIN
+    INSERT INTO [User](Username, Password, RoleId, IsActive)
+    VALUES(N'doctor2', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1);
+
+    DECLARE @DoctorTwoUserId INT = SCOPE_IDENTITY();
+    INSERT INTO Doctor(DoctorId, DoctorName, Email, Id, SpecialtyId, DayOff)
+    VALUES(N'BS-2', N'bacsi2', N'bacsi2@gmail.com', @DoctorTwoUserId, N'CK-01', N'');
+END
+
+IF NOT EXISTS (SELECT 1 FROM TimeSlot WHERE TimeSlotId = N'TS-17')
+BEGIN
+    INSERT INTO TimeSlot(TimeSlotId, DoctorId, StartTime, EndTime, MaxSlots, BookedSlots, Date)
+    VALUES
+    (N'TS-17', N'BS-2', '08:00:00', '10:00:00', 10, 0, '2026-09-15'),
+    (N'TS-18', N'BS-1', '10:00:00', '12:00:00', 0, 0, '2026-09-16');
+END
+
+IF NOT EXISTS (SELECT 1 FROM Appointment WHERE AppointmentId = N'APT-07')
+BEGIN
+    INSERT INTO Appointment(AppointmentId, TimeSlotId, PatientId, StatusId)
+    VALUES(N'APT-07', N'TS-17', N'BN-2', N'S-02');
+END
+
+IF NOT EXISTS (SELECT 1 FROM ExaminationForm WHERE FormId = N'EXM-02')
+BEGIN
+    INSERT INTO ExaminationForm(FormId, AppointmentId, Diagnosis, LabTestRequest, LabTestResult)
+    VALUES(N'PK-002', N'LH-007', N'Kiem tra bo sung', N'Xet nghiem mau', N'Binh thuong');
+END
+
+IF NOT EXISTS (SELECT 1 FROM Appointment WHERE AppointmentId = N'APT-08')
+BEGIN
+    INSERT INTO Appointment(AppointmentId, TimeSlotId, PatientId, StatusId)
+    VALUES(N'LH-008', N'TS-07', N'BN-1', N'S-03');
+END
+
+IF NOT EXISTS (SELECT 1 FROM ExaminationForm WHERE FormId = N'EXM-03')
+BEGIN
+    INSERT INTO ExaminationForm(FormId, AppointmentId, Diagnosis, LabTestRequest, LabTestResult)
+    VALUES(N'PK-003', N'LH-008', N'Kiem tra dinh ky', N'Xet nghiem mau', N'Binh thuong');
+END
 GO

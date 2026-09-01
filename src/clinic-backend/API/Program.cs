@@ -121,6 +121,15 @@ builder.Services.AddAuthentication(options =>
         OnMessageReceived = context =>
         {
             var token = context.Request.Cookies["access_token"];
+            if (string.IsNullOrEmpty(token))
+            {
+                var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(authHeader) && authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                {
+                    token = authHeader.Substring("Bearer ".Length).Trim();
+                }
+            }
+
             if (!string.IsNullOrEmpty(token))
             {
                 context.Token = token;
@@ -135,7 +144,7 @@ builder.Services.AddAuthentication(options =>
                 context.Response.Cookies.Delete("access_token", new CookieOptions
                 {
                     HttpOnly = true,
-                    Secure = false, 
+                    Secure = false,
                     SameSite = SameSiteMode.Lax
                 });
             }

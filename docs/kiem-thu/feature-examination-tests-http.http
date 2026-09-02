@@ -1,56 +1,53 @@
 @urlExaminations = http://localhost:5285/api/v1/Examination
 @urlAuth = http://localhost:5285/api/v1/users
+@urlPrescription = http://localhost:5285/api/v1/Prescription 
 
+### ---------------------------------------------------------
+### 0. Đăng nhập tài khoản doctor2 (BS-2)
+### ---------------------------------------------------------
 # @name loginDoctor
 POST {{urlAuth}}/login
 Content-Type: application/json
 
 {
-  "username": "doctor",
+  "username": "doctor2",
   "password": "123456"
 }
 
-### =========================================================
-### [UC5.1] GHI PHIẾU KHÁM (CREATE EXAMINATION FORM)
-### =========================================================
-
 ### ---------------------------------------------------------
-### [TC-CREATE-ExaminationForm-001] Luồng chính: Ghi phiếu khám thành công
-### Method: POST
-### URL: /api/v1/examinations (hoặc route tương ứng của bạn)
-### Expected HTTP Code: 201 Created
-### Require: code (CREATE_EXAM_FORM_SUCCESS), message (Ghi phiếu khám thành công.), details (formId, appointmentId)
+### [TC-CREATE-ExaminationForm-001] Ghi phiếu khám cho lịch hẹn LH-009 của BS-2
+### Expected: 201
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
 Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 
 {
-  "appointmentId": "LH-001",
+  "appointmentId": "LH-009",
   "diagnosis": "Viêm họng cấp",
   "labTestRequest": "Xét nghiệm máu tổng quát",
   "labTestResult": "Bình thường"
 }
-
-
-### =========================================================
-### [UC5.2] KÊ ĐƠN THUỐC (CREATE PRESCRIPTION)
-### =========================================================
-
 ### ---------------------------------------------------------
-### [TC-Create-Prescription-001] Luồng chính: Kê đơn thuốc thành công
-### Method: POST
-### URL: /api/v1/examinations (hoặc route tương ứng)
-### Expected HTTP Code: 201 Created
-### Require: code (CREATE_PRESCRIPTION_SUCCESS), message (Kê đơn thuốc thành công.), details (Id, FormId)
+### [TC-Create-Prescription-001] Kê đơn cho phiếu khám PK-004 vừa tạo
+### Expected: 201
 ### ---------------------------------------------------------
-POST {{urlExaminations}}
+POST {{urlPrescription}}
 Content-Type: application/json
 Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 
 {
-  "formId": "PK-001",
-  "medicineId": "MED021",
-  "dosage": "Uống 1 gói/1 buổi sau ăn",
-  "prescribedQuantity": 6
+  "formId": "PK-004",
+  "medicines": [
+    {
+      "medicineId": "MED021",
+      "dosage": "Uống 1 gói/1 buổi sau ăn",
+      "prescribedQuantity": 6
+    }
+  ]
 }
+
+### Đăng xuất
+POST {{urlAuth}}/logout
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}

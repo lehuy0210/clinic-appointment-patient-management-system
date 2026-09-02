@@ -3,6 +3,7 @@
 
 ### =========================================================
 ### [TC-BOOK-APPOINTMENT-001] Luồng chính 1: Đã đăng nhập
+### Expected: 200
 ### =========================================================
 
 ### 0. (Tiền điều kiện) Đăng nhập để lấy Cookie người dùng
@@ -15,16 +16,13 @@ Content-Type: application/json
   "password": "123456"
 }
 
-### 1. Đặt lịch khám (Hệ thống tự nhận diện Id qua Cookie)
-### Method: POST | URL: /api/v1/appointments
-### Expected HTTP Code: 200 OK
-### Require: code (BOOKING_APPOINTMENT_SUCCESS), message, details (appointmentId)
+### 1. Đặt lịch khám (Dùng TS-08)
 POST {{urlAppointments}}
 Content-Type: application/json
 Cookie: {{loginPatient.response.headers.Set-Cookie}}
 
 {
-"timeSlotId": "BS-1TS1",
+  "timeSlotId": "TS-08",
   "fullName": "Dữ liệu giả để qua ải ModelState",
   "phoneNumber": "11176543211",
   "email": "test@gmail.com",
@@ -33,23 +31,27 @@ Cookie: {{loginPatient.response.headers.Set-Cookie}}
   "address": "123 ABC"
 }
 
+### 3. Đăng xuất khi đặt lịch xong
+POST {{urlAuth}}/logout
+Content-Type: application/json
+Cookie: {{loginPatient.response.headers.Set-Cookie}}
 
 ### =========================================================
 ### [TC-BOOK-APPOINTMENT-002] Luồng chính 2: Khách vãng lai
 ### Method: POST | URL: /api/v1/appointments
-### Expected HTTP Code: 200 OK
+### Expected: 200
 ### Note: Không truyền Cookie, truyền đầy đủ thông tin cá nhân.
 ### =========================================================
 POST {{urlAppointments}}
 Content-Type: application/json
 
 {
-  "timeSlotId": "BS-1TS1",
-  "fullName": "Nguyen Van 999",
-  "phoneNumber": "1112345633",
-  "email": "nguyenvan999@gmail.com",
+  "timeSlotId": "TS-19",
+  "fullName": "Khách Vãng Lai Test",
+  "phoneNumber": "0888999111",
+  "email": "khachvanglai_{{$randomInt}}@gmail.com",
   "gender": "Nam",
-  "dateOfBirth": "2001-12-31",
-  "address": "123 duong ABC quan XYZ tp XXX",
-  "medicalHistory": "Ho 3 ngay lien tuc"
+  "dateOfBirth": "1999-01-01",
+  "address": "123 Đường Test",
+  "medicalHistory": "Không"
 }

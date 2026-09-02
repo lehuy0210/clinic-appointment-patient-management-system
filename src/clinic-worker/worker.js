@@ -1,7 +1,6 @@
 //Tất cả do AI sinh ra
 require("dotenv").config();
 const express = require("express");
-const IORedis = require("ioredis");
 const sql = require("mssql");
 const bcrypt = require("bcrypt");
 const winston = require("winston");
@@ -16,12 +15,6 @@ const logger = winston.createLogger({
     }),
   ),
   transports: [new winston.transports.Console()],
-});
-
-const connection = new IORedis({
-  host: process.env.REDIS_HOST,
-  port: parseInt(process.env.REDIS_PORT),
-  maxRetriesPerRequest: null,
 });
 
 const dbConfig = {

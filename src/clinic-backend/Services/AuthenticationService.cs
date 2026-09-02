@@ -36,7 +36,7 @@ namespace Services
             var claims = new[]
             {
                 new Claim(ClaimTypes.Name, user.Username ?? string.Empty),
-                new Claim(ClaimTypes.Role, user.RoleId ?? "Patient"),
+                new Claim(ClaimTypes.Role, user.RoleId ?? string.Empty),
                 new Claim("id", user.Id.ToString())
             };
 

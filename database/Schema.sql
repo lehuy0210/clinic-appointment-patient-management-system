@@ -1,4 +1,19 @@
-﻿IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
+﻿USE master;
+GO
+
+ALTER DATABASE ClinicSystem SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+GO
+
+DROP DATABASE ClinicSystem;
+GO
+
+CREATE DATABASE ClinicSystem;
+GO
+
+USE ClinicSystem;
+GO
+
+IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
 BEGIN
     CREATE TABLE [__EFMigrationsHistory] (
         [MigrationId] nvarchar(150) NOT NULL,

@@ -52,7 +52,7 @@ app.use(express.json());
 
 app.post("/api/internal/enqueue", async (req, res) => {
   try {
-    const { Data } = req.body;
+    const { JobId, Data } = req.body;
     const resolvedId = Data.id !== undefined ? Data.id : Data.Id;
     const {
       appointmentId,
@@ -67,7 +67,7 @@ app.post("/api/internal/enqueue", async (req, res) => {
       address,
     } = Data;
 
-    logger.info(`[Booking] ⏳ Xử lý trực tiếp Đặt lịch ID: ${appointmentId || "N/A"}`);
+    logger.info(`[Booking] ⏳ Xử lý trực tiếp Job ID: ${JobId || "N/A"}`);
 
     const pool = await poolPromise;
     const request = pool.request();
@@ -99,10 +99,24 @@ app.post("/api/internal/enqueue", async (req, res) => {
     request.input("MedicalHistory", sql.NVarChar(100), medicalHistory || null);
     request.input("GuestPasswordHash", sql.NVarChar(100), guestPasswordHash);
 
-    await request.execute("sp_BookingAppointment");
+    const dbResult = await request.execute("sp_BookingAppointment");
+    
+    let dbGeneratedId = null;
+    if (dbResult.recordsets && dbResult.recordsets[0] && dbResult.recordsets[0][0]) {
+      dbGeneratedId = dbResult.recordsets[0][0].AppointmentId;
+    } else if (dbResult.recordset && dbResult.recordset[0]) {
+      dbGeneratedId = dbResult.recordset[0].AppointmentId;
+    }
 
-    logger.info(`[Booking] ✅ Đặt lịch ${appointmentId} THÀNH CÔNG.`);
-    return res.status(200).json({ success: true, appointmentId });
+    const finalAppointmentId = dbGeneratedId || appointmentId;
+
+    if (!finalAppointmentId) {
+      throw new Error("Không thể xác định hoặc tạo mã lịch hẹn từ cơ sở dữ liệu.");
+    }
+
+    logger.info(`[Booking] ✅ Đặt lịch thành công với mã chuẩn xác: ${finalAppointmentId}`);
+    return res.status(200).json({ success: true, appointmentId: finalAppointmentId });
+    
   } catch (error) {
     logger.error(`[Booking] ❌ LỖI ĐẶT LỊCH: ${error.message}`);
     return res.status(409).json({

@@ -43,14 +43,13 @@ namespace API.Middlewares
 
             if (exception is SqlException sqlEx)
             {
-                // BẮT TRỰC TIẾP MÃ LỖI (SQL ERROR NUMBERS) TỪ T-SQL BẠN ĐÃ VIẾT
-                if (sqlEx.Number == 51001)
+                if (sqlEx.Number == 51001 || sqlEx.Number == 52601)
                 {
                     statusCode = 409;
                     errorCode = "Email_Already_Exists";
                     message = "Email này đã được sử dụng bởi người khác.";
                 }
-                else if (sqlEx.Number == 51002)
+                else if (sqlEx.Number == 51002 || sqlEx.Number == 52602)
                 {
                     statusCode = 409;
                     errorCode = "Phone_Already_Exists";
@@ -225,20 +224,6 @@ namespace API.Middlewares
             var jsonResponse = JsonSerializer.Serialize(errorResponse, options);
 
             return context.Response.WriteAsync(jsonResponse);
-        }
-
-        private static string GetEnumDescription(Enum value)
-        {
-            FieldInfo? field = value.GetType().GetField(value.ToString());
-            if (field != null)
-            {
-                Attribute? attribute = Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute));
-                if (attribute is DescriptionAttribute descriptionAttribute)
-                {
-                    return descriptionAttribute.Description;
-                }
-            }
-            return value.ToString();
         }
     }
 }

@@ -107,7 +107,7 @@ AS
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [User] WHERE Id = @Id)
 	BEGIN
-		THROW 51004, N'Tài khoản không tồn tại', 1;
+		THROW 50000, 'BAD_REQUEST: Id tài khoản không tồn tại.', 1;
 		RETURN;
 	END
 
@@ -546,16 +546,16 @@ GO
 
 -- FR-10 | Dat lich kham; BR-01, BR-02, BR-03
 CREATE PROCEDURE sp_BookingAppointment
-    @AppointmentId NVARCHAR(10),
-    @Id INT = NULL,                    
+    @AppointmentId NVARCHAR(10) = NULL,
+    @Id INT = NULL,                                   
     @FullName NVARCHAR(50) = NULL,       
-    @PhoneNumber NVARCHAR(15) = NULL,     
-    @Email NVARCHAR(100) = NULL,         
+    @PhoneNumber NVARCHAR(15) = NULL,      
+    @Email NVARCHAR(100) = NULL,             
     @Gender NVARCHAR(10) = NULL,     
-    @DateOfBirth DATE = NULL,         
+    @DateOfBirth DATE = NULL,              
     @Address NVARCHAR(100) = NULL,   
     @TimeSlotId NVARCHAR(10),
-    @StatusId NVARCHAR(10),               
+    @StatusId NVARCHAR(10),                 
     @MedicalHistory NVARCHAR(100) = NULL,
     @GuestPasswordHash NVARCHAR(100) = NULL
 AS
@@ -565,10 +565,22 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        IF EXISTS (SELECT 1 FROM Appointment WHERE AppointmentId = @AppointmentId)
+        IF @AppointmentId IS NULL OR LTRIM(RTRIM(@AppointmentId)) = ''
         BEGIN
-            ROLLBACK TRANSACTION;
-            THROW 50000, 'DUPLICATE_JOB: Mã lịch khám này đã tồn tại.', 1;
+            DECLARE @NextApptNum INT = 1;
+            SELECT @NextApptNum = ISNULL(MAX(TRY_CAST(SUBSTRING(AppointmentId, 4, LEN(AppointmentId)) AS INT)), 0) + 1
+            FROM Appointment WITH (UPDLOCK, HOLDLOCK) 
+            WHERE AppointmentId LIKE 'LH-%';
+            
+            SET @AppointmentId = 'LH-' + RIGHT('00' + CAST(@NextApptNum AS VARCHAR(10)), 3);
+        END
+        ELSE
+        BEGIN
+            WHILE EXISTS (SELECT 1 FROM Appointment WHERE AppointmentId = @AppointmentId)
+            BEGIN
+                DECLARE @CurrentNum INT = TRY_CAST(SUBSTRING(@AppointmentId, 4, LEN(@AppointmentId)) AS INT);
+                SET @AppointmentId = 'LH-' + RIGHT('00' + CAST(ISNULL(@CurrentNum, 0) + 1 AS VARCHAR(10)), 3);
+            END
         END
         
         DECLARE @ResolvedPatientId NVARCHAR(20);
@@ -673,6 +685,8 @@ BEGIN
 
         INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
         VALUES (@LogId, @LogUserId, @LogContent, SYSDATETIME());
+
+        SELECT @AppointmentId AS AppointmentId;
 
         COMMIT TRANSACTION;
     END TRY

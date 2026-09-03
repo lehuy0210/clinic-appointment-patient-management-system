@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-import Home from './pages/Home.jsx';
+import Home from './pages/home.jsx';
 import Login from './pages/auth/login';
 import Register from './pages/auth/register';
 import CreatePatientRecord from './pages/patients/create-patient-record';

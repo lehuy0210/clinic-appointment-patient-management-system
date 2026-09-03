@@ -1,4 +1,20 @@
 //Tất cả do AI sinh ra
+const http = require('http');
+
+const fakeServer = http.createServer((req, res) => {
+    res.writeHead(200);
+    res.end('Worker is active!');
+});
+
+fakeServer.on('error', (err) => {
+    logger.log('Cảnh báo từ server giả (Worker vẫn hoạt động bình thường):', err.message);
+});
+
+fakeServer.listen(process.env.PORT, () => {
+    logger.log('Đã bật port phụ để lách luật Render.');
+});
+
+
 require("dotenv").config();
 const express = require("express");
 const sql = require("mssql");

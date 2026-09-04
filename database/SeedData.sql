@@ -204,11 +204,21 @@ VALUES
 (N'TS-16', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-10-08'),
 (N'TS-17', N'BS-2', '08:00:00', '10:00:00', 10, 0, '2026-09-15'),
 (N'TS-18', N'BS-1', '10:00:00', '12:00:00',  0, 0, '2026-09-16'),
-(N'TS-19', N'BS-2', '13:30:00', '15:30:00', 10, 0, '2026-09-16')
+(N'TS-19', N'BS-2', '13:30:00', '15:30:00', 10, 0, '2026-09-16'),
+(N'TS-20', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-09-21'),
+(N'TS-21', N'BS-2', '14:00:00', '16:00:00', 10, 1, '2026-09-21'),
+(N'TS-22', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-09-22'),
+(N'TS-23', N'BS-2', '14:00:00', '16:00:00', 10, 1, '2026-09-24'),
+(N'TS-24', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-09-25'),
+(N'TS-25', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-09-28'),
+(N'TS-26', N'BS-2', '14:00:00', '16:00:00', 10, 1, '2026-09-30'),
+(N'TS-27', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-10-01'),
+(N'TS-28', N'BS-2', '14:00:00', '16:00:00', 10, 1, '2026-10-03'),
+(N'TS-29', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-10-04')
 GO
 
 -- =========================================================
--- 5. LỊCH HẸN (Appointments) - Đảm bảo trạng thái khớp test case
+-- 5. LỊCH HẸN (Appointments)
 -- =========================================================
 INSERT INTO dbo.Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
 VALUES 
@@ -220,31 +230,54 @@ VALUES
 (N'LH-006', N'TS-06', N'BN-1', N'S-06'), 
 (N'LH-007', N'TS-17', N'BN-2', N'S-02'), 
 (N'LH-008', N'TS-07', N'BN-1', N'S-03'),
-(N'LH-009', N'TS-19', N'BN-2', N'S-02')
+(N'LH-009', N'TS-19', N'BN-2', N'S-02'),
+(N'LH-010', N'TS-20', N'BN-1', N'S-04'),
+(N'LH-011', N'TS-21', N'BN-7', N'S-06'), 
+(N'LH-012', N'TS-22', N'BN-2', N'S-04'),
+(N'LH-013', N'TS-23', N'BN-1', N'S-06'),
+(N'LH-014', N'TS-24', N'BN-7', N'S-04'),
+(N'LH-015', N'TS-25', N'BN-1', N'S-04'),
+(N'LH-016', N'TS-26', N'BN-2', N'S-06'),
+(N'LH-017', N'TS-27', N'BN-2', N'S-04'),
+(N'LH-018', N'TS-28', N'BN-7', N'S-06'),
+(N'LH-019', N'TS-29', N'BN-7', N'S-06'),
+(N'LH-020', N'TS-15', N'BN-1', N'S-04'); 
 GO
-
 INSERT INTO dbo.ExaminationForm (FormId, AppointmentId, Diagnosis, LabTestRequest, LabTestResult)
 VALUES 
 (N'PK-001', N'LH-001', N'Tăng huyết áp vô căn, mỡ máu cao', N'Đo điện tâm đồ (ECG), Xét nghiệm sinh hóa máu', N'Cholesterol cao, ECG bình thường'),
 (N'PK-002', N'LH-007', N'Kiem tra bo sung', N'Xet nghiem mau', N'Binh thuong'),
-(N'PK-003', N'LH-008', N'Kiem tra dinh ky', N'Xet nghiem mau', N'Binh thuong');
+(N'PK-003', N'LH-008', N'Kiem tra dinh ky', N'Xet nghiem mau', N'Binh thuong'),
+(N'PK-010', N'LH-010', N'Đau dạ dày', N'Nội soi dạ dày', N'Viêm loét dạ dày nhẹ'),
+(N'PK-012', N'LH-012', N'Suy nhược cơ thể', N'Xét nghiệm máu tổng quát', N'Thiếu máu nhẹ'),
+(N'PK-014', N'LH-014', N'Viêm họng hạt', N'Không', N'Không'),
+(N'PK-015', N'LH-015', N'Đau dạ dày (Tái khám)', N'Không', N'Đã giảm triệu chứng'),
+(N'PK-017', N'LH-017', N'Suy nhược (Tái khám)', N'Kiểm tra lại công thức máu', N'Chỉ số sắt tăng lên bình thường'),
+(N'PK-020', N'LH-020', N'Đau dạ dày (Tái khám đợt 2)', N'Nội soi dạ dày', N'Vết loét đã lành')
 GO
 
 INSERT INTO dbo.Prescription (PrescriptionId, FormId, PrescribedDate)
 VALUES 
-(N'DT-001', N'PK-001', GETDATE());
+(N'DT-001', N'PK-001', GETDATE()),
+(N'DT-010', N'PK-010', '2026-09-21'),
+(N'DT-015', N'PK-015', '2026-09-28');
 
 INSERT INTO dbo.PrescriptionDetail (PrescriptionId, MedicineId, Dosage, PrescribedQuantity)
 VALUES 
 (N'DT-001', N'MED001', N'Uống 1 viên vào buổi sáng sau khi ăn', 30),
-(N'DT-001', N'MED003', N'Uống 1 viên vào buổi tối sau khi ăn', 30);
+(N'DT-001', N'MED003', N'Uống 1 viên vào buổi tối sau khi ăn', 30),
+(N'DT-010', N'MED007', N'Uống 1 viên trước khi ăn sáng 30p', 14),
+(N'DT-015', N'MED007', N'Uống 1 viên trước khi ăn sáng 30p (Uống duy trì)', 14);
 
 UPDATE dbo.Medicine SET StockQuantity = StockQuantity - 30 WHERE MedicineId = N'MED001';
 UPDATE dbo.Medicine SET StockQuantity = StockQuantity - 30 WHERE MedicineId = N'MED003';
+UPDATE dbo.Medicine SET StockQuantity = StockQuantity - 28 WHERE MedicineId = N'MED007';
 GO
 
 INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
 VALUES 
 (N'LOG-001', 2, N'Bác sĩ BS-1 đã hoàn tất khám cho bệnh nhân BN-1 (Mã lịch: LH-001)', GETDATE()),
-(N'LOG-002', 2, N'Hệ thống ghi nhận đơn thuốc DT-001 được xuất cho phiếu khám PK-001', GETDATE());
+(N'LOG-002', 2, N'Hệ thống ghi nhận đơn thuốc DT-001 được xuất cho phiếu khám PK-001', GETDATE()),
+(N'LOG-003', 2, N'Bác sĩ BS-1 ghi nhận bệnh nhân BN-1 tái khám thành công (Mã lịch: LH-015)', '2026-09-28 10:15:00'),
+(N'LOG-004', 3, N'Lễ tân ghi nhận bệnh nhân BN-7 bỏ hẹn (Mã lịch: LH-011)', '2026-09-21 17:00:00');
 GO

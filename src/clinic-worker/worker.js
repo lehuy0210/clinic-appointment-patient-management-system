@@ -7,11 +7,11 @@ const fakeServer = http.createServer((req, res) => {
 });
 
 fakeServer.on('error', (err) => {
-    logger.log('Cảnh báo từ server giả (Worker vẫn hoạt động bình thường):', err.message);
+    logger.warn(`Cảnh báo từ server giả (Worker vẫn hoạt động bình thường): ${err.message}`);
 });
 
 fakeServer.listen(process.env.PORT, () => {
-    logger.log('Đã bật port phụ để lách luật Render.');
+    logger.info('Đã bật port phụ để lách luật Render.')
 });
 
 

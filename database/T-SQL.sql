@@ -1613,6 +1613,7 @@ BEGIN
         DECLARE @TempExpiredHolds TABLE (
             AppointmentId NVARCHAR(10), 
             PatientName NVARCHAR(100), Email NVARCHAR(100),
+            AppointmentDate DATE, StartTime TIME,
             DoctorName NVARCHAR(100), DoctorEmail NVARCHAR(100)
         );
 

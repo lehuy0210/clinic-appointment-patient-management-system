@@ -40,10 +40,17 @@ namespace Services
                 new Claim("id", user.Id.ToString())
             };
 
+            double expireMinutes = 60;
+            if (double.TryParse(jwtSettings["ExpireMinutes"], out var parsedMinutes) && parsedMinutes > 0)
+            {
+                expireMinutes = parsedMinutes;
+            }
+
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
-                Expires = DateTime.UtcNow.AddMinutes(Convert.ToDouble(jwtSettings["ExpireMinutes"])),
+                NotBefore = DateTime.UtcNow,
+                Expires = DateTime.UtcNow.AddMinutes(expireMinutes),
                 Issuer = jwtSettings["Issuer"],
                 Audience = jwtSettings["Audience"],
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)

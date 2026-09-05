@@ -1,20 +1,4 @@
 //Tất cả do AI sinh ra
-const http = require('http');
-
-const fakeServer = http.createServer((req, res) => {
-    res.writeHead(200);
-    res.end('Worker is active!');
-});
-
-fakeServer.on('error', (err) => {
-    logger.warn(`Cảnh báo từ server giả (Worker vẫn hoạt động bình thường): ${err.message}`);
-});
-
-fakeServer.listen(process.env.PORT, () => {
-    logger.info('Đã bật port phụ để lách luật Render.')
-});
-
-
 require("dotenv").config();
 const express = require("express");
 const sql = require("mssql");
@@ -40,7 +24,7 @@ const dbConfig = {
   password: process.env.DB_PASSWORD,
   port: parseInt(process.env.DB_PORT),
   options: {
-    encrypt: false,
+    encrypt: true,
     trustServerCertificate: true,
   },
 };

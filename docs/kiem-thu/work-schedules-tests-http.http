@@ -2,7 +2,7 @@
 @urlSchedules = http://localhost:5285/api/v1/schedules
 
 ### ---------------------------------------------------------
-### 0. (Tiền điều kiện) Đăng nhập bằng tài khoản Bác sĩ
+### 0. (Tiền điều kiện) Đăng nhập các vai trò
 ### ---------------------------------------------------------
 # @name loginDoctor
 POST {{urlAuth}}/login
@@ -13,9 +13,31 @@ Content-Type: application/json
   "password": "123456"
 }
 
+###
+# @name loginLetan
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "letan",
+  "password": "123456"
+}
+
+###
+# @name loginPatient
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "nguyenvana",
+  "password": "123456"
+}
+
 ### ---------------------------------------------------------
 ### 1. [TC-REGISTER_Specialty-001] Luồng chính: Khai báo chuyên khoa
 ### Expected: 201
+### Code: REGISTER_SPECIALTY_SUCCESS
+### Message: Đăng ký chuyên khoa thành công
 ### ---------------------------------------------------------
 PUT {{urlSchedules}}/register-specialty
 Content-Type: application/json
@@ -26,8 +48,45 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 }
 
 ### ---------------------------------------------------------
+### [TC-REGISTER_Specialty-002] Phân quyền server: Lễ tân gọi API bác sĩ
+### Expected: 403
+### ---------------------------------------------------------
+PUT {{urlSchedules}}/register-specialty
+Content-Type: application/json
+Cookie: {{loginLetan.response.headers.Set-Cookie}}
+
+{
+  "specialtyId": "CK-01"
+}
+
+### ---------------------------------------------------------
+### [TC-REGISTER_Specialty-003] Phân quyền server: Bệnh nhân gọi API bác sĩ
+### Expected: 403
+### ---------------------------------------------------------
+PUT {{urlSchedules}}/register-specialty
+Content-Type: application/json
+Cookie: {{loginPatient.response.headers.Set-Cookie}}
+
+{
+  "specialtyId": "CK-01"
+}
+
+### ---------------------------------------------------------
+### [TC-REGISTER_Specialty-004] Phân quyền server: Không đăng nhập
+### Expected: 401
+### ---------------------------------------------------------
+PUT {{urlSchedules}}/register-specialty
+Content-Type: application/json
+
+{
+  "specialtyId": "CK-01"
+}
+
+### ---------------------------------------------------------
 ### 2. [TC-WORK-SCHEDULE-001] Luồng chính: Quản lý lịch làm việc (Đăng ký giờ khám)
 ### Expected: 201
+### Code: REGISTER_SCHEDULE_SUCCESS
+### Message: Đăng ký lịch làm việc thành công
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
@@ -43,8 +102,188 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 }
 
 ### ---------------------------------------------------------
-### ĐĂNG XUẤT PHIÊN BÁC SĨ (LOGOUT)
+### [TC-WORK-SCHEDULE-002] Ca âm: Thiếu ngày / khung giờ / số lượt (bắt buộc)
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Vui lòng chọn đầy đủ Ngày làm việc, Khung giờ và Số lượng khám tối đa.
 ### ---------------------------------------------------------
+POST {{urlSchedules}}
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+
+{
+  "doctorId": null,
+  "date": null,
+  "dayOff": "",
+  "startTime": null,
+  "endTime": null,
+  "maxSlots": null
+}
+
+### ---------------------------------------------------------
+### [TC-WORK-SCHEDULE-003] Ca âm / biên: maxSlots = 0 (ngoài Range >= 1)
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Số lượng nhận khám không được âm.
+### ---------------------------------------------------------
+POST {{urlSchedules}}
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+
+{
+  "doctorId": null,
+  "date": "2026-11-01",
+  "dayOff": "",
+  "startTime": "08:00:00",
+  "endTime": "11:00:00",
+  "maxSlots": 0
+}
+
+### ---------------------------------------------------------
+### [TC-WORK-SCHEDULE-004] Ca âm / ngoài biên: maxSlots = -1
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Số lượng nhận khám không được âm.
+### ---------------------------------------------------------
+POST {{urlSchedules}}
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+
+{
+  "doctorId": null,
+  "date": "2026-11-02",
+  "dayOff": "",
+  "startTime": "08:00:00",
+  "endTime": "11:00:00",
+  "maxSlots": -1
+}
+
+### ---------------------------------------------------------
+### [TC-WORK-SCHEDULE-005] Ca âm / kiểu dữ liệu: maxSlots không phải số
+### Expected: 400
+### ---------------------------------------------------------
+POST {{urlSchedules}}
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+
+{
+  "doctorId": null,
+  "date": "2026-11-03",
+  "dayOff": "",
+  "startTime": "08:00:00",
+  "endTime": "11:00:00",
+  "maxSlots": "hai-muoi"
+}
+
+### ---------------------------------------------------------
+### [TC-WORK-SCHEDULE-006] BR: Giờ bắt đầu >= giờ kết thúc
+### Expected: 400
+### Code: BAD_REQUEST
+### Message: Thời gian bắt đầu phải nhỏ hơn thời gian kết thúc và số lượt khám phải lớn hơn 0.
+### ---------------------------------------------------------
+POST {{urlSchedules}}
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+
+{
+  "doctorId": null,
+  "date": "2026-11-04",
+  "dayOff": "",
+  "startTime": "11:00:00",
+  "endTime": "08:00:00",
+  "maxSlots": 10
+}
+
+### ---------------------------------------------------------
+### [TC-WORK-SCHEDULE-007] BR-02: Trùng khung giờ đã có (TS-17 của BS-2, 2026-09-15 08:00-10:00)
+### Expected: 409
+### Code: TIMESLOT_CONFLICT
+### Message: Khung giờ làm việc này đã được đăng ký trước đó trong ngày.
+### ---------------------------------------------------------
+POST {{urlSchedules}}
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+
+{
+  "doctorId": null,
+  "date": "2026-09-15",
+  "dayOff": "",
+  "startTime": "08:00:00",
+  "endTime": "10:00:00",
+  "maxSlots": 10
+}
+
+### ---------------------------------------------------------
+### [TC-WORK-SCHEDULE-008] BR: Ngày làm việc trùng ngày nghỉ (DAYOFF_CONFLICT)
+### Expected: 409
+### Code: DAYOFF_CONFLICT
+### Message: Ngày đăng ký trùng với ngày nghỉ
+### ---------------------------------------------------------
+POST {{urlSchedules}}
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+
+{
+  "doctorId": null,
+  "date": "2026-11-10",
+  "dayOff": "2026-11-10",
+  "startTime": "08:00:00",
+  "endTime": "11:00:00",
+  "maxSlots": 10
+}
+
+### ---------------------------------------------------------
+### [TC-WORK-SCHEDULE-009] BR-06: Bác sĩ sửa lịch của bác sĩ khác (doctorId = BS-1)
+### Expected: 401
+### Code: UNAUTHORIZED
+### Message: Bạn không có quyền sửa lịch làm việc của bác sĩ khác!
+### ---------------------------------------------------------
+POST {{urlSchedules}}
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+
+{
+  "doctorId": "BS-1",
+  "date": "2026-11-11",
+  "dayOff": "",
+  "startTime": "08:00:00",
+  "endTime": "11:00:00",
+  "maxSlots": 10
+}
+
+### ---------------------------------------------------------
+### [TC-WORK-SCHEDULE-010] Phân quyền server: Bệnh nhân đăng ký lịch làm việc
+### Expected: 403
+### ---------------------------------------------------------
+POST {{urlSchedules}}
+Content-Type: application/json
+Cookie: {{loginPatient.response.headers.Set-Cookie}}
+
+{
+  "doctorId": null,
+  "date": "2026-11-12",
+  "dayOff": "",
+  "startTime": "08:00:00",
+  "endTime": "11:00:00",
+  "maxSlots": 10
+}
+
+### ---------------------------------------------------------
+### [TC-WORK-SCHEDULE-011] Phân quyền server: Lễ tân đăng ký lịch làm việc
+### Expected: 403
+### ---------------------------------------------------------
+POST {{urlSchedules}}
+Content-Type: application/json
+Cookie: {{loginLetan.response.headers.Set-Cookie}}
+
+{
+  "doctorId": "BS-2",
+  "date": "2026-11-12",
+  "dayOff": "",
+  "startTime": "08:00:00",
+  "endTime": "11:00:00",
+  "maxSlots": 10
+}
 
 ### ---------------------------------------------------------
 ### [TC-LOGOUT-DOCTOR] Bác sĩ đăng xuất

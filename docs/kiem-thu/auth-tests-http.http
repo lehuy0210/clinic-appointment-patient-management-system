@@ -4,6 +4,8 @@
 ### =========================================================
 ### [TC-REGISTER-001] Luồng chính: Đăng ký thành công
 ### Expected: 201
+### Code: REGISTER_SUCCESS
+### Message: Đăng ký tài khoản thành công.
 ### =========================================================
 POST {{url}}/register
 Content-Type: application/json
@@ -14,8 +16,10 @@ Content-Type: application/json
 }
 
 ### =========================================================
-### [TC-REGISTER-002] Luồng ngoại lệ 1: Username rỗng
+### [TC-REGISTER-002] Ca âm: Username rỗng (bắt buộc)
 ### Expected: 400
+### Code: BAD_REQUEST
+### Message: Tên tài khoản không được để trống
 ### =========================================================
 POST {{url}}/register
 Content-Type: application/json
@@ -26,8 +30,10 @@ Content-Type: application/json
 }
 
 ### =========================================================
-### [TC-REGISTER-003] Luồng ngoại lệ 1: Password rỗng
+### [TC-REGISTER-003] Ca âm: Password rỗng (bắt buộc)
 ### Expected: 400
+### Code: BAD_REQUEST
+### Message: Mật khẩu không được đễ trống
 ### =========================================================
 POST {{url}}/register
 Content-Type: application/json
@@ -38,8 +44,10 @@ Content-Type: application/json
 }
 
 ### =========================================================
-### [TC-REGISTER-004] Luồng ngoại lệ 2: Trùng tên tài khoản
+### [TC-REGISTER-004] BR / nghiệp vụ: Trùng tên tài khoản
 ### Expected: 409
+### Code: User_Already_Exists
+### Message: Tên đăng nhập đã tồn tại.
 ### =========================================================
 POST {{url}}/register
 Content-Type: application/json
@@ -50,8 +58,23 @@ Content-Type: application/json
 }
 
 ### =========================================================
+### [TC-REGISTER-005] Ca âm: Thiếu cả username và password
+### Expected: 400
+### Code: BAD_REQUEST
+### =========================================================
+POST {{url}}/register
+Content-Type: application/json
+
+{
+  "username": "",
+  "password": ""
+}
+
+### =========================================================
 ### [TC-LOGIN-001] Luồng chính: Đăng nhập thành công
 ### Expected: 200
+### Code: LOGIN_SUCCESS
+### Message: Đăng nhập thành công.
 ### =========================================================
 POST {{url}}/login
 Content-Type: application/json
@@ -62,8 +85,10 @@ Content-Type: application/json
 }
 
 ### =========================================================
-### [TC-LOGIN-002] Luồng ngoại lệ 1: Sai mật khẩu
+### [TC-LOGIN-002] Ca âm / nghiệp vụ: Sai mật khẩu
 ### Expected: 400
+### Code: BAD_REQUEST
+### Message: Mật khẩu không chính xác
 ### =========================================================
 POST {{url}}/login
 Content-Type: application/json
@@ -73,8 +98,146 @@ Content-Type: application/json
   "password": "456789"
 }
 
+### =========================================================
+### [TC-LOGIN-003] Ca âm: Username rỗng (bắt buộc)
+### Expected: 400
+### Code: BAD_REQUEST
+### Message: Tên đăng nhập không được để trống | Thông tin tài khoản không tìm thấy
+### =========================================================
+POST {{url}}/login
+Content-Type: application/json
+
+{
+  "username": "",
+  "password": "123456"
+}
+
+### =========================================================
+### [TC-LOGIN-004] Ca âm: Password rỗng (bắt buộc)
+### Expected: 400
+### Code: BAD_REQUEST
+### Message: Mật khẩu không được để trống | Mật khẩu không chính xác
+### =========================================================
+POST {{url}}/login
+Content-Type: application/json
+
+{
+  "username": "doctor",
+  "password": ""
+}
+
+### =========================================================
+### [TC-LOGIN-005] Ca âm: Tài khoản không tồn tại
+### Expected: 400
+### Code: BAD_REQUEST
+### Message: Thông tin tài khoản không tìm thấy
+### =========================================================
+POST {{url}}/login
+Content-Type: application/json
+
+{
+  "username": "user_khong_ton_tai",
+  "password": "123456"
+}
+
 ### ---------------------------------------------------------
-### 1. (Tiền điều kiện) Đăng nhập bằng tài khoản Admin để lấy Cookie
+### Tiền điều kiện phân quyền: login các role thấp hơn Admin
+### ---------------------------------------------------------
+# @name loginDoctorAuth
+POST {{url}}/login
+Content-Type: application/json
+
+{
+  "username": "doctor",
+  "password": "123456"
+}
+
+###
+# @name loginPatientAuth
+POST {{url}}/login
+Content-Type: application/json
+
+{
+  "username": "nguyenvana",
+  "password": "123456"
+}
+
+###
+# @name loginLetanAuth
+POST {{url}}/login
+Content-Type: application/json
+
+{
+  "username": "letan",
+  "password": "123456"
+}
+
+### =========================================================
+### [TC-UPDATEPASSWORD-003] Phân quyền server: Bác sĩ (VT-02) đổi mật khẩu (chỉ VT-01)
+### Expected: 403
+### =========================================================
+PATCH {{url}}/password
+Content-Type: application/json
+Cookie: {{loginDoctorAuth.response.headers.Set-Cookie}}
+
+{
+  "id": 1,
+  "NewPassword": "789123"
+}
+
+### =========================================================
+### [TC-UPDATEPASSWORD-004] Phân quyền server: Bệnh nhân (VT-04) đổi mật khẩu
+### Expected: 403
+### =========================================================
+PATCH {{url}}/password
+Content-Type: application/json
+Cookie: {{loginPatientAuth.response.headers.Set-Cookie}}
+
+{
+  "id": 1,
+  "NewPassword": "789123"
+}
+
+### =========================================================
+### [TC-UPDATEPASSWORD-005] Phân quyền server: Không đăng nhập
+### Expected: 401
+### =========================================================
+PATCH {{url}}/password
+Content-Type: application/json
+
+{
+  "id": 1,
+  "NewPassword": "789123"
+}
+
+### =========================================================
+### [TC-DELETEACCOUNT-003] Phân quyền server: Lễ tân (VT-03) xóa tài khoản (chỉ VT-01)
+### Expected: 403
+### =========================================================
+DELETE {{url}}
+Content-Type: application/json
+Cookie: {{loginLetanAuth.response.headers.Set-Cookie}}
+
+{
+  "id": 6,
+  "isActive": false
+}
+
+### =========================================================
+### [TC-DELETEACCOUNT-004] Phân quyền server: Bệnh nhân xóa tài khoản
+### Expected: 403
+### =========================================================
+DELETE {{url}}
+Content-Type: application/json
+Cookie: {{loginPatientAuth.response.headers.Set-Cookie}}
+
+{
+  "id": 6,
+  "isActive": false
+}
+
+### ---------------------------------------------------------
+### Tiền điều kiện: Đăng nhập Admin
 # @name loginAdmin
 ### ---------------------------------------------------------
 POST {{url}}/login
@@ -86,8 +249,10 @@ Content-Type: application/json
 }
 
 ### ---------------------------------------------------------
-### 2. [TC-UPDATEPASSWORD-001] Luồng chính: Đổi mật khẩu thành công
+### [TC-UPDATEPASSWORD-001] Luồng chính: Đổi mật khẩu thành công
 ### Expected: 200
+### Code: UPDATE_PASSWORD_SUCCESS
+### Message: Cập nhật mật khẩu thành công.
 ### ---------------------------------------------------------
 PATCH {{url}}/password
 Content-Type: application/json
@@ -99,8 +264,10 @@ Cookie: {{loginAdmin.response.headers.Set-Cookie}}
 }
 
 ### ---------------------------------------------------------
-### 3. [TC-UPDATEPASSWORD-002] Luồng ngoại lệ: Thiếu thông tin mật khẩu mới
+### [TC-UPDATEPASSWORD-002] Ca âm: Thiếu mật khẩu mới
 ### Expected: 400
+### Code: BAD_REQUEST
+### Message: Mật khẩu mới không được để trống
 ### ---------------------------------------------------------
 PATCH {{url}}/password
 Content-Type: application/json
@@ -108,11 +275,11 @@ Cookie: {{loginAdmin.response.headers.Set-Cookie}}
 
 {
   "id": 1,
-  "password": ""
+  "NewPassword": ""
 }
 
 ### ---------------------------------------------------------
-### 4. [TC-DELETEACCOUNT-001] Luồng chính: Xóa tài khoản thành công
+### [TC-DELETEACCOUNT-001] Luồng chính: Xóa tài khoản thành công
 ### Expected: 204
 ### ---------------------------------------------------------
 DELETE {{url}}
@@ -125,8 +292,10 @@ Cookie: {{loginAdmin.response.headers.Set-Cookie}}
 }
 
 ### ---------------------------------------------------------
-### 5. [TC-DELETEACCOUNT-002] Luồng ngoại lệ: Không tìm thấy id tài khoản
+### [TC-DELETEACCOUNT-002] Luồng ngoại lệ: Không tìm thấy id tài khoản
 ### Expected: 404
+### Code: Account_Not_Found
+### Message: Tài khoản không tồn tại.
 ### ---------------------------------------------------------
 DELETE {{url}}
 Content-Type: application/json
@@ -138,8 +307,10 @@ Cookie: {{loginAdmin.response.headers.Set-Cookie}}
 }
 
 ### ---------------------------------------------------------
-### 6. [TC-LOGOUT-001] Luồng chính: Đăng xuất Admin thành công
+### [TC-LOGOUT-001] Luồng chính: Đăng xuất Admin thành công
 ### Expected: 200
+### Code: LOGOUT_SUCCESS
+### Message: Đăng xuất thành công
 ### ---------------------------------------------------------
 POST {{url}}/logout
 Content-Type: application/json

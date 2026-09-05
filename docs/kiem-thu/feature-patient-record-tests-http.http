@@ -15,10 +15,41 @@ Content-Type: application/json
   "password": "123456"
 }
 
+###
+# @name loginPatientOther
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "nguyenvana",
+  "password": "123456"
+}
+
+###
+# @name loginDoctor
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "doctor",
+  "password": "123456"
+}
+
+###
+# @name loginLetan
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "letan",
+  "password": "123456"
+}
 
 ### ---------------------------------------------------------
 ### [TC-SAVE PATIENT INFO-001]
 ### Expected: 201
+### Code: SAVE_PROFILE_SUCCESS
+### Message: Lưu thông tin thành công
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
@@ -38,6 +69,8 @@ Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 ### [TC-SAVE PATIENT INFO-002]
 ### Expected: 201
+### Code: CREATE_RECORD_SUCCESS
+### Message: Tạo hồ sơ khám thành công
 ### ---------------------------------------------------------
 POST {{urlPatients}}/7
 Content-Type: application/json
@@ -48,14 +81,15 @@ Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
   "isActive": true
 }
 
-
 ### ---------------------------------------------------------
-### [TC-SAVE PATIENT INFO-003] Luồng ngoại lệ: Thao tác ID không tồn tại (999999)
+### [TC-SAVE PATIENT INFO-003] Luồng ngoại lệ: Thao tác ID không tồn tại (999999) — lễ tân
 ### Expected: 400
+### Code: BAD_REQUEST | NOT_FOUND
+### Message: Hồ sơ bệnh nhân không tồn tại.
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/999999
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+Cookie: {{loginLetan.response.headers.Set-Cookie}}
 
 {
   "fullName": "Nguyễn Văn A",
@@ -68,10 +102,11 @@ Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
   "email": "test@gmail.com"
 }
 
-
 ### ---------------------------------------------------------
-### [TC-SAVE PATIENT INFO-004] Luồng ngoại lệ: Email không đúng định dạng
+### [TC-SAVE PATIENT INFO-004] Ca âm / định dạng: Email không đúng định dạng
 ### Expected: 400
+### Code: BAD_REQUEST
+### Message: Email không đúng định dạng.
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
@@ -86,4 +121,270 @@ Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
   "dateOfBirth": "1995-05-10",
   "allergies": "Không",
   "email": "invalid-email-format"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-005] Ca âm: Họ tên rỗng (bắt buộc)
+### Expected: 400
+### Code: BAD_REQUEST
+### Message: Họ tên không được để trống.
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "",
+  "phoneNumber": "0987654321",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-006] Ca âm: Số điện thoại rỗng (bắt buộc)
+### Expected: 400
+### Code: BAD_REQUEST
+### Message: Số điện thoại không được để trống.
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Test Patient Name",
+  "phoneNumber": "",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-007] Ca âm / dưới biên: SĐT 9 ký tự (rule 10-15)
+### Expected: 400
+### Code: BAD_REQUEST
+### Message: Số điện thoại phải từ 10 đến 15 ký tự
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Test Patient Name",
+  "phoneNumber": "098765432",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-008] Ca âm / ngoài biên: SĐT 16 ký tự
+### Expected: 400
+### Code: BAD_REQUEST
+### Message: Số điện thoại phải từ 10 đến 15 ký tự
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Test Patient Name",
+  "phoneNumber": "0987654321098765",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-009] Ca âm / định dạng: SĐT chứa chữ
+### Expected: 400
+### Code: BAD_REQUEST
+### Message: Số điện thoại chỉ được chứa ký tự số
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Test Patient Name",
+  "phoneNumber": "09876abc21",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-010] Ca âm: Giới tính rỗng
+### Expected: 400
+### Code: BAD_REQUEST
+### Message: Giới tính không được để trống.
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Test Patient Name",
+  "phoneNumber": "0987654321",
+  "medicalHistory": "Không có",
+  "gender": "",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-011] Ca âm: Địa chỉ rỗng
+### Expected: 400
+### Code: BAD_REQUEST
+### Message: Địa chỉ không được để trống.
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Test Patient Name",
+  "phoneNumber": "0987654321",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-012] Ca âm / kiểu dữ liệu: Ngày sinh sai kiểu
+### Expected: 400
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Test Patient Name",
+  "phoneNumber": "0987654321",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "ngay-khong-hop-le",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-013] BR: Trùng email bệnh nhân khác
+### Expected: 409
+### Code: Email_Already_Exists
+### Message: Email này đã được sử dụng bởi người khác.
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Test Patient Name",
+  "phoneNumber": "0987654321",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "nguyenvana@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-014] BR: Trùng số điện thoại bệnh nhân khác
+### Expected: 409
+### Code: Phone_Already_Exists
+### Message: Số điện thoại này đã được sử dụng bởi người khác.
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Test Patient Name",
+  "phoneNumber": "0901111111",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-015] BR-08: Bệnh nhân không được phép đổi hồ sơ qua id URL người khác
+### (server bỏ qua id URL với VT-04 và ghi đè bằng user hiện tại — không được cập nhật BN-1)
+### Expected: 201 trên hồ sơ của chính noredirect (id=7), không phải id=5
+### Code: SAVE_PROFILE_SUCCESS
+### ---------------------------------------------------------
+PUT {{urlPatients}}/5
+Content-Type: application/json
+Cookie: {{loginNewPatient.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Khong Duoc Doi Ho So Nguoi Khac",
+  "phoneNumber": "0987654321",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-016] Phân quyền server: Bác sĩ cập nhật hồ sơ bệnh nhân
+### Expected: 403
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+
+{
+  "fullName": "Test Patient Name",
+  "phoneNumber": "0987654321",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
+}
+
+### ---------------------------------------------------------
+### [TC-SAVE PATIENT INFO-017] Phân quyền server: Không đăng nhập
+### Expected: 401
+### ---------------------------------------------------------
+PUT {{urlPatients}}/7
+Content-Type: application/json
+
+{
+  "fullName": "Test Patient Name",
+  "phoneNumber": "0987654321",
+  "medicalHistory": "Không có",
+  "gender": "Nam",
+  "address": "123 Nguyễn Văn Cừ, TP HCM",
+  "dateOfBirth": "1995-05-10",
+  "allergies": "Không",
+  "email": "testpatient01@gmail.com"
 }

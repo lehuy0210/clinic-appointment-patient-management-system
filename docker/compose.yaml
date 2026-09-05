@@ -1,4 +1,119 @@
 services:
+  # 1. FRONTEND
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ../src/clinic-frontend:/app
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:5285}
+    command: sh -c "npm install && npm run dev -- --host"
+    depends_on:
+      - backend
+
+  # 2. BACKEND
+  backend:
+    build: 
+      context: ../src/clinic-backend
+      dockerfile: API/Dockerfile
+    ports:
+      - "5285:8080"
+    environment:
+      - ConnectionStrings__DefaultConnection=Data Source=db;Initial Catalog=${DB_NAME:-ClinicSystem};User ID=sa;Password=${DB_PASSWORD:-YourStrong@Passw0rd123};Encrypt=True;TrustServerCertificate=True;
+      - ConnectionStrings__Redis=redis-bullmq:6379
+      - Jwt__Key=${JWT_KEY:-YourSuperSecretKeyForClinicSystem123!}
+      - Jwt__Issuer=${JWT_ISSUER:-http://localhost:5285}
+      - Jwt__Audience=${JWT_AUDIENCE:-http://localhost:5285}
+      - WorkerConfig__InternalNodeUrl=http://worker:3001
+      - Cors__AllowedOrigins__0=http://localhost:5173
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 3. WORKER
+  worker:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ../src/clinic-worker:/app
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - REDIS_HOST=redis-bullmq
+      - REDIS_PORT=6379
+      - DB_SERVER=db
+      - DB_INSTANCE=
+      - DB_USER=sa
+      - DB_PASSWORD=${DB_PASSWORD:-YourStrong@Passw0rd123}
+      - DB_NAME=${DB_NAME:-ClinicSystem}
+      - DB_PORT=1433
+      - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-no-reply@clinic.com}
+      - SMTP_PASS=${SMTP_PASS:-dummy_password}
+    command: sh -c "npm install && node worker.js"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis-bullmq:
+        condition: service_started
+        
+  # 4. DATABASE (SQL Server)
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: Y
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:-YourStrong@Passw0rd123}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '${DB_PASSWORD:-YourStrong@Passw0rd123}' -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 5. DATABASE INITIALIZER (Đã sửa lại mật khẩu chuẩn cho SeedData.sql)
+  db-initializer:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    volumes:
+      - ../database:/database
+    depends_on:
+      backend:
+        condition: service_started
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD:-YourStrong@Passw0rd123}
+    command: >
+      bash -c "
+      echo 'Dang cho Backend tao Database ClinicSystem...' &&
+      until /opt/mssql-tools18/bin/sqlcmd -S db -U sa -P '${DB_PASSWORD:-YourStrong@Passw0rd123}' -C -d ClinicSystem -Q 'SELECT 1' &> /dev/null; do
+        echo 'Database chua san sang, thu lai sau 3 giay...'
+        sleep 3
+      done &&
+      echo 'Dang nap Schema.sql...' &&
+      until /opt/mssql-tools18/bin/sqlcmd -b -S db -U sa -P '${DB_PASSWORD:-YourStrong@Passw0rd123}' -C -d ClinicSystem -i /database/Schema.sql; do
+        echo 'Nap Schema.sql gap loi, tu dong thu lai sau 3 giay...'
+        sleep 3
+      done &&
+      echo 'Dang nap T-SQL.sql (Stored Procedures)...' &&
+      until /opt/mssql-tools18/bin/sqlcmd -b -S db -U sa -P '${DB_PASSWORD:-YourStrong@Passw0rd123}' -C -d ClinicSystem -i /database/T-SQL.sql; do
+        echo 'Nap T-SQL.sql gap loi, tu dong thu lai sau 3 giay...'
+        sleep 3
+      done &&
+      echo 'Dang nap SeedData.sql...' &&
+      until /opt/mssql-tools18/bin/sqlcmd -b -S db -U sa -P '${DB_PASSWORD:-YourStrong@Passw0rd123}' -C -d ClinicSystem -i /database/SeedData.sql; do
+        echo 'Nap SeedData.sql gap loi, tu dong thu lai sau 3 giay...'
+        sleep 3
+      done &&
+      echo 'HOAN TAT: Khoi tao toàn bộ Schema, T-SQL và SeedData thanh cong rực rỡ!'
+      "
+
+  # 6. REDIS
   redis-bullmq:
     image: redis:alpine
     container_name: redis-bullmq
@@ -8,4 +123,5 @@ services:
       - redisdata:/data 
 
 volumes:
-  redisdata: 
+  sqldata:
+  redisdata:

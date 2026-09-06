@@ -148,8 +148,8 @@ builder.Services.AddAuthentication(options =>
                 context.Response.Cookies.Delete("access_token", new CookieOptions
                 {
                     HttpOnly = true,
-                    Secure = false,
-                    SameSite = SameSiteMode.Lax
+                    Secure = true,
+                    SameSite = SameSiteMode.None
                 });
             }
 
@@ -240,35 +240,5 @@ app.UseMiddleware<API.Middlewares.GlobalExceptionMiddleware>();
 
 app.MapControllers();
 
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-    try
-    {
-        var context = services.GetRequiredService<ClinicDbContext>();
-
-        var connectionString = context.Database.GetConnectionString();
-        var sqlBuilder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString);
-        var dbName = string.IsNullOrEmpty(sqlBuilder.InitialCatalog) ? "ClinicSystem" : sqlBuilder.InitialCatalog;
-        sqlBuilder.InitialCatalog = "master";
-
-        using (var masterConnection = new Microsoft.Data.SqlClient.SqlConnection(sqlBuilder.ConnectionString))
-        {
-            masterConnection.Open();
-            using (var command = masterConnection.CreateCommand())
-            {
-                command.CommandText = $"IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = '{dbName}') CREATE DATABASE [{dbName}];";
-                command.ExecuteNonQuery();
-            }
-        }
-
-        context.Database.Migrate();
-    }
-    catch(Exception ex)
-    {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Đã xảy ra lỗi khi tự động khởi tạo Database.");
-    }
-}
 
 app.Run();

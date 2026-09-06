@@ -14,21 +14,33 @@ export default function Navbar() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const location = useLocation();
 
-  const handleLogout = async () => {
-  try {
-    await fetch('/api/auth/logout', {
-      method: 'POST',
-      credentials: 'include'
-    });
-  } catch (err) {
-    console.error("Lỗi khi gọi API logout:", err);
-  } finally {
-    localStorage.removeItem('user');
-    localStorage.removeItem('token');
-    setUser(null);
-    window.location.href = '/home';
-  }
-};
+const handleLogout = async () => {
+    try {
+      await apiClient.post('/api/v1/users/logout');
+
+      sessionStorage.setItem(
+        'toastMessage',
+        JSON.stringify({
+          type: 'success',
+          text: 'Đăng xuất thành công.',
+        })
+      );
+    } catch (err) {
+      sessionStorage.setItem(
+        'toastMessage',
+        JSON.stringify({
+          type: 'error',
+          text: 'Đăng xuất thất bại, vui lòng thử lại.',
+        })
+      );
+    } finally {
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
+      setUser(null);
+      
+      window.location.href = '/home'; 
+    }
+  };
 
   const isActive = (path) => location.pathname === path;
 

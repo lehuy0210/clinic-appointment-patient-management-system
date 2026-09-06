@@ -1,0 +1,22 @@
+@urlAppointments = http://localhost:5285/api/v1/appointments
+
+### [TC-BOOK-APPOINTMENT-015] BR-03: Slot đầy phải đưa vào hàng chờ
+### Expected: 200
+### Code: BOOKING_APPOINTMENT_SUCCESS
+### Expected database state: Appointment.StatusId = S-07 (Hàng chờ);
+### TimeSlot TS-18.BookedSlots không tăng vì fixture TS-18 có MaxSlots = 0.
+###
+### Lưu ý: response hiện tại không trả StatusId. Sau khi chạy phải xác minh
+### trong CSDL/SystemLog rằng lịch mới là S-07. Đây là điểm thiếu contract API.
+POST {{urlAppointments}}
+Content-Type: application/json
+
+{
+  "timeSlotId": "TS-18",
+  "fullName": "Khach Hang Cho",
+  "phoneNumber": "0899999918",
+  "email": "hangcho.ts18@example.com",
+  "gender": "Nam",
+  "dateOfBirth": "1999-01-01",
+  "address": "123 Duong Test"
+}

@@ -1,4 +1,23 @@
-﻿IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
+﻿SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+USE master;
+GO
+
+ALTER DATABASE ClinicSystem SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+GO
+
+DROP DATABASE ClinicSystem;
+GO
+
+CREATE DATABASE ClinicSystem;
+GO
+
+USE ClinicSystem;
+GO
+
+IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
 BEGIN
     CREATE TABLE [__EFMigrationsHistory] (
         [MigrationId] nvarchar(150) NOT NULL,
@@ -474,6 +493,70 @@ GO
 
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
 VALUES (N'20260818063914_AddUniqueToPhoneNumber', N'8.0.29');
+GO
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+GO
+
+ALTER TABLE [Appointment] ADD [IsReminded] bit NOT NULL DEFAULT CAST(0 AS bit);
+GO
+
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260827040319_AddIsRemindedToAppointment', N'8.0.29');
+GO
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+GO
+
+ALTER TABLE [Doctor] ADD [Email] nvarchar(100) NOT NULL DEFAULT N'';
+GO
+
+CREATE UNIQUE INDEX [IX_Doctor_Email] ON [Doctor] ([Email]);
+GO
+
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260830053746_AddEmailToDoctor', N'8.0.29');
+GO
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+GO
+
+ALTER TABLE [Receptionist] ADD [Email] nvarchar(100) NOT NULL DEFAULT N'';
+GO
+
+ALTER TABLE [Admin] ADD [Email] nvarchar(100) NOT NULL DEFAULT N'';
+GO
+
+CREATE UNIQUE INDEX [IX_Receptionist_Email] ON [Receptionist] ([Email]);
+GO
+
+CREATE UNIQUE INDEX [IX_Admin_Email] ON [Admin] ([Email]);
+GO
+
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260830054029_AddEmailToAdminAndReceptionist', N'8.0.29');
+GO
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+GO
+
+ALTER TABLE [Appointment] ADD [IsConfirmEmailSent] bit NOT NULL DEFAULT CAST(0 AS bit);
+GO
+
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260901091511_AddIsConfirmEmailSentToAppointment', N'8.0.29');
 GO
 
 COMMIT;

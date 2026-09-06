@@ -28,7 +28,10 @@ namespace API.Controllers
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            int currentUserId = Convert.ToInt32(userIdClaim);
+            if (!int.TryParse(userIdClaim, out int currentUserId))
+            {
+                throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
+            }
 
             int targetPatientId;
 
@@ -136,7 +139,7 @@ namespace API.Controllers
                 if (id.HasValue && id.Value != currentUserId)
                 {
                     // BR-08: Bệnh nhân không được xem hồ sơ của người khác.
-                    throw new Exception("UNAUTHORIZED: Bạn không có quyền xem hồ sơ bệnh án của người khác!");
+                    throw new ArgumentException("FORBIDDEN: Bạn không có quyền xem hồ sơ bệnh án của người khác!");
                 }
 
                 targetPatientId = currentUserId;
@@ -171,13 +174,13 @@ namespace API.Controllers
             return StatusCode(200, successResponse);
         }
 
-        [Authorize(Roles = "VT-03")]
+        [Authorize(Roles = "VT-01")]
         [HttpDelete]
         // FR-08: Xóa hồ sơ khám.
         // UC: TestCasePatientRecord
-        public IActionResult DeletePatientRecord([FromBody] DTO_DeletePatientRecordRequest request)
+        public async Task<IActionResult> DeletePatientRecord([FromBody] DTO_DeletePatientRecordRequest request)
         {
-            _patientRecordService.DeletePatientRecord(request.Id);
+            await _patientRecordService.DeletePatientRecord(request.Id);
 
             return StatusCode(204);
         }

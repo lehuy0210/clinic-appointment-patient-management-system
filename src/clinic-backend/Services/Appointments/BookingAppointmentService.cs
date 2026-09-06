@@ -34,14 +34,11 @@ namespace Services.Appointments
                 throw new ArgumentNullException(nameof(request), "Dữ liệu request từ Controller đang bị null!");
             }
 
-            var db = _redis.GetDatabase();
-            long nextSeq = await db.StringIncrementAsync("BookingSequence_LH");
-            string appointmentId = $"LH-{nextSeq:D3}";
             string jobId = $"booking-slot-{request.TimeSlotId}-{Guid.NewGuid()}";
 
             var jobData = new
             {
-                appointmentId = appointmentId,
+                appointmentId = (string?)null,
                 Id = userId,
                 timeSlotId = request.TimeSlotId ?? string.Empty,
                 statusId = "S-01",
@@ -69,16 +66,69 @@ namespace Services.Appointments
             try
             {
                 var response = await _httpClient.PostAsync(requestUri, content);
-                response.EnsureSuccessStatusCode();
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    string exactErrorMessage = "Hệ thống đặt lịch tạm thời gián đoạn. Vui lòng thử lại sau ít phút.";
+
+                    try
+                    {
+                        using var jsonDoc = JsonDocument.Parse(responseContent);
+                        if (jsonDoc.RootElement.TryGetProperty("message", out var msgElement))
+                        {
+                            exactErrorMessage = msgElement.GetString() ?? exactErrorMessage;
+                        }
+                    }
+                    catch
+                    {
+                    }
+
+                    throw new InvalidOperationException(exactErrorMessage);
+                }
+
+                using var successDoc = JsonDocument.Parse(responseContent);
+                string finalAppointmentId = "LH-UNKNOWN";
+                var root = successDoc.RootElement;
+
+                if (root.TryGetProperty("appointmentId", out var directId) && directId.ValueKind == JsonValueKind.String)
+                {
+                    finalAppointmentId = directId.GetString() ?? "LH-UNKNOWN";
+                }
+                else if (root.TryGetProperty("success", out var successObj))
+                {
+                    if (successObj.ValueKind == JsonValueKind.Object &&
+                        successObj.TryGetProperty("details", out var detailsElement) &&
+                        detailsElement.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var detail in detailsElement.EnumerateArray())
+                        {
+                            if (detail.TryGetProperty("field", out var fieldProp) &&
+                                fieldProp.GetString() == "appointmentId" &&
+                                detail.TryGetProperty("issue", out var issueProp))
+                            {
+                                finalAppointmentId = issueProp.GetString() ?? "LH-UNKNOWN";
+                                break;
+                            }
+                        }
+                    }
+                    else if (successObj.ValueKind == JsonValueKind.String)
+                    {
+                        finalAppointmentId = successObj.GetString() ?? "LH-UNKNOWN";
+                    }
+                }
+                else if (root.TryGetProperty("appointmentId", out var rootApptId))
+                {
+                    finalAppointmentId = rootApptId.GetString() ?? "LH-UNKNOWN";
+                }
+
+                return finalAppointmentId;
             }
             catch (HttpRequestException)
             {
-                await db.StringDecrementAsync("BookingSequence_LH");
-                throw new InvalidOperationException("Hệ thống đặt lịch tạm thời gián đoạn. Vui lòng thử lại sau ít phút.");
+                throw new InvalidOperationException("Hệ thống xử lý ngầm đang tắt hoặc mất kết nối. Vui lòng thử lại sau.");
             }
 
-
-            return appointmentId;
         }
     }
 }

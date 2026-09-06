@@ -93,8 +93,8 @@ export default function CreatePrescriptionComponent() {
         setExamHistory(Array.isArray(finalHistory) ? finalHistory : []);
       } catch (error) {
         const errorMsg =
-          error.response?.data?.message ||
           error.response?.data?.error?.message ||
+          error.response?.data?.message ||
           'Đã xảy ra lỗi khi tải dữ liệu. Vui lòng kiểm tra lại kết nối mạng!';
         setAlert({ type: 'error', message: errorMsg });
       } finally {
@@ -179,18 +179,23 @@ export default function CreatePrescriptionComponent() {
 
       await apiClient.post('/api/v1/prescription', payload);
 
-      setAlert({ type: 'success', message: 'Kê đơn thành công! Đang chuyển sang trang in...' });
+      window.open(`/print-prescription?formId=${formIdParam}`, '_blank');
+
+      setAlert({ 
+        type: 'success', 
+        message: 'Kê đơn thành công! Đang chuyển hướng về trang quản lý lịch khám...' 
+      });
 
       setTimeout(() => {
-        navigate(`/print-prescription?formId=${formIdParam}`);
-      }, 1500);
+        navigate('/page-appointment-management'); 
+      }, 1000);
+
     } catch (error) {
       const errorMsg =
-        error.response?.data?.message ||
         error.response?.data?.error?.message ||
+        error.response?.data?.message ||
         'Lỗi khi kê đơn thuốc. Vui lòng thử lại!';
       setAlert({ type: 'error', message: errorMsg });
-
       setIsSubmitting(false);
     }
   };

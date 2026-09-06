@@ -3,6 +3,9 @@
 
 ### =========================================================
 ### [TC-BOOK-APPOINTMENT-001] Luồng chính 1: Đã đăng nhập
+### Expected: 200
+### Code: BOOKING_APPOINTMENT_SUCCESS
+### Message: Đặt lịch khám thành công.
 ### =========================================================
 
 ### 0. (Tiền điều kiện) Đăng nhập để lấy Cookie người dùng
@@ -15,16 +18,13 @@ Content-Type: application/json
   "password": "123456"
 }
 
-### 1. Đặt lịch khám (Hệ thống tự nhận diện Id qua Cookie)
-### Method: POST | URL: /api/v1/appointments
-### Expected HTTP Code: 200 OK
-### Require: code (BOOKING_APPOINTMENT_SUCCESS), message, details (appointmentId)
+### 1. Đặt lịch khám (Dùng TS-08)
 POST {{urlAppointments}}
 Content-Type: application/json
 Cookie: {{loginPatient.response.headers.Set-Cookie}}
 
 {
-"timeSlotId": "BS-1TS1",
+  "timeSlotId": "TS-08",
   "fullName": "Dữ liệu giả để qua ải ModelState",
   "phoneNumber": "11176543211",
   "email": "test@gmail.com",
@@ -33,23 +33,255 @@ Cookie: {{loginPatient.response.headers.Set-Cookie}}
   "address": "123 ABC"
 }
 
-
 ### =========================================================
 ### [TC-BOOK-APPOINTMENT-002] Luồng chính 2: Khách vãng lai
-### Method: POST | URL: /api/v1/appointments
-### Expected HTTP Code: 200 OK
-### Note: Không truyền Cookie, truyền đầy đủ thông tin cá nhân.
+### Expected: 200
+### Code: BOOKING_APPOINTMENT_SUCCESS
+### Message: Đặt lịch khám thành công.
 ### =========================================================
 POST {{urlAppointments}}
 Content-Type: application/json
 
 {
-  "timeSlotId": "BS-1TS1",
-  "fullName": "Nguyen Van 999",
-  "phoneNumber": "1112345633",
-  "email": "nguyenvan999@gmail.com",
+  "timeSlotId": "TS-09",
+  "fullName": "Khách Vãng Lai Test",
+  "phoneNumber": "0888999111",
+  "email": "khachvanglai_{{$randomInt}}@gmail.com",
   "gender": "Nam",
-  "dateOfBirth": "2001-12-31",
-  "address": "123 duong ABC quan XYZ tp XXX",
-  "medicalHistory": "Ho 3 ngay lien tuc"
+  "dateOfBirth": "1999-01-01",
+  "address": "123 Đường Test",
+  "medicalHistory": "Không"
 }
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-003] Ca âm: Họ tên rỗng (bắt buộc)
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Vui lòng nhập họ và tên.
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+
+{
+  "timeSlotId": "TS-10",
+  "fullName": "",
+  "phoneNumber": "0901234567",
+  "email": "valid@gmail.com",
+  "gender": "Nam",
+  "dateOfBirth": "1999-01-01",
+  "address": "123 Đường Test"
+}
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-004] Ca âm: Số điện thoại rỗng (bắt buộc)
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Vui lòng nhập số điện thoại.
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+
+{
+  "timeSlotId": "TS-10",
+  "fullName": "Nguyen Van Test",
+  "phoneNumber": "",
+  "email": "valid@gmail.com",
+  "gender": "Nam",
+  "dateOfBirth": "1999-01-01",
+  "address": "123 Đường Test"
+}
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-005] Ca âm / dưới biên: SĐT 9 số (rule 10-15)
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Số điện thoại không hợp lệ.
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+
+{
+  "timeSlotId": "TS-10",
+  "fullName": "Nguyen Van Test",
+  "phoneNumber": "090123456",
+  "email": "valid@gmail.com",
+  "gender": "Nam",
+  "dateOfBirth": "1999-01-01",
+  "address": "123 Đường Test"
+}
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-006] Ca âm / ngoài biên: SĐT 16 số
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Số điện thoại không hợp lệ.
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+
+{
+  "timeSlotId": "TS-10",
+  "fullName": "Nguyen Van Test",
+  "phoneNumber": "0901234567890123",
+  "email": "valid@gmail.com",
+  "gender": "Nam",
+  "dateOfBirth": "1999-01-01",
+  "address": "123 Đường Test"
+}
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-007] Ca âm / định dạng: SĐT chứa chữ
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Số điện thoại không hợp lệ.
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+
+{
+  "timeSlotId": "TS-10",
+  "fullName": "Nguyen Van Test",
+  "phoneNumber": "09012abcde",
+  "email": "valid@gmail.com",
+  "gender": "Nam",
+  "dateOfBirth": "1999-01-01",
+  "address": "123 Đường Test"
+}
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-008] Ca âm: Email rỗng (bắt buộc)
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Vui lòng nhập email.
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+
+{
+  "timeSlotId": "TS-10",
+  "fullName": "Nguyen Van Test",
+  "phoneNumber": "0901234567",
+  "email": "",
+  "gender": "Nam",
+  "dateOfBirth": "1999-01-01",
+  "address": "123 Đường Test"
+}
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-009] Ca âm / định dạng: Email không hợp lệ
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Định dạng email không hợp lệ.
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+
+{
+  "timeSlotId": "TS-10",
+  "fullName": "Nguyen Van Test",
+  "phoneNumber": "0901234567",
+  "email": "khong-phai-email",
+  "gender": "Nam",
+  "dateOfBirth": "1999-01-01",
+  "address": "123 Đường Test"
+}
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-010] Ca âm: Ngày sinh rỗng (bắt buộc)
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Vui lòng chọn ngày sinh.
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+
+{
+  "timeSlotId": "TS-10",
+  "fullName": "Nguyen Van Test",
+  "phoneNumber": "0901234567",
+  "email": "valid@gmail.com",
+  "gender": "Nam",
+  "dateOfBirth": null,
+  "address": "123 Đường Test"
+}
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-011] Ca âm / kiểu dữ liệu: Ngày sinh sai kiểu
+### Expected: 400
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+
+{
+  "timeSlotId": "TS-10",
+  "fullName": "Nguyen Van Test",
+  "phoneNumber": "0901234567",
+  "email": "valid@gmail.com",
+  "gender": "Nam",
+  "dateOfBirth": "32-13-2000",
+  "address": "123 Đường Test"
+}
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-012] Ca âm: Địa chỉ rỗng (bắt buộc)
+### Expected: 400
+### Code: VALIDATION_ERROR
+### Message: Vui lòng nhập địa chỉ.
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+
+{
+  "timeSlotId": "TS-10",
+  "fullName": "Nguyen Van Test",
+  "phoneNumber": "0901234567",
+  "email": "valid@gmail.com",
+  "gender": "Nam",
+  "dateOfBirth": "1999-01-01",
+  "address": ""
+}
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-013] BR-01: Khung giờ không tồn tại
+### Expected: 404
+### Code: NOT_FOUND
+### Message: Không tìm thấy khung giờ khám.
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+Cookie: {{loginPatient.response.headers.Set-Cookie}}
+
+{
+  "timeSlotId": "TS-99",
+  "fullName": "Nguyen Van A",
+  "phoneNumber": "0901111111",
+  "email": "nguyenvana@gmail.com",
+  "gender": "Nam",
+  "dateOfBirth": "2000-01-01",
+  "address": "TP. Hồ Chí Minh"
+}
+
+### =========================================================
+### [TC-BOOK-APPOINTMENT-014] BR-02: Trùng lịch cùng khung giờ (BN-1 đã có LH-001 trên TS-01)
+### Expected: 409
+### Code: SHIFT_OVERLAP
+### Message: Bệnh nhân đã có lịch hẹn đang hoạt động trong khung giờ này.
+### =========================================================
+POST {{urlAppointments}}
+Content-Type: application/json
+Cookie: {{loginPatient.response.headers.Set-Cookie}}
+
+{
+  "timeSlotId": "TS-01",
+  "fullName": "Nguyen Van A",
+  "phoneNumber": "0901111111",
+  "email": "nguyenvana@gmail.com",
+  "gender": "Nam",
+  "dateOfBirth": "2000-01-01",
+  "address": "TP. Hồ Chí Minh"
+}
+
+### 3. Đăng xuất khi đặt lịch xong
+POST {{urlAuth}}/logout
+Content-Type: application/json
+Cookie: {{loginPatient.response.headers.Set-Cookie}}

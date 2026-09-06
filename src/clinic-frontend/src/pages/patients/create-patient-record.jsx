@@ -7,7 +7,6 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import '../../css/patients/create-patient-record.css';
 
-//Tất cả do AI sinh ra
 export default function CreatePatientRecord() {
   const [form, setForm] = useState({
     fullName: '',
@@ -152,7 +151,7 @@ export default function CreatePatientRecord() {
       const year = form.dateOfBirth.getFullYear();
       const month = String(form.dateOfBirth.getMonth() + 1).padStart(2, '0');
       const day = String(form.dateOfBirth.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
+      return `${day}/${month}/${year}`;
     }
     return form.dateOfBirth;
   };
@@ -253,12 +252,13 @@ export default function CreatePatientRecord() {
               <DatePicker
                 selected={form.dateOfBirth}
                 onChange={handleDateChange}
-                dateFormat="yyyy-MM-dd"
+                dateFormat="dd/MM/yyyy"
                 className={`form-input ${errors.dateOfBirth ? 'input-error' : ''}`}
-                placeholderText="yyyy-mm-dd"
+                placeholderText="dd/mm/yyyy"
                 showYearDropdown
                 scrollableYearDropdown
-                yearDropdownItemNumber={60}
+                yearDropdownItemNumber={100}
+                maxDate={new Date()}
               />
               {errors.dateOfBirth && (
                 <span className="error-text" style={{ display: 'block', marginTop: '6px' }}>

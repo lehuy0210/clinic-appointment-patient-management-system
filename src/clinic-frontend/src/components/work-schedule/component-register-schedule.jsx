@@ -56,7 +56,6 @@ export default function ScheduleRegistration() {
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
-  // Hàm tải lịch làm việc theo tháng/năm truyền vào (tránh lỗi stale state)
   async function fetchMonthSchedule(targetMonth = month, targetYear = year) {
     try {
       const response = await apiClient.get(`/api/doctors/my-schedule?month=${targetMonth + 1}&year=${targetYear}`);
@@ -89,8 +88,6 @@ export default function ScheduleRegistration() {
         message: response.data?.success?.message || 'Đăng ký chuyên khoa thành công!',
       });
       setIsSpecialtyUpdated(true);
-
-      // Gọi trực tiếp fetch ở đây thay vì dùng useEffect
       fetchMonthSchedule(month, year);
     } catch (error) {
       setSpecialtyAlert({
@@ -126,13 +123,18 @@ export default function ScheduleRegistration() {
     }
   };
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const todayStr = today.toLocaleDateString('en-CA');
+  const formatYYYYMMDD = (d) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  const todayStr = formatYYYYMMDD(new Date());
 
   const maxFuture = new Date();
   maxFuture.setMonth(maxFuture.getMonth() + 2);
-  const maxFutureStr = maxFuture.toLocaleDateString('en-CA');
+  const maxFutureStr = formatYYYYMMDD(maxFuture);
 
   const handleDateClick = (day) => {
     if (!day) return;
@@ -346,15 +348,26 @@ export default function ScheduleRegistration() {
                   const isDisabled = isPastOrTooFar || hasSystemWork || hasSystemOff;
 
                   let cellClass = 'empty';
+                  let inlineStyles = {};
+
                   if (day) {
                     if (isDisabled) {
                       cellClass = 'disabled-date';
+                      inlineStyles = {
+                        color: '#94a3b8',
+                        backgroundColor: '#f1f5f9',
+                        cursor: 'not-allowed',
+                      };
                       if (hasSystemWork) cellClass += ' has-system-work';
                       if (hasSystemOff) cellClass += ' has-system-off';
                     } else {
                       cellClass = 'clickable';
                       if (isWorkDate) cellClass += ' selected-work';
                       if (isDayOff) cellClass += ' selected-off';
+
+                      if (formattedCurrent === todayStr && !isWorkDate && !isDayOff) {
+                        inlineStyles = { border: '2px solid #0284c7', fontWeight: 'bold', color: '#0284c7' };
+                      }
                     }
                   }
 
@@ -362,6 +375,7 @@ export default function ScheduleRegistration() {
                     <div
                       key={index}
                       className={`rs-day-cell ${cellClass}`}
+                      style={inlineStyles}
                       onClick={() => !isDisabled && handleDateClick(day)}
                     >
                       <span>{day || ''}</span>

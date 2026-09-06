@@ -26,6 +26,7 @@ using Services.Medicines;
 using Services.Prescriptions;
 using Services.SystemLog;
 using StackExchange.Redis;
+using System.Security.Claims;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -92,6 +93,8 @@ builder.Services.AddControllers()
         options.SuppressModelStateInvalidFilter = true; 
     });
 
+System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
+
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 var jwtKey = jwtSettings["Key"] ?? throw new InvalidOperationException("Key bí mật của JWT không tìm thấy.");
 var key = Encoding.UTF8.GetBytes(jwtKey);
@@ -113,7 +116,8 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuerSigningKey = true,
         ValidIssuer = jwtSettings["Issuer"],
         ValidAudience = jwtSettings["Audience"],
-        IssuerSigningKey = new SymmetricSecurityKey(key)
+        IssuerSigningKey = new SymmetricSecurityKey(key),
+        RoleClaimType = ClaimTypes.Role
     };
 
     options.Events = new JwtBearerEvents
@@ -121,6 +125,15 @@ builder.Services.AddAuthentication(options =>
         OnMessageReceived = context =>
         {
             var token = context.Request.Cookies["access_token"];
+            if (string.IsNullOrEmpty(token))
+            {
+                var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(authHeader) && authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                {
+                    token = authHeader.Substring("Bearer ".Length).Trim();
+                }
+            }
+
             if (!string.IsNullOrEmpty(token))
             {
                 context.Token = token;
@@ -135,7 +148,7 @@ builder.Services.AddAuthentication(options =>
                 context.Response.Cookies.Delete("access_token", new CookieOptions
                 {
                     HttpOnly = true,
-                    Secure = false, 
+                    Secure = false,
                     SameSite = SameSiteMode.Lax
                 });
             }
@@ -202,11 +215,6 @@ builder.Services.AddCors(options =>
     });
 });
 
-
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
 var app = builder.Build();
 
 app.UseSession();
@@ -220,7 +228,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowViteFrontend");
 
-app.UseHttpsRedirection();
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -228,5 +239,36 @@ app.UseAuthorization();
 app.UseMiddleware<API.Middlewares.GlobalExceptionMiddleware>();
 
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<ClinicDbContext>();
+
+        var connectionString = context.Database.GetConnectionString();
+        var sqlBuilder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString);
+        var dbName = string.IsNullOrEmpty(sqlBuilder.InitialCatalog) ? "ClinicSystem" : sqlBuilder.InitialCatalog;
+        sqlBuilder.InitialCatalog = "master";
+
+        using (var masterConnection = new Microsoft.Data.SqlClient.SqlConnection(sqlBuilder.ConnectionString))
+        {
+            masterConnection.Open();
+            using (var command = masterConnection.CreateCommand())
+            {
+                command.CommandText = $"IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = '{dbName}') CREATE DATABASE [{dbName}];";
+                command.ExecuteNonQuery();
+            }
+        }
+
+        context.Database.Migrate();
+    }
+    catch(Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Đã xảy ra lỗi khi tự động khởi tạo Database.");
+    }
+}
 
 app.Run();

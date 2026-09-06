@@ -14,12 +14,21 @@ export default function Navbar() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const location = useLocation();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+  try {
+    await fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'include'
+    });
+  } catch (err) {
+    console.error("Lỗi khi gọi API logout:", err);
+  } finally {
     localStorage.removeItem('user');
     localStorage.removeItem('token');
     setUser(null);
     window.location.href = '/home';
-  };
+  }
+};
 
   const isActive = (path) => location.pathname === path;
 

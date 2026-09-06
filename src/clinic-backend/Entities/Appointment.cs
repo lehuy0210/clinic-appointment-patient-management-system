@@ -32,6 +32,7 @@ namespace Entities
         [ForeignKey("StatusId")]
         public Status? Status { get; set; }
         public bool IsReminded { get; set; } = false;
+        public bool IsConfirmEmailSent { get; set; } = false;
         public ICollection<ExaminationForm>? ExaminationForm { get; set; }
     }
 }

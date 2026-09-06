@@ -77,43 +77,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # 5. DATABASE INITIALIZER (Đã sửa lại mật khẩu chuẩn cho SeedData.sql)
-  db-initializer:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    volumes:
-      - ../database:/database
-    depends_on:
-      backend:
-        condition: service_started
-    environment:
-      - ACCEPT_EULA=Y
-      - MSSQL_SA_PASSWORD=${DB_PASSWORD:-YourStrong@Passw0rd123}
-    command: >
-      bash -c "
-      echo 'Dang cho Backend tao Database ClinicSystem...' &&
-      until /opt/mssql-tools18/bin/sqlcmd -S db -U sa -P '${DB_PASSWORD:-YourStrong@Passw0rd123}' -C -d ClinicSystem -Q 'SELECT 1' &> /dev/null; do
-        echo 'Database chua san sang, thu lai sau 3 giay...'
-        sleep 3
-      done &&
-      echo 'Dang nap Schema.sql...' &&
-      until /opt/mssql-tools18/bin/sqlcmd -b -S db -U sa -P '${DB_PASSWORD:-YourStrong@Passw0rd123}' -C -d ClinicSystem -i /database/Schema.sql; do
-        echo 'Nap Schema.sql gap loi, tu dong thu lai sau 3 giay...'
-        sleep 3
-      done &&
-      echo 'Dang nap T-SQL.sql (Stored Procedures)...' &&
-      until /opt/mssql-tools18/bin/sqlcmd -b -S db -U sa -P '${DB_PASSWORD:-YourStrong@Passw0rd123}' -C -d ClinicSystem -i /database/T-SQL.sql; do
-        echo 'Nap T-SQL.sql gap loi, tu dong thu lai sau 3 giay...'
-        sleep 3
-      done &&
-      echo 'Dang nap SeedData.sql...' &&
-      until /opt/mssql-tools18/bin/sqlcmd -b -S db -U sa -P '${DB_PASSWORD:-YourStrong@Passw0rd123}' -C -d ClinicSystem -i /database/SeedData.sql; do
-        echo 'Nap SeedData.sql gap loi, tu dong thu lai sau 3 giay...'
-        sleep 3
-      done &&
-      echo 'HOAN TAT: Khoi tao toàn bộ Schema, T-SQL và SeedData thanh cong rực rỡ!'
-      "
-
-  # 6. REDIS
+  # 5. REDIS
   redis-bullmq:
     image: redis:alpine
     container_name: redis-bullmq

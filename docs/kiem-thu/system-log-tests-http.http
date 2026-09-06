@@ -1,0 +1,43 @@
+@urlAuth = http://localhost:5285/api/v1/users
+@urlLogs = http://localhost:5285/api/v1/logs
+
+### BR-07: Nhật ký thay đổi lịch hẹn, phiếu khám và đơn thuốc.
+### Tiền điều kiện: chạy một thao tác ghi log trong feature-appointment hoặc feature-examination.
+
+### @name loginAdminLog
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+### [TC-GET-SYSTEM-LOG-001] BR-07: Admin xem nhật ký sau thao tác nghiệp vụ
+### Expected: 200
+### Code: GET_SYSTEM_LOGS_SUCCESS
+### Expected data: Có log mới mô tả thay đổi lịch hẹn, phiếu khám hoặc đơn thuốc.
+GET {{urlLogs}}
+Cookie: {{loginAdminLog.response.headers.Set-Cookie}}
+
+### @name loginDoctorLog
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "doctor",
+  "password": "123456"
+}
+
+### [TC-GET-SYSTEM-LOG-002] BR-07 / phân quyền: Bác sĩ không được xem toàn bộ nhật ký
+### Expected: 403
+GET {{urlLogs}}
+Cookie: {{loginDoctorLog.response.headers.Set-Cookie}}
+
+### [TC-GET-SYSTEM-LOG-003] BR-07 / phân quyền: Không đăng nhập không được xem nhật ký
+### Expected: 401
+GET {{urlLogs}}
+
+### BR-04/BR-05 không có endpoint HTTP: sp_ProcessRemindersAndNoShows chỉ do worker.js gọi 30 phút/lần;
+### sp_ProcessUnsentConfirmations chỉ do worker.js gọi 60 giây/lần. Cần test integration SQL/worker
+### hoặc endpoint quản trị được bảo vệ; không thể tạo request HTTP hợp lệ trong kiem-thu.

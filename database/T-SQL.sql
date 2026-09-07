@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON;
+SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
@@ -263,7 +263,7 @@ BEGIN
 
     IF @@ROWCOUNT = 0
     BEGIN
-        THROW 51004, N'Tài khoản không tồn tại', 1;
+        THROW 51004, N'ACCOUNT_NOT_FOUND: Tài khoản không tồn tại', 1;
     END
 
     SELECT Username FROM [User] WHERE Id = @Id;
@@ -287,7 +287,7 @@ BEGIN
 
     IF @@ROWCOUNT = 0
     BEGIN
-        THROW 51004, N'Tài khoản không tồn tại', 1;
+        THROW 51004, N'ACCOUNT_NOT_FOUND: Tài khoản không tồn tại', 1;
     END
 
     IF EXISTS (SELECT 1 FROM [User] WHERE Id = @Id AND RoleId = N'VT-04')

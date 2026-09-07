@@ -92,6 +92,12 @@ namespace API.Middlewares
                     errorCode = "NOT_FOUND";
                     message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
                 }
+                else if (sqlEx.Message.Contains("ACCOUNT_NOT_FOUND:"))
+                {
+                    statusCode = 404;
+                    errorCode = "Account_Not_Found";
+                    message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
                 else if (sqlEx.Message.Contains("DUPLICATE_JOB:"))
                 {
                     statusCode = 409;

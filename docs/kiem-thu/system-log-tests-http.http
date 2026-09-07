@@ -26,7 +26,7 @@ POST {{urlAuth}}/login
 Content-Type: application/json
 
 {
-  "username": "doctor",
+  "username": "doctor2",
   "password": "123456"
 }
 
@@ -52,6 +52,7 @@ Cookie: access_token={{loginPatientLog.dataReponse}}
 
 ### [TC-GET-SYSTEM-LOG-003] BR-07 / phân quyền: Không đăng nhập không được xem nhật ký
 ### Expected: 401
+# @no-cookie-jar
 GET {{urlLogs}}
 
 ### BR-04/BR-05 không có endpoint HTTP: sp_ProcessRemindersAndNoShows chỉ do worker.js gọi 30 phút/lần;

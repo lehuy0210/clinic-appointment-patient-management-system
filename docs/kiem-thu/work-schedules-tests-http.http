@@ -195,7 +195,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 }
 
 ### ---------------------------------------------------------
-### [TC-WORK-SCHEDULE-007] BR-02: Trùng khung giờ đã có (TS-17 của BS-2, 2026-09-15 08:00-10:00)
+### [TC-WORK-SCHEDULE-007] BR-02: Trùng khung giờ đã có (TS-09 của BS-1, 2026-09-17 07:30-09:30)
 ### Expected: 409
 ### Code: TIMESLOT_CONFLICT
 ### Message: Khung giờ làm việc này đã được đăng ký trước đó trong ngày.
@@ -206,7 +206,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 
 {
   "doctorId": null,
-  "date": "2026-09-15",
+  "date": "2026-09-17",
   "dayOff": "",
   "startTime": "08:00:00",
   "endTime": "10:00:00",

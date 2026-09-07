@@ -45,17 +45,17 @@ jobs:
           node-version: "22.13.0"
           
       - name: Start Database
-        run: docker-compose -f docker/compose.yaml up -d db
+        run: docker compose -f docker/compose.yaml up -d db
         
       - name: Wait for DB Health
         run: |
           echo "Waiting for DB to be healthy..."
-          timeout 60s bash -c 'until [ "$(docker inspect -f {{.State.Health.Status}} $(docker-compose -f docker/compose.yaml ps -q db))" == "healthy" ]; do sleep 5; done'
+          timeout 60s bash -c 'until [ "$(docker inspect -f {{.State.Health.Status}} $(docker compose -f docker/compose.yaml ps -q db))" == "healthy" ]; do sleep 5; done'
           echo "DB is ready!"
 
       - name: Seed Database
         run: |
-          CONTAINER_ID=$(docker-compose -f docker/compose.yaml ps -q db)
+          CONTAINER_ID=$(docker compose -f docker/compose.yaml ps -q db)
           docker cp database/Schema.sql $CONTAINER_ID:/tmp/Schema.sql
           docker cp database/SeedData.sql $CONTAINER_ID:/tmp/SeedData.sql
           docker cp database/T-SQL.sql $CONTAINER_ID:/tmp/T-SQL.sql
@@ -65,7 +65,7 @@ jobs:
           docker exec $CONTAINER_ID /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P YourStrong@Passw0rd123 -C -i /tmp/T-SQL.sql
 
       - name: Start Backend and Worker
-        run: docker-compose -f docker/compose.yaml up -d
+        run: docker compose -f docker/compose.yaml up -d
         
       - name: Wait for API to be ready
         run: |
@@ -75,7 +75,7 @@ jobs:
           
       - name: Run SQL Integration Tests
         run: |
-          CONTAINER_ID=$(docker-compose -f docker/compose.yaml ps -q db)
+          CONTAINER_ID=$(docker compose -f docker/compose.yaml ps -q db)
           docker cp docs/kiem-thu/br05-integration-tests-sql.sql $CONTAINER_ID:/tmp/test.sql
           docker exec $CONTAINER_ID /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P YourStrong@Passw0rd123 -C -d ClinicSystem -b -i /tmp/test.sql
           
@@ -93,4 +93,4 @@ jobs:
           
       - name: Teardown Docker Compose
         if: always()
-        run: docker-compose -f docker/compose.yaml down
+        run: docker compose -f docker/compose.yaml down

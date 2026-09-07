@@ -32,3 +32,65 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
+
+  integration-tests:
+    runs-on: ubuntu-latest
+    needs: [build-dotnet, build-worker]
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+          
+      - name: Start Database
+        run: docker-compose -f docker/compose.yaml up -d db
+        
+      - name: Wait for DB Health
+        run: |
+          echo "Waiting for DB to be healthy..."
+          timeout 60s bash -c 'until [ "$(docker inspect -f {{.State.Health.Status}} $(docker-compose -f docker/compose.yaml ps -q db))" == "healthy" ]; do sleep 5; done'
+          echo "DB is ready!"
+
+      - name: Seed Database
+        run: |
+          CONTAINER_ID=$(docker-compose -f docker/compose.yaml ps -q db)
+          docker cp database/Schema.sql $CONTAINER_ID:/tmp/Schema.sql
+          docker cp database/SeedData.sql $CONTAINER_ID:/tmp/SeedData.sql
+          docker cp database/T-SQL.sql $CONTAINER_ID:/tmp/T-SQL.sql
+          
+          docker exec $CONTAINER_ID /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P YourStrong@Passw0rd123 -C -i /tmp/Schema.sql
+          docker exec $CONTAINER_ID /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P YourStrong@Passw0rd123 -C -i /tmp/SeedData.sql
+          docker exec $CONTAINER_ID /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P YourStrong@Passw0rd123 -C -i /tmp/T-SQL.sql
+
+      - name: Start Backend and Worker
+        run: docker-compose -f docker/compose.yaml up -d
+        
+      - name: Wait for API to be ready
+        run: |
+          echo "Waiting for API to start..."
+          timeout 60s bash -c 'until curl -s http://localhost:5285/api/v1/system-logs > /dev/null; do sleep 5; done'
+          echo "API is ready!"
+          
+      - name: Run SQL Integration Tests
+        run: |
+          CONTAINER_ID=$(docker-compose -f docker/compose.yaml ps -q db)
+          docker cp docs/kiem-thu/br05-integration-tests-sql.sql $CONTAINER_ID:/tmp/test.sql
+          docker exec $CONTAINER_ID /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P YourStrong@Passw0rd123 -C -d ClinicSystem -b -i /tmp/test.sql
+          
+      - name: Run HTTP API Tests
+        run: |
+          npm install -g httpyac
+          httpyac --all docs/kiem-thu/work-schedules-tests-http.http
+          httpyac --all docs/kiem-thu/booking-appointment-tests-http.http
+          httpyac --all docs/kiem-thu/feature-examination-tests-http.http
+          httpyac --all docs/kiem-thu/feature-appointment-tests-http.http
+          httpyac --all docs/kiem-thu/auth-tests-http.http
+          httpyac --all docs/kiem-thu/system-log-tests-http.http
+          httpyac --all docs/kiem-thu/feature-patient-record-tests-http.http
+          httpyac --all docs/kiem-thu/feature-view-tests-http.http
+          
+      - name: Teardown Docker Compose
+        if: always()
+        run: docker-compose -f docker/compose.yaml down

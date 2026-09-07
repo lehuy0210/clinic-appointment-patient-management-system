@@ -18,6 +18,7 @@ Content-Type: application/json
 ### Code: GET_SYSTEM_LOGS_SUCCESS
 ### Expected data: Có log mới mô tả thay đổi lịch hẹn, phiếu khám hoặc đơn thuốc.
 GET {{urlLogs}}
+Cookie: {{loginAdminLog.response.headers.set-cookie}}
 
 
 ### @name loginDoctorLog
@@ -29,9 +30,24 @@ Content-Type: application/json
   "password": "123456"
 }
 
-### [TC-GET-SYSTEM-LOG-002] BR-07 / phân quyền: Bác sĩ không được xem toàn bộ nhật ký
+### [TC-GET-SYSTEM-LOG-002] Ca âm: Lễ tân không có quyền xem log
 ### Expected: 403
 GET {{urlLogs}}
+Cookie: {{loginDoctorLog.response.headers.set-cookie}}
+
+### @name loginPatientLog
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "patienttwo",
+  "password": "123456"
+}
+
+### [TC-GET-SYSTEM-LOG-003] Ca âm: Bệnh nhân không có quyền xem log
+### Expected: 401
+GET {{urlLogs}}
+Cookie: {{loginPatientLog.response.headers.set-cookie}}
 
 
 ### [TC-GET-SYSTEM-LOG-003] BR-07 / phân quyền: Không đăng nhập không được xem nhật ký

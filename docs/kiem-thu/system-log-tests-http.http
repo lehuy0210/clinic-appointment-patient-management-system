@@ -4,7 +4,7 @@
 ### BR-07: Nhật ký thay đổi lịch hẹn, phiếu khám và đơn thuốc.
 ### Tiền điều kiện: chạy một thao tác ghi log trong feature-appointment hoặc feature-examination.
 
-### @name loginAdminLog
+# @name loginAdminLog
 POST {{urlAuth}}/login
 Content-Type: application/json
 
@@ -21,7 +21,7 @@ GET {{urlLogs}}
 Cookie: access_token={{loginAdminLog.dataReponse}}
 
 
-### @name loginDoctorLog
+# @name loginDoctorLog
 POST {{urlAuth}}/login
 Content-Type: application/json
 
@@ -35,7 +35,7 @@ Content-Type: application/json
 GET {{urlLogs}}
 Cookie: access_token={{loginDoctorLog.dataReponse}}
 
-### @name loginPatientLog
+# @name loginPatientLog
 POST {{urlAuth}}/login
 Content-Type: application/json
 

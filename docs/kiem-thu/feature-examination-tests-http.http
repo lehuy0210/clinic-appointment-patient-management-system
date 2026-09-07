@@ -2,6 +2,19 @@
 @urlAuth = http://localhost:5285/api/v1/users
 @urlPrescription = http://localhost:5285/api/v1/Prescription 
 
+### ==========================================================
+### THỨ TỰ CHẠY FILE — feature-examination-tests-http
+### ==========================================================
+### Chạy NGAY SAU work-schedules và booking-appointment
+### và TRƯỚC feature-appointment-tests-http
+###
+### Lý do: TC-CREATE-ExaminationForm-003 yêu cầu LH-002 ở S-01.
+### feature-appointment-tests-http sẽ confirm LH-002 lên S-02 — nếu
+### feature-examination chạy SAU, TC-003 sẽ không trả 422 đúng kỳ vọng.
+### ==========================================================
+### NGUYÊN TẮC: TC âm / 403 chạy TRƯỚC, TC-001 (tạo PK) chạy SAU CÙNG
+### ==========================================================
+
 ### ---------------------------------------------------------
 ### 0. Đăng nhập bác sĩ / lễ tân / bệnh nhân
 ### ---------------------------------------------------------
@@ -45,30 +58,13 @@ Content-Type: application/json
 }
 
 ### ---------------------------------------------------------
-### [TC-CREATE-ExaminationForm-001] Ghi phiếu khám cho lịch hẹn LH-009 của BS-2
-### Expected: 201
-### Code: CREATE_EXAM_FORM_SUCCESS
-### Message: Ghi phiếu khám thành công.
-### ---------------------------------------------------------
-POST {{urlExaminations}}
-Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
-
-{
-  "appointmentId": "LH-009",
-  "diagnosis": "Viêm họng cấp",
-  "labTestRequest": "Xét nghiệm máu tổng quát",
-  "labTestResult": "Bình thường"
-}
-
-### ---------------------------------------------------------
 ### [TC-CREATE-ExaminationForm-002] Ca âm: AppointmentId rỗng
 ### Expected: 400
 ### Code: BAD_REQUEST | NOT_FOUND
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: {{loginDoctor.response.headers.set-cookie}}
 
 {
   "appointmentId": "",
@@ -79,13 +75,14 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 
 ### ---------------------------------------------------------
 ### [TC-CREATE-ExaminationForm-003] BR-04: Ghi phiếu khi lịch chưa xác nhận (LH-002 = S-01)
+### Chạy file này TRƯỜC feature-appointment-tests-http để LH-002 còn ở S-01
 ### Expected: 422
 ### Code: INVALID_STATUS
 ### Message: Lịch khám chưa được xác nhận, không thể ghi phiếu khám.
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
-Cookie: {{loginDoctorBS1.response.headers.Set-Cookie}}
+Cookie: {{loginDoctorBS1.response.headers.set-cookie}}
 
 {
   "appointmentId": "LH-002",
@@ -102,7 +99,7 @@ Cookie: {{loginDoctorBS1.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: {{loginDoctor.response.headers.set-cookie}}
 
 {
   "appointmentId": "LH-003",
@@ -117,7 +114,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
-Cookie: {{loginLetan.response.headers.Set-Cookie}}
+Cookie: {{loginLetan.response.headers.set-cookie}}
 
 {
   "appointmentId": "LH-009",
@@ -132,7 +129,7 @@ Cookie: {{loginLetan.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.Set-Cookie}}
+Cookie: {{loginPatient.response.headers.set-cookie}}
 
 {
   "appointmentId": "LH-009",
@@ -156,6 +153,23 @@ Content-Type: application/json
 }
 
 ### ---------------------------------------------------------
+### [TC-CREATE-ExaminationForm-001] Ghi phiếu khám cho lịch hẹn LH-009 của BS-2  ← CHẠY CUỐI (tạo dữ liệu PK mới)
+### Expected: 201
+### Code: CREATE_EXAM_FORM_SUCCESS
+### Message: Ghi phiếu khám thành công.
+### ---------------------------------------------------------
+POST {{urlExaminations}}
+Content-Type: application/json
+Cookie: {{loginDoctor.response.headers.set-cookie}}
+
+{
+  "appointmentId": "LH-009",
+  "diagnosis": "Viêm họng cấp",
+  "labTestRequest": "Xét nghiệm máu tổng quát",
+  "labTestResult": "Bình thường"
+}
+
+### ---------------------------------------------------------
 ### [TC-Create-Prescription-001] Kê đơn cho phiếu khám PK-004 vừa tạo
 ### Expected: 201
 ### Code: CREATE_PRESCRIPTION_SUCCESS
@@ -163,7 +177,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: {{loginDoctor.response.headers.set-cookie}}
 
 {
   "formId": "PK-004",
@@ -184,7 +198,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: {{loginDoctor.response.headers.set-cookie}}
 
 {
   "formId": "PK-002",
@@ -205,7 +219,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: {{loginDoctor.response.headers.set-cookie}}
 
 {
   "formId": "PK-002",
@@ -226,7 +240,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: {{loginDoctor.response.headers.set-cookie}}
 
 {
   "formId": "PK-002",
@@ -247,7 +261,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: {{loginDoctor.response.headers.set-cookie}}
 
 {
   "formId": "PK-002",
@@ -268,7 +282,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: {{loginDoctor.response.headers.set-cookie}}
 
 {
   "formId": "PK-001",
@@ -287,7 +301,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.Set-Cookie}}
+Cookie: {{loginPatient.response.headers.set-cookie}}
 
 {
   "formId": "PK-002",
@@ -303,4 +317,4 @@ Cookie: {{loginPatient.response.headers.Set-Cookie}}
 ### Đăng xuất
 POST {{urlAuth}}/logout
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: {{loginDoctor.response.headers.set-cookie}}

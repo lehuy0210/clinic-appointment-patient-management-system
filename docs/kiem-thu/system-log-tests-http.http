@@ -18,7 +18,7 @@ Content-Type: application/json
 ### Code: GET_SYSTEM_LOGS_SUCCESS
 ### Expected data: Có log mới mô tả thay đổi lịch hẹn, phiếu khám hoặc đơn thuốc.
 GET {{urlLogs}}
-Cookie: {{loginAdminLog.response.headers.Set-Cookie}}
+
 
 ### @name loginDoctorLog
 POST {{urlAuth}}/login
@@ -32,7 +32,7 @@ Content-Type: application/json
 ### [TC-GET-SYSTEM-LOG-002] BR-07 / phân quyền: Bác sĩ không được xem toàn bộ nhật ký
 ### Expected: 403
 GET {{urlLogs}}
-Cookie: {{loginDoctorLog.response.headers.Set-Cookie}}
+
 
 ### [TC-GET-SYSTEM-LOG-003] BR-07 / phân quyền: Không đăng nhập không được xem nhật ký
 ### Expected: 401

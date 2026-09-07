@@ -41,7 +41,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 PUT {{urlSchedules}}/register-specialty
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "specialtyId": "CK-01"
@@ -53,7 +53,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlSchedules}}/register-specialty
 Content-Type: application/json
-Cookie: {{loginLetan.response.headers.set-cookie}}
+Cookie: access_token={{loginLetan.dataReponse}}
 
 {
   "specialtyId": "CK-01"
@@ -65,7 +65,7 @@ Cookie: {{loginLetan.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlSchedules}}/register-specialty
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "specialtyId": "CK-01"
@@ -90,7 +90,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -109,7 +109,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -128,7 +128,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -147,7 +147,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -164,7 +164,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -183,7 +183,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -202,7 +202,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -221,7 +221,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -240,7 +240,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": "BS-1",
@@ -257,7 +257,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "doctorId": null,
@@ -274,7 +274,7 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginLetan.response.headers.set-cookie}}
+Cookie: access_token={{loginLetan.dataReponse}}
 
 {
   "doctorId": "BS-2",
@@ -291,4 +291,4 @@ Cookie: {{loginLetan.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlAuth}}/logout
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}

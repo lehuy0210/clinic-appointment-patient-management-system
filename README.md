@@ -41,10 +41,14 @@ git clone [https://github.com/lehuy0210/clinic-appointment-patient-management-sy
 - Cấu hình .env.example ở Frontend(clinic-frontend)
 - Cấu hình .env.example ở Worker(clinic-worker)
 
-**Bước 3: Chạy docker**
+**Bước 3: Chạy các file database**
+
+- Chạy file `Schema.sql`,`T-SQL`,`SeedData`
+
+**Bước 4: Chạy docker**
 
 - Vào thư mục docker
-- Chạy lệnh `bash docker compose up -d --build` trong terminal
+- Chạy lệnh `bash docker compose up -d --build` trong terminal (Nhớ phải bật Docker Desktop)
 
 ## 🚀 Hướng dẫn cài đặt và khởi chạy
 

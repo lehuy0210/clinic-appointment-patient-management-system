@@ -63,8 +63,8 @@ namespace API.Middlewares
                 }
                 else if (sqlEx.Number == 51004)
                 {
-                    statusCode = 404;
-                    errorCode = "Account_Not_Found";
+                    statusCode = 400;
+                    errorCode = "BAD_REQUEST";
                     message = "Tài khoản không tồn tại.";
                 }
                 else if (sqlEx.Number == 50001 || sqlEx.Message.Contains("SHIFT_OVERLAP:"))

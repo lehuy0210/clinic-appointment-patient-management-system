@@ -64,7 +64,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "appointmentId": "",
@@ -82,7 +82,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
-Cookie: {{loginDoctorBS1.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctorBS1.dataReponse}}
 
 {
   "appointmentId": "LH-002",
@@ -99,7 +99,7 @@ Cookie: {{loginDoctorBS1.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "appointmentId": "LH-003",
@@ -114,7 +114,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
-Cookie: {{loginLetan.response.headers.set-cookie}}
+Cookie: access_token={{loginLetan.dataReponse}}
 
 {
   "appointmentId": "LH-009",
@@ -129,7 +129,7 @@ Cookie: {{loginLetan.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "appointmentId": "LH-009",
@@ -160,7 +160,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 POST {{urlExaminations}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "appointmentId": "LH-009",
@@ -177,7 +177,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "formId": "PK-004",
@@ -198,7 +198,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "formId": "PK-002",
@@ -219,7 +219,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "formId": "PK-002",
@@ -240,7 +240,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "formId": "PK-002",
@@ -261,7 +261,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "formId": "PK-002",
@@ -282,7 +282,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "formId": "PK-001",
@@ -301,7 +301,7 @@ Cookie: {{loginDoctor.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlPrescription}}
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "formId": "PK-002",
@@ -317,4 +317,4 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### Đăng xuất
 POST {{urlAuth}}/logout
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}

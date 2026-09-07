@@ -57,7 +57,7 @@ Content-Type: application/json
 ### Message: Lấy thông tin thành công
 ### ---------------------------------------------------------
 GET {{urlPatients}}/5
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 ### ---------------------------------------------------------
 ### [TC-GET-PatientRecord-002] BR-08: Bệnh nhân xem hồ sơ người khác (id=6 = patienttwo)
@@ -67,14 +67,14 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### Ghi chú: Controller ném FORBIDDEN nhưng middleware map ArgumentException → 400 BAD_REQUEST
 ### ---------------------------------------------------------
 GET {{urlPatients}}/6
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 ### ---------------------------------------------------------
 ### [TC-GET-PatientRecord-003] Phân quyền server: Bác sĩ gọi API hồ sơ (chỉ VT-03, VT-04)
 ### Expected: 403
 ### ---------------------------------------------------------
 GET {{urlPatients}}/5
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 ### ---------------------------------------------------------
 ### [TC-GET-PatientRecord-004] Phân quyền server: Không đăng nhập
@@ -93,7 +93,7 @@ GET {{urlPatients}}/5
 ### Message: Lấy thông tin lịch khám thành công
 ### ---------------------------------------------------------
 GET {{urlAppointments}}/LH-001
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 ### ---------------------------------------------------------
 ### [TC-GET-PatientAppointment-002] BR-08: Bệnh nhân xem lịch của người khác (LH-007 của BN-2)
@@ -102,21 +102,21 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### Message: Bạn không có quyền xem chi tiết lịch khám của người khác!
 ### ---------------------------------------------------------
 GET {{urlAppointments}}/LH-007
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 ### ---------------------------------------------------------
 ### [TC-GET-PatientAppointment-003] Phân quyền server: Bác sĩ gọi GET /appointments/{id} (chỉ VT-04)
 ### Expected: 403
 ### ---------------------------------------------------------
 GET {{urlAppointments}}/LH-001
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 ### ---------------------------------------------------------
 ### [TC-GET-ALL-APPOINTMENTS-001] Phân quyền server: Bệnh nhân gọi GET /appointments/all (chỉ VT-02, VT-03)
 ### Expected: 403
 ### ---------------------------------------------------------
 GET {{urlAppointments}}/all
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 ### =========================================================
 ### [UC5.3] XEM PHIẾU KHÁM (GET EXAMINATION FORM)
@@ -129,7 +129,7 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### Message: Lấy thông tin phiếu khám thành công.
 ### ---------------------------------------------------------
 GET {{urlExaminations}}/PK-001
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 ### ---------------------------------------------------------
 ### [TC-GET-ExaminationForm-002] BR-08: Bệnh nhân xem phiếu khám của người khác (PK-002 của BN-2)
@@ -138,7 +138,7 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### Message: Bạn không có quyền xem hồ sơ bệnh án của người khác!
 ### ---------------------------------------------------------
 GET {{urlExaminations}}/PK-002
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 ### ---------------------------------------------------------
 ### [TC-GET-ExaminationForm-003] BR-08: Bác sĩ xem phiếu không phụ trách (PK-002 của BS-2)
@@ -147,14 +147,14 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### Message: Bạn không phải bác sĩ phụ trách phiếu khám này!
 ### ---------------------------------------------------------
 GET {{urlExaminations}}/PK-002
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 ### ---------------------------------------------------------
 ### [TC-GET-ExaminationForm-004] Phân quyền server: Lễ tân xem phiếu khám (chỉ VT-02, VT-04)
 ### Expected: 403
 ### ---------------------------------------------------------
 GET {{urlExaminations}}/PK-001
-Cookie: {{loginLetan.response.headers.set-cookie}}
+Cookie: access_token={{loginLetan.dataReponse}}
 
 ### =========================================================
 ### ĐĂNG XUẤT PHIÊN LÀM VIỆC (LOGOUT)
@@ -166,4 +166,4 @@ Cookie: {{loginLetan.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlAuth}}/logout
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}

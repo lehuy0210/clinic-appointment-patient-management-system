@@ -53,7 +53,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Test Patient Name",
@@ -74,7 +74,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "id": 7,
@@ -89,7 +89,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/999999
 Content-Type: application/json
-Cookie: {{loginLetan.response.headers.set-cookie}}
+Cookie: access_token={{loginLetan.dataReponse}}
 
 {
   "fullName": "Nguyễn Văn A",
@@ -110,7 +110,7 @@ Cookie: {{loginLetan.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Test Patient Name",
@@ -131,7 +131,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "",
@@ -152,7 +152,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Test Patient Name",
@@ -173,7 +173,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Test Patient Name",
@@ -194,7 +194,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Test Patient Name",
@@ -215,7 +215,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Test Patient Name",
@@ -236,7 +236,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Test Patient Name",
@@ -257,7 +257,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Test Patient Name",
@@ -276,7 +276,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Test Patient Name",
@@ -297,7 +297,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Test Patient Name",
@@ -318,7 +318,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Test Patient Name",
@@ -339,7 +339,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/5
 Content-Type: application/json
-Cookie: {{loginNewPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginNewPatient.dataReponse}}
 
 {
   "fullName": "Khong Duoc Doi Ho So Nguoi Khac",
@@ -358,7 +358,7 @@ Cookie: {{loginNewPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlPatients}}/7
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "fullName": "Test Patient Name",

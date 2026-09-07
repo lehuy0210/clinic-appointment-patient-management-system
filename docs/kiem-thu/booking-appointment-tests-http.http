@@ -21,7 +21,7 @@ Content-Type: application/json
 ### 1. Đặt lịch khám (Dùng TS-08)
 POST {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "timeSlotId": "TS-08",
@@ -249,7 +249,7 @@ Content-Type: application/json
 ### =========================================================
 POST {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "timeSlotId": "TS-99",
@@ -269,7 +269,7 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### =========================================================
 POST {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "timeSlotId": "TS-01",
@@ -284,4 +284,4 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### 3. Đăng xuất khi đặt lịch xong
 POST {{urlAuth}}/logout
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}

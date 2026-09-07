@@ -64,7 +64,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/update
 Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Update.dataReponse}}
 
 {
   "oldAppointmentId": "",
@@ -80,7 +80,7 @@ Cookie: {{loginVT03_Update.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/update
 Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Update.dataReponse}}
 
 {
   "oldAppointmentId": "LH-002",
@@ -96,7 +96,7 @@ Cookie: {{loginVT03_Update.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/update
 Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Update.dataReponse}}
 
 {
   "oldAppointmentId": "LH-002",
@@ -112,7 +112,7 @@ Cookie: {{loginVT03_Update.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/update
 Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Update.dataReponse}}
 
 {
   "oldAppointmentId": "LH-005",
@@ -126,7 +126,7 @@ Cookie: {{loginVT03_Update.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/update
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "oldAppointmentId": "LH-002",
@@ -140,7 +140,7 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/update
 Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}
 
 {
   "oldAppointmentId": "LH-002",
@@ -156,7 +156,7 @@ Cookie: {{loginDoctor_Confirm.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/update
 Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Update.dataReponse}}
 
 {
   "oldAppointmentId": "LH-006",
@@ -174,7 +174,7 @@ Cookie: {{loginVT03_Update.response.headers.set-cookie}}
 ### Code: BAD_REQUEST
 PATCH {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Update.dataReponse}}
 
 {
   "appointmentId": "",
@@ -185,7 +185,7 @@ Cookie: {{loginVT03_Update.response.headers.set-cookie}}
 ### Expected: 403
 PATCH {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "appointmentId": "LH-002",
@@ -199,7 +199,7 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### Chạy trước TC-CANCEL-001 để LH-007 còn nguyên trạng thái gốc
 PATCH {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}
 
 {
   "appointmentId": "LH-007",
@@ -213,7 +213,7 @@ Cookie: {{loginDoctor_Confirm.response.headers.set-cookie}}
 ### Chạy trước TC-CONFIRM-001 để LH-002 còn trạng thái S-01 (chưa xác nhận)
 PATCH {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}
 
 {
   "appointmentId": "LH-002",
@@ -226,7 +226,7 @@ Cookie: {{loginDoctor_Confirm.response.headers.set-cookie}}
 ### Message: Xác nhận lịch hẹn thành công.
 PATCH {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Update.dataReponse}}
 
 {
   "appointmentId": "LH-002",
@@ -239,7 +239,7 @@ Cookie: {{loginVT03_Update.response.headers.set-cookie}}
 ### Message: Xác nhận lịch khám thành công.
 PATCH {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}
 
 {
   "appointmentId": "LH-003",
@@ -267,7 +267,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/cancel
 Content-Type: application/json
-Cookie: {{loginVT03_Cancel.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Cancel.dataReponse}}
 
 {
   "appointmentId": "LH-005",
@@ -282,7 +282,7 @@ Cookie: {{loginVT03_Cancel.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/cancel
 Content-Type: application/json
-Cookie: {{loginVT03_Cancel.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Cancel.dataReponse}}
 
 {
   "appointmentId": "LH-999",
@@ -296,7 +296,7 @@ Cookie: {{loginVT03_Cancel.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/cancel
 Content-Type: application/json
-Cookie: {{loginVT03_Cancel.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Cancel.dataReponse}}
 
 {
   "appointmentId": "",
@@ -309,7 +309,7 @@ Cookie: {{loginVT03_Cancel.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/cancel
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.set-cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "appointmentId": "LH-002",
@@ -322,7 +322,7 @@ Cookie: {{loginPatient.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/cancel
 Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}
 
 {
   "appointmentId": "LH-002",
@@ -349,7 +349,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/cancel
 Content-Type: application/json
-Cookie: {{loginVT03_Cancel.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Cancel.dataReponse}}
 
 {
   "appointmentId": "LH-007",
@@ -366,7 +366,7 @@ Cookie: {{loginVT03_Cancel.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlAuth}}/logout
 Content-Type: application/json
-Cookie: {{loginVT03_Cancel.response.headers.set-cookie}}
+Cookie: access_token={{loginVT03_Cancel.dataReponse}}
 
 ### ---------------------------------------------------------
 ### [TC-LOGOUT-DOCTOR] Bác sĩ đăng xuất
@@ -374,4 +374,4 @@ Cookie: {{loginVT03_Cancel.response.headers.set-cookie}}
 ### ---------------------------------------------------------
 POST {{urlAuth}}/logout
 Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.set-cookie}}
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}

@@ -93,7 +93,7 @@ app.post("/api/internal/enqueue", async (req, res) => {
     request.input("GuestPasswordHash", sql.NVarChar(100), guestPasswordHash);
 
     const dbResult = await request.execute("sp_BookingAppointment");
-    
+
     let dbGeneratedId = null;
     if (dbResult.recordsets && dbResult.recordsets[0] && dbResult.recordsets[0][0]) {
       dbGeneratedId = dbResult.recordsets[0][0].AppointmentId;
@@ -109,7 +109,7 @@ app.post("/api/internal/enqueue", async (req, res) => {
 
     logger.info(`[Booking] ✅ Đặt lịch thành công với mã chuẩn xác: ${finalAppointmentId}`);
     return res.status(200).json({ success: true, appointmentId: finalAppointmentId });
-    
+
   } catch (error) {
     logger.error(`[Booking] ❌ LỖI ĐẶT LỊCH: ${error.message}`);
     return res.status(409).json({

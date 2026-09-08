@@ -90,6 +90,14 @@ jobs:
           httpyac --all docs/kiem-thu/feature-patient-record-tests-http.http
           httpyac --all docs/kiem-thu/feature-view-tests-http.http
           httpyac --all docs/kiem-thu/auth-tests-http.http
+
+      - name: Create Bug Report Issue
+        if: failure()
+        uses: JasonEtco/create-an-issue@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          filename: .github/ISSUE_TEMPLATE/bug_report.md
           
       - name: Teardown Docker Compose
         if: always()

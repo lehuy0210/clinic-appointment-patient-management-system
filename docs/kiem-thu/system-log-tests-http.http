@@ -20,7 +20,7 @@ Content-Type: application/json
 GET {{urlLogs}}
 Cookie: access_token={{loginAdminLog.dataReponse}}
 
-
+###
 # @name loginReceptionistLog
 POST {{urlAuth}}/login
 Content-Type: application/json
@@ -35,6 +35,7 @@ Content-Type: application/json
 GET {{urlLogs}}
 Cookie: access_token={{loginReceptionistLog.dataReponse}}
 
+###
 # @name loginPatientLog
 POST {{urlAuth}}/login
 Content-Type: application/json

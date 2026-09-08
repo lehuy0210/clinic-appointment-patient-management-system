@@ -1,6 +1,6 @@
 @urlAuth = http://localhost:5285/api/v1/users
 @urlPatients = http://localhost:5285/api/v1/patients
-@jar
+
 
 ### ---------------------------------------------------------
 ### BƯỚC 1: Đăng nhập để lấy Cookie

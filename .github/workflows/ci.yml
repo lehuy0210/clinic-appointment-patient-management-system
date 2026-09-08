@@ -86,10 +86,10 @@ jobs:
           httpyac --all docs/kiem-thu/booking-appointment-tests-http.http
           httpyac --all docs/kiem-thu/feature-examination-tests-http.http
           httpyac --all docs/kiem-thu/feature-appointment-tests-http.http
-          httpyac --all docs/kiem-thu/auth-tests-http.http
           httpyac --all docs/kiem-thu/system-log-tests-http.http
           httpyac --all docs/kiem-thu/feature-patient-record-tests-http.http
           httpyac --all docs/kiem-thu/feature-view-tests-http.http
+          httpyac --all docs/kiem-thu/auth-tests-http.http
           
       - name: Teardown Docker Compose
         if: always()

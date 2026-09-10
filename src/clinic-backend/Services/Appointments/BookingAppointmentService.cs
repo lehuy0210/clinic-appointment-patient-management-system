@@ -40,7 +40,7 @@ namespace Services.Appointments
             {
                 appointmentId = (string?)null,
                 Id = userId,
-                timeSlotId = request.TimeSlotId ?? string.Empty,
+                timeSlotId = request.TimeSlotId?.Trim() ?? string.Empty,
                 statusId = "S-01",
                 medicalHistory = request.MedicalHistory ?? string.Empty,
                 fullName = request.FullName ?? string.Empty,

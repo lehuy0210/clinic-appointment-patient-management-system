@@ -198,7 +198,7 @@ INSERT INTO [User](Username, Password, RoleId, IsActive)
 VALUES (N'noredirect', N'$2a$11$VnvGnm9.gm28mg2ediLgmut.gjBXi/whGoQQvz.rCnC0x6QMhr5VW', N'VT-04', 1);
 
 INSERT INTO Patient(PatientId, Id, FullName, Email, PhoneNumber, MedicalHistory, Gender, Address, DateOfBirth, Allergies)
-VALUES (N'BN-7', 7, N'No Redirect Patient', N'noredirect@gmail.com', N'0903333333', N'Không', N'Nam', N'TP.HCM', '2001-01-01', N'Không');
+VALUES (N'BN-7', SCOPE_IDENTITY(), N'No Redirect Patient', N'noredirect@gmail.com', N'0903333333', N'Không', N'Nam', N'TP.HCM', '2001-01-01', N'Không');
 GO
 
 -- 7. Inactive User (Tài khoản bị vô hiệu hóa)
@@ -348,8 +348,8 @@ GO
 
 INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
 VALUES 
-(N'LOG-001', 2, N'Bác sĩ BS-1 đã hoàn tất khám cho bệnh nhân BN-1 (Mã lịch: LH-001)', GETDATE()),
-(N'LOG-002', 2, N'Hệ thống ghi nhận đơn thuốc DT-001 được xuất cho phiếu khám PK-001', GETDATE()),
-(N'LOG-003', 2, N'Bác sĩ BS-1 ghi nhận bệnh nhân BN-1 tái khám thành công (Mã lịch: LH-015)', '2026-09-28 10:15:00'),
-(N'LOG-004', 3, N'Lễ tân ghi nhận bệnh nhân BN-7 bỏ hẹn (Mã lịch: LH-011)', '2026-09-21 17:00:00');
+(N'LOG-001', (SELECT Id FROM [User] WHERE Username = 'doctor'), N'Bác sĩ BS-1 đã hoàn tất khám cho bệnh nhân BN-1 (Mã lịch: LH-001)', GETDATE()),
+(N'LOG-002', (SELECT Id FROM [User] WHERE Username = 'doctor'), N'Hệ thống ghi nhận đơn thuốc DT-001 được xuất cho phiếu khám PK-001', GETDATE()),
+(N'LOG-003', (SELECT Id FROM [User] WHERE Username = 'doctor'), N'Bác sĩ BS-1 ghi nhận bệnh nhân BN-1 tái khám thành công (Mã lịch: LH-015)', '2026-09-28 10:15:00'),
+(N'LOG-004', (SELECT Id FROM [User] WHERE Username = 'letan'), N'Lễ tân ghi nhận bệnh nhân BN-7 bỏ hẹn (Mã lịch: LH-011)', '2026-09-21 17:00:00');
 GO

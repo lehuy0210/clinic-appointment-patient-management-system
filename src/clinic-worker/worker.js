@@ -25,10 +25,13 @@ const dbConfig = {
   port: parseInt(process.env.DB_PORT) || 1433,
   options: {
     encrypt: process.env.DB_ENCRYPT === "true",
-    trustServerCertificate: true,
-    instanceName: process.env.DB_INSTANCE || undefined,
+    trustServerCertificate: true
   },
 };
+
+if (process.env.DB_INSTANCE) {
+  dbConfig.options.instanceName = process.env.DB_INSTANCE;
+}
 
 const poolPromise = new sql.ConnectionPool(dbConfig)
   .connect()

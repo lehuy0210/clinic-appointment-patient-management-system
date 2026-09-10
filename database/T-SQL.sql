@@ -1634,7 +1634,7 @@ BEGIN
               <= DATEADD(hour, @HoldExpirationHours, @CurrentDateTime); 
 
         UPDATE a
-        SET a.StatusId = 'S-05N' 
+        SET a.StatusId = 'S-05' 
         FROM Appointment a
         INNER JOIN @TempExpiredHolds t ON a.AppointmentId = t.AppointmentId;
 
@@ -1651,7 +1651,7 @@ BEGIN
         FROM Appointment a
         INNER JOIN Patient p ON a.PatientId = p.PatientId
         INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
-        INNER JOIN Doctor d ON ts.DoctorId = d.DoctorId -- 🌟 JOIN lấy thông tin Bác sĩ
+        INNER JOIN Doctor d ON ts.DoctorId = d.DoctorId
         WHERE a.StatusId = 'S-02'
           AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.EndTime), CAST(ts.[Date] AS DATETIME)) < @CurrentDateTime;
 

@@ -37,8 +37,8 @@ const poolPromise = new sql.ConnectionPool(dbConfig)
   .connect()
   .then(async (pool) => {
     logger.info("✅ Đã kết nối thành công tới SQL Server");
-    const checkDb = await pool.request().query("SELECT @@SERVERNAME AS Srv, @@SERVICENAME AS Inst, DB_NAME() AS Db");
-    logger.info(`===> WORKER ĐANG KẾT NỐI VÀO: Server=${checkDb.recordset[0].Srv}, Instance=${checkDb.recordset[0].Inst}, DB=${checkDb.recordset[0].Db}, Port=${dbConfig.port}`);
+    const checkDb = await pool.request().query("SELECT @@SERVERNAME AS Srv, DB_NAME() AS Db");
+    logger.info(`===> WORKER ĐANG KẾT NỐI VÀO: Server=${checkDb.recordset[0].Srv}, DB=${checkDb.recordset[0].Db}, Port=${dbConfig.port}`);
     return pool;
   })
   .catch((err) => {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { apiClient } from '../../services/api';
 import '../../css/common/navbar.css';
 
 export default function Navbar() {
@@ -13,6 +14,7 @@ export default function Navbar() {
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
 const handleLogout = async () => {
     try {
@@ -38,7 +40,7 @@ const handleLogout = async () => {
       localStorage.removeItem('token');
       setUser(null);
       
-      window.location.href = '/home'; 
+      navigate('/home'); 
     }
   };
 

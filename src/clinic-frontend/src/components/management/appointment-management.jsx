@@ -117,39 +117,44 @@ export default function AppointmentManager() {
         prev.map((appt) => (appt.appointmentId === appointmentId ? { ...appt, statusName: newStatusName } : appt))
       );
     } catch (err) {
-      const errorMsg = 
-        err.response?.data?.error?.message || 
-        err.response?.data?.message || 
+      const errorMsg =
+        err.response?.data?.error?.message ||
+        err.response?.data?.message ||
         'Không thể cập nhật trạng thái.';
-        
+
       setAlertInfo({ type: 'error', message: errorMsg });
     } finally {
       setLoadingAppointmentId(null);
     }
   };
 
-  const handleCancel = async (appointmentId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn hủy lịch hẹn này?')) return;
+  const handleCancel = (appointmentId) => {
+    setAlertInfo({
+      type: 'confirm',
+      message: 'Bạn có chắc chắn muốn hủy lịch hẹn này?',
+      onConfirm: async () => {
+        setAlertInfo({ type: 'success', message: '' }); // Tắt hộp thoại xác nhận
+        try {
+          setLoadingAppointmentId(appointmentId);
+          await apiClient.put('/api/v1/appointments/cancel', { appointmentId });
 
-    try {
-      setLoadingAppointmentId(appointmentId);
-      await apiClient.put('/api/v1/appointments/cancel', { appointmentId });
-      
-      setAlertInfo({ type: 'success', message: 'Hủy lịch thành công!' });
-      
-      setAppointments((prev) =>
-        prev.map((appt) => (appt.appointmentId === appointmentId ? { ...appt, statusName: 'Đã hủy' } : appt))
-      );
-    } catch (err) {
-      const errorMsg = 
-        err.response?.data?.error?.message || 
-        err.response?.data?.message || 
-        'Không thể hủy lịch.';
+          setAlertInfo({ type: 'success', message: 'Hủy lịch thành công!' });
 
-      setAlertInfo({ type: 'error', message: errorMsg });
-    } finally {
-      setLoadingAppointmentId(null);
-    }
+          setAppointments((prev) =>
+            prev.map((appt) => (appt.appointmentId === appointmentId ? { ...appt, statusName: 'Đã hủy' } : appt))
+          );
+        } catch (err) {
+          const errorMsg =
+            err.response?.data?.error?.message ||
+            err.response?.data?.message ||
+            'Không thể hủy lịch.';
+
+          setAlertInfo({ type: 'error', message: errorMsg });
+        } finally {
+          setLoadingAppointmentId(null);
+        }
+      }
+    });
   };
 
   const handleUpdate = (appt) => {
@@ -165,8 +170,8 @@ export default function AppointmentManager() {
   const validAppointments = isReceptionist
     ? appointments
     : appointments.filter(
-        (appt) => appt.statusName === 'Đã xác nhận' || appt.statusName === 'Đã khám' || appt.statusName === 'Hoàn thành'
-      );
+      (appt) => appt.statusName === 'Đã xác nhận' || appt.statusName === 'Đã khám' || appt.statusName === 'Hoàn thành'
+    );
 
   const filteredAppointments = validAppointments.filter((appt) => {
     let matchTab = false;
@@ -208,6 +213,7 @@ export default function AppointmentManager() {
         type={alertInfo.type}
         message={alertInfo.message}
         onClose={() => setAlertInfo((prev) => ({ ...prev, message: '' }))}
+        onConfirm={alertInfo.onConfirm}
       />
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>

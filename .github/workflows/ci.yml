@@ -36,6 +36,9 @@ jobs:
   integration-tests:
     runs-on: ubuntu-latest
     needs: [build-dotnet, build-worker]
+    permissions:
+      issues: write  
+      contents: read  
     steps:
       - uses: actions/checkout@v4
       

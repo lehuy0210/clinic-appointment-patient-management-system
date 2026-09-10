@@ -1,5 +1,5 @@
 //Tất cả do AI sinh ra
-require("dotenv").config();
+require("dotenv").config({ override: true });
 const express = require("express");
 const sql = require("mssql");
 const bcrypt = require("bcrypt");
@@ -22,17 +22,20 @@ const dbConfig = {
   database: process.env.DB_NAME,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  port: parseInt(process.env.DB_PORT),
+  port: parseInt(process.env.DB_PORT) || 1433,
   options: {
-    encrypt: true,
+    encrypt: process.env.DB_ENCRYPT === "true",
     trustServerCertificate: true,
+    instanceName: process.env.DB_INSTANCE || undefined,
   },
 };
 
 const poolPromise = new sql.ConnectionPool(dbConfig)
   .connect()
-  .then((pool) => {
+  .then(async (pool) => {
     logger.info("✅ Đã kết nối thành công tới SQL Server");
+    const checkDb = await pool.request().query("SELECT @@SERVERNAME AS Srv, @@SERVICENAME AS Inst, DB_NAME() AS Db");
+    logger.info(`===> WORKER ĐANG KẾT NỐI VÀO: Server=${checkDb.recordset[0].Srv}, Instance=${checkDb.recordset[0].Inst}, DB=${checkDb.recordset[0].Db}, Port=${dbConfig.port}`);
     return pool;
   })
   .catch((err) => {
@@ -47,18 +50,17 @@ app.post("/api/internal/enqueue", async (req, res) => {
   try {
     const { JobId, Data } = req.body;
     const resolvedId = Data.id !== undefined ? Data.id : Data.Id;
-    const {
-      appointmentId,
-      timeSlotId,
-      statusId,
-      medicalHistory,
-      fullName,
-      phoneNumber,
-      email,
-      gender,
-      dateOfBirth,
-      address,
-    } = Data;
+
+    const appointmentId = Data.appointmentId || Data.AppointmentId || null;
+    const timeSlotId = (Data.timeSlotId || Data.TimeSlotId || "").replace(/[^a-zA-Z0-9-]/g, "");
+    const statusId = Data.statusId || Data.StatusId || "S-01";
+    const medicalHistory = Data.medicalHistory || Data.MedicalHistory || null;
+    const fullName = Data.fullName || Data.FullName || null;
+    const phoneNumber = Data.phoneNumber || Data.PhoneNumber || null;
+    const email = Data.email || Data.Email || null;
+    const gender = Data.gender || Data.Gender || null;
+    const dateOfBirth = Data.dateOfBirth || Data.DateOfBirth || null;
+    const address = Data.address || Data.Address || null;
 
     logger.info(`[Booking] ⏳ Xử lý trực tiếp Job ID: ${JobId || "N/A"}`);
 
@@ -87,8 +89,10 @@ app.post("/api/internal/enqueue", async (req, res) => {
     request.input("Gender", sql.NVarChar(10), gender || null);
     request.input("DateOfBirth", sql.Date, parsedDateOfBirth);
     request.input("Address", sql.NVarChar(100), address || null);
+
     request.input("TimeSlotId", sql.NVarChar(10), timeSlotId);
-    request.input("StatusId", sql.NVarChar(10), statusId || "S-01");
+
+    request.input("StatusId", sql.NVarChar(10), statusId);
     request.input("MedicalHistory", sql.NVarChar(100), medicalHistory || null);
     request.input("GuestPasswordHash", sql.NVarChar(100), guestPasswordHash);
 
@@ -311,4 +315,4 @@ setInterval(async () => {
   } catch (err) {
     logger.error(`[QT-5] ❌ Lỗi thực thi job định thời: ${err.message}`);
   }
-}, 1800000);
+}, 60000);

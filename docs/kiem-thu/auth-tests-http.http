@@ -178,7 +178,7 @@ Content-Type: application/json
 ### =========================================================
 PATCH {{url}}/password
 Content-Type: application/json
-Cookie: {{loginDoctorAuth.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctorAuth.dataReponse}}
 
 {
   "id": 1,
@@ -191,7 +191,7 @@ Cookie: {{loginDoctorAuth.response.headers.Set-Cookie}}
 ### =========================================================
 PATCH {{url}}/password
 Content-Type: application/json
-Cookie: {{loginPatientAuth.response.headers.Set-Cookie}}
+Cookie: access_token={{loginPatientAuth.dataReponse}}
 
 {
   "id": 1,
@@ -216,7 +216,7 @@ Content-Type: application/json
 ### =========================================================
 DELETE {{url}}
 Content-Type: application/json
-Cookie: {{loginLetanAuth.response.headers.Set-Cookie}}
+Cookie: access_token={{loginLetanAuth.dataReponse}}
 
 {
   "id": 6,
@@ -229,7 +229,7 @@ Cookie: {{loginLetanAuth.response.headers.Set-Cookie}}
 ### =========================================================
 DELETE {{url}}
 Content-Type: application/json
-Cookie: {{loginPatientAuth.response.headers.Set-Cookie}}
+Cookie: access_token={{loginPatientAuth.dataReponse}}
 
 {
   "id": 6,
@@ -238,8 +238,8 @@ Cookie: {{loginPatientAuth.response.headers.Set-Cookie}}
 
 ### ---------------------------------------------------------
 ### Tiền điều kiện: Đăng nhập Admin
-# @name loginAdmin
 ### ---------------------------------------------------------
+# @name loginAdmin
 POST {{url}}/login
 Content-Type: application/json
 
@@ -256,11 +256,25 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 PATCH {{url}}/password
 Content-Type: application/json
-Cookie: {{loginAdmin.response.headers.Set-Cookie}}
+Cookie: access_token={{loginAdmin.dataReponse}}
 
 {
   "id": 1,
   "NewPassword": "789123"
+}
+
+### ---------------------------------------------------------
+### [TC-UPDATEPASSWORD-001B] Khôi phục: Đặt lại mật khẩu Admin về "123456"
+### (Tiền điều kiện cho lần chạy tiếp theo — không phải TC độc lập)
+### Expected: 200
+### ---------------------------------------------------------
+PATCH {{url}}/password
+Content-Type: application/json
+Cookie: access_token={{loginAdmin.dataReponse}}
+
+{
+  "id": 1,
+  "NewPassword": "123456"
 }
 
 ### ---------------------------------------------------------
@@ -271,7 +285,7 @@ Cookie: {{loginAdmin.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 PATCH {{url}}/password
 Content-Type: application/json
-Cookie: {{loginAdmin.response.headers.Set-Cookie}}
+Cookie: access_token={{loginAdmin.dataReponse}}
 
 {
   "id": 1,
@@ -284,7 +298,7 @@ Cookie: {{loginAdmin.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 DELETE {{url}}
 Content-Type: application/json
-Cookie: {{loginAdmin.response.headers.Set-Cookie}}
+Cookie: access_token={{loginAdmin.dataReponse}}
 
 {
   "id": 2,
@@ -299,7 +313,7 @@ Cookie: {{loginAdmin.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 DELETE {{url}}
 Content-Type: application/json
-Cookie: {{loginAdmin.response.headers.Set-Cookie}}
+Cookie: access_token={{loginAdmin.dataReponse}}
 
 {
   "id": 16,
@@ -314,4 +328,4 @@ Cookie: {{loginAdmin.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{url}}/logout
 Content-Type: application/json
-Cookie: {{loginAdmin.response.headers.Set-Cookie}}
+Cookie: access_token={{loginAdmin.dataReponse}}

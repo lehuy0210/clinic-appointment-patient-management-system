@@ -76,7 +76,8 @@ namespace API.Controllers
                 new SuccessDetail { Field = "roleId", Issue = userInfo.RoleId }
 
             }
-                }
+                },
+                DataReponse = accessToken
             };
 
             return StatusCode(200, successResponse);

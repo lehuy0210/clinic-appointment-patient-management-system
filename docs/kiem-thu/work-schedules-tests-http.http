@@ -41,7 +41,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 PUT {{urlSchedules}}/register-specialty
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "specialtyId": "CK-01"
@@ -53,7 +53,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 PUT {{urlSchedules}}/register-specialty
 Content-Type: application/json
-Cookie: {{loginLetan.response.headers.Set-Cookie}}
+Cookie: access_token={{loginLetan.dataReponse}}
 
 {
   "specialtyId": "CK-01"
@@ -65,7 +65,7 @@ Cookie: {{loginLetan.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 PUT {{urlSchedules}}/register-specialty
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.Set-Cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "specialtyId": "CK-01"
@@ -90,7 +90,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -109,7 +109,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -128,7 +128,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -147,7 +147,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -164,7 +164,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -183,7 +183,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -195,18 +195,18 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 }
 
 ### ---------------------------------------------------------
-### [TC-WORK-SCHEDULE-007] BR-02: Trùng khung giờ đã có (TS-17 của BS-2, 2026-09-15 08:00-10:00)
+### [TC-WORK-SCHEDULE-007] BR-02: Trùng khung giờ đã có (TS-09 của BS-1, 2026-09-17 07:30-09:30)
 ### Expected: 409
 ### Code: TIMESLOT_CONFLICT
 ### Message: Khung giờ làm việc này đã được đăng ký trước đó trong ngày.
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
-  "date": "2026-09-15",
+  "date": "2026-09-17",
   "dayOff": "",
   "startTime": "08:00:00",
   "endTime": "10:00:00",
@@ -221,7 +221,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": null,
@@ -240,7 +240,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}
 
 {
   "doctorId": "BS-1",
@@ -257,7 +257,7 @@ Cookie: {{loginDoctor.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.Set-Cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "doctorId": null,
@@ -274,7 +274,7 @@ Cookie: {{loginPatient.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlSchedules}}
 Content-Type: application/json
-Cookie: {{loginLetan.response.headers.Set-Cookie}}
+Cookie: access_token={{loginLetan.dataReponse}}
 
 {
   "doctorId": "BS-2",
@@ -291,4 +291,4 @@ Cookie: {{loginLetan.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlAuth}}/logout
 Content-Type: application/json
-Cookie: {{loginDoctor.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor.dataReponse}}

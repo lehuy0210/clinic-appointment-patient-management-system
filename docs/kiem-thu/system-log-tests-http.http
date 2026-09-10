@@ -4,7 +4,7 @@
 ### BR-07: Nhật ký thay đổi lịch hẹn, phiếu khám và đơn thuốc.
 ### Tiền điều kiện: chạy một thao tác ghi log trong feature-appointment hoặc feature-examination.
 
-### @name loginAdminLog
+# @name loginAdminLog
 POST {{urlAuth}}/login
 Content-Type: application/json
 
@@ -18,24 +18,42 @@ Content-Type: application/json
 ### Code: GET_SYSTEM_LOGS_SUCCESS
 ### Expected data: Có log mới mô tả thay đổi lịch hẹn, phiếu khám hoặc đơn thuốc.
 GET {{urlLogs}}
-Cookie: {{loginAdminLog.response.headers.Set-Cookie}}
+Cookie: access_token={{loginAdminLog.dataReponse}}
 
-### @name loginDoctorLog
+###
+# @name loginReceptionistLog
 POST {{urlAuth}}/login
 Content-Type: application/json
 
 {
-  "username": "doctor",
+  "username": "letan",
   "password": "123456"
 }
 
-### [TC-GET-SYSTEM-LOG-002] BR-07 / phân quyền: Bác sĩ không được xem toàn bộ nhật ký
+### [TC-GET-SYSTEM-LOG-002] Ca âm: Lễ tân không có quyền xem log
 ### Expected: 403
 GET {{urlLogs}}
-Cookie: {{loginDoctorLog.response.headers.Set-Cookie}}
+Cookie: access_token={{loginReceptionistLog.dataReponse}}
+
+###
+# @name loginPatientLog
+POST {{urlAuth}}/login
+Content-Type: application/json
+
+{
+  "username": "patienttwo",
+  "password": "123456"
+}
+
+### [TC-GET-SYSTEM-LOG-003] Ca âm: Bệnh nhân không có quyền xem log
+### Expected: 401
+GET {{urlLogs}}
+Cookie: access_token={{loginPatientLog.dataReponse}}
+
 
 ### [TC-GET-SYSTEM-LOG-003] BR-07 / phân quyền: Không đăng nhập không được xem nhật ký
 ### Expected: 401
+# @no-cookie-jar
 GET {{urlLogs}}
 
 ### BR-04/BR-05 không có endpoint HTTP: sp_ProcessRemindersAndNoShows chỉ do worker.js gọi 30 phút/lần;

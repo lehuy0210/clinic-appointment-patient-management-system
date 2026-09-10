@@ -102,6 +102,74 @@ VALUES (N'doctor2', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLf
 INSERT INTO Doctor(DoctorId, DoctorName, Email, Id, SpecialtyId, DayOff)
 VALUES (N'BS-2', N'bacsi2', N'bacsi2@gmail.com', SCOPE_IDENTITY(), N'CK-01', N'');
 
+-- 4. Bác sĩ bổ sung: mỗi chuyên khoa còn lại có ít nhất một bác sĩ
+INSERT INTO [User](Username, Password, RoleId, IsActive)
+VALUES
+(N'doctor_ck02', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck03', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck04', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck05', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck06', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck07', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck08', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck09', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck10', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck11', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck12', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck13', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck14', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck15', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck16', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck17', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck18', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck19', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck20', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck21', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck22', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck23', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck24', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck25', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck26', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck27', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck28', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck29', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
+(N'doctor_ck30', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1);
+
+INSERT INTO Doctor(DoctorId, DoctorName, Email, Id, SpecialtyId, DayOff)
+SELECT v.DoctorId, v.DoctorName, v.Email, u.Id, v.SpecialtyId, N''
+FROM (VALUES
+    (N'BS-3', N'Bác sĩ CK-02', N'doctor_ck02@gmail.com', N'doctor_ck02', N'CK-02'),
+    (N'BS-4', N'Bác sĩ CK-03', N'doctor_ck03@gmail.com', N'doctor_ck03', N'CK-03'),
+    (N'BS-5', N'Bác sĩ CK-04', N'doctor_ck04@gmail.com', N'doctor_ck04', N'CK-04'),
+    (N'BS-6', N'Bác sĩ CK-05', N'doctor_ck05@gmail.com', N'doctor_ck05', N'CK-05'),
+    (N'BS-7', N'Bác sĩ CK-06', N'doctor_ck06@gmail.com', N'doctor_ck06', N'CK-06'),
+    (N'BS-8', N'Bác sĩ CK-07', N'doctor_ck07@gmail.com', N'doctor_ck07', N'CK-07'),
+    (N'BS-9', N'Bác sĩ CK-08', N'doctor_ck08@gmail.com', N'doctor_ck08', N'CK-08'),
+    (N'BS-10', N'Bác sĩ CK-09', N'doctor_ck09@gmail.com', N'doctor_ck09', N'CK-09'),
+    (N'BS-11', N'Bác sĩ CK-10', N'doctor_ck10@gmail.com', N'doctor_ck10', N'CK-10'),
+    (N'BS-12', N'Bác sĩ CK-11', N'doctor_ck11@gmail.com', N'doctor_ck11', N'CK-11'),
+    (N'BS-13', N'Bác sĩ CK-12', N'doctor_ck12@gmail.com', N'doctor_ck12', N'CK-12'),
+    (N'BS-14', N'Bác sĩ CK-13', N'doctor_ck13@gmail.com', N'doctor_ck13', N'CK-13'),
+    (N'BS-15', N'Bác sĩ CK-14', N'doctor_ck14@gmail.com', N'doctor_ck14', N'CK-14'),
+    (N'BS-16', N'Bác sĩ CK-15', N'doctor_ck15@gmail.com', N'doctor_ck15', N'CK-15'),
+    (N'BS-17', N'Bác sĩ CK-16', N'doctor_ck16@gmail.com', N'doctor_ck16', N'CK-16'),
+    (N'BS-18', N'Bác sĩ CK-17', N'doctor_ck17@gmail.com', N'doctor_ck17', N'CK-17'),
+    (N'BS-19', N'Bác sĩ CK-18', N'doctor_ck18@gmail.com', N'doctor_ck18', N'CK-18'),
+    (N'BS-20', N'Bác sĩ CK-19', N'doctor_ck19@gmail.com', N'doctor_ck19', N'CK-19'),
+    (N'BS-21', N'Bác sĩ CK-20', N'doctor_ck20@gmail.com', N'doctor_ck20', N'CK-20'),
+    (N'BS-22', N'Bác sĩ CK-21', N'doctor_ck21@gmail.com', N'doctor_ck21', N'CK-21'),
+    (N'BS-23', N'Bác sĩ CK-22', N'doctor_ck22@gmail.com', N'doctor_ck22', N'CK-22'),
+    (N'BS-24', N'Bác sĩ CK-23', N'doctor_ck23@gmail.com', N'doctor_ck23', N'CK-23'),
+    (N'BS-25', N'Bác sĩ CK-24', N'doctor_ck24@gmail.com', N'doctor_ck24', N'CK-24'),
+    (N'BS-26', N'Bác sĩ CK-25', N'doctor_ck25@gmail.com', N'doctor_ck25', N'CK-25'),
+    (N'BS-27', N'Bác sĩ CK-26', N'doctor_ck26@gmail.com', N'doctor_ck26', N'CK-26'),
+    (N'BS-28', N'Bác sĩ CK-27', N'doctor_ck27@gmail.com', N'doctor_ck27', N'CK-27'),
+    (N'BS-29', N'Bác sĩ CK-28', N'doctor_ck28@gmail.com', N'doctor_ck28', N'CK-28'),
+    (N'BS-30', N'Bác sĩ CK-29', N'doctor_ck29@gmail.com', N'doctor_ck29', N'CK-29'),
+    (N'BS-31', N'Bác sĩ CK-30', N'doctor_ck30@gmail.com', N'doctor_ck30', N'CK-30')
+) v(DoctorId, DoctorName, Email, Username, SpecialtyId)
+INNER JOIN [User] u ON u.Username = v.Username;
+
 -- 4. Receptionist (Lễ tân)
 INSERT INTO [User](Username, Password, RoleId, IsActive)
 VALUES (N'letan', N'$2a$11$nq7IVWiNp8gcqa31VOgmIOaN8UL7SZ3BoIDHP.fmwYJoSXckh1Gcy', N'VT-03', 1);

@@ -63,23 +63,23 @@ namespace API.Middlewares
                 }
                 else if (sqlEx.Number == 51004)
                 {
-                    statusCode = 404;
-                    errorCode = "Account_Not_Found";
+                    statusCode = 400;
+                    errorCode = "BAD_REQUEST";
                     message = "Tài khoản không tồn tại.";
                 }
-                else if (sqlEx.Number == 50001 || sqlEx.Message.Contains("SHIFT_OVERLAP:"))
+                else if (sqlEx.Message.Contains("SHIFT_OVERLAP:"))
                 {
                     statusCode = 409;
                     errorCode = "SHIFT_OVERLAP";
                     message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
                 }
-                else if (sqlEx.Number == 50002 || sqlEx.Message.Contains("FULL_SLOT:"))
+                else if (sqlEx.Message.Contains("FULL_SLOT:"))
                 {
                     statusCode = 409;
                     errorCode = "FULL_SLOT";
                     message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
                 }
-                else if (sqlEx.Number == 50003 || sqlEx.Message.Contains("TIMESLOT_CONFLICT:"))
+                else if (sqlEx.Message.Contains("TIMESLOT_CONFLICT:"))
                 {
                     statusCode = 409;
                     errorCode = "TIMESLOT_CONFLICT";
@@ -90,6 +90,12 @@ namespace API.Middlewares
                 {
                     statusCode = 404;
                     errorCode = "NOT_FOUND";
+                    message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
+                }
+                else if (sqlEx.Message.Contains("ACCOUNT_NOT_FOUND:"))
+                {
+                    statusCode = 404;
+                    errorCode = "Account_Not_Found";
                     message = sqlEx.Message.Substring(sqlEx.Message.IndexOf(':') + 1).Trim();
                 }
                 else if (sqlEx.Message.Contains("DUPLICATE_JOB:"))

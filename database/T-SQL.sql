@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON;
+SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
@@ -111,7 +111,7 @@ AS
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM [User] WHERE Id = @Id)
 	BEGIN
-		THROW 50000, 'BAD_REQUEST: Id tài khoản không tồn tại.', 1;
+		THROW 50000, N'BAD_REQUEST: Id tài khoản không tồn tại.', 1;
 		RETURN;
 	END
 
@@ -188,7 +188,7 @@ BEGIN
     END
     ELSE
     BEGIN
-        THROW 50000, 'NOT_FOUND: Tài khoản không tồn tại.', 1;
+        THROW 50000, N'NOT_FOUND: Tài khoản không tồn tại.', 1;
     END
 END
 GO
@@ -237,7 +237,7 @@ BEGIN
         WHERE p.Id = @UserId AND pr.IsActive = 1
     )
     BEGIN
-        THROW 50000, 'NOT_FOUND: Hồ sơ bệnh nhân không tồn tại.', 1;
+        THROW 50000, N'NOT_FOUND: Hồ sơ bệnh nhân không tồn tại.', 1;
     END
 
     UPDATE PatientRecord
@@ -263,7 +263,7 @@ BEGIN
 
     IF @@ROWCOUNT = 0
     BEGIN
-        THROW 51004, N'Tài khoản không tồn tại', 1;
+        THROW 51004, N'ACCOUNT_NOT_FOUND: Tài khoản không tồn tại', 1;
     END
 
     SELECT Username FROM [User] WHERE Id = @Id;
@@ -287,7 +287,7 @@ BEGIN
 
     IF @@ROWCOUNT = 0
     BEGIN
-        THROW 51004, N'Tài khoản không tồn tại', 1;
+        THROW 51004, N'ACCOUNT_NOT_FOUND: Tài khoản không tồn tại', 1;
     END
 
     IF EXISTS (SELECT 1 FROM [User] WHERE Id = @Id AND RoleId = N'VT-04')
@@ -435,7 +435,7 @@ BEGIN
             IF @FinalDoctorId IS NOT NULL AND @FinalDoctorId <> @ActualDoctorIdFromUser
             BEGIN
                 ROLLBACK TRANSACTION;
-                THROW 50004, 'UNAUTHORIZED: Bạn không có quyền sửa lịch làm việc của bác sĩ khác!', 1;
+                THROW 50004, N'UNAUTHORIZED: Bạn không có quyền sửa lịch làm việc của bác sĩ khác!', 1;
                 RETURN;
             END
             
@@ -452,14 +452,14 @@ BEGIN
         IF @FinalDoctorId IS NULL
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'DOCTOR_NOT_FOUND: Không tìm thấy thông tin bác sĩ hợp lệ hoặc bạn không có quyền thực hiện thao tác này.', 1;
+            THROW 50000, N'DOCTOR_NOT_FOUND: Không tìm thấy thông tin bác sĩ hợp lệ hoặc bạn không có quyền thực hiện thao tác này.', 1;
             RETURN;
         END
 
         IF @StartTime >= @EndTime OR @MaxSlots <= 0
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'BAD_REQUEST: Thời gian bắt đầu phải nhỏ hơn thời gian kết thúc và số lượt khám phải lớn hơn 0.', 1;
+            THROW 50000, N'BAD_REQUEST: Thời gian bắt đầu phải nhỏ hơn thời gian kết thúc và số lượt khám phải lớn hơn 0.', 1;
             RETURN;
         END
 
@@ -473,7 +473,7 @@ BEGIN
             )
             BEGIN
                 ROLLBACK TRANSACTION;
-                THROW 50001, 'DAYOFF_CONFLICT: Ngày đăng ký trùng với ngày nghỉ', 1;
+                THROW 50001, N'DAYOFF_CONFLICT: Ngày đăng ký trùng với ngày nghỉ', 1;
                 RETURN;
             END
         END
@@ -494,20 +494,16 @@ BEGIN
         )
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50003, 'TIMESLOT_CONFLICT: Khung giờ làm việc này đã được đăng ký trước đó trong ngày.', 1;
+            THROW 50003, N'TIMESLOT_CONFLICT: Khung giờ làm việc này đã được đăng ký trước đó trong ngày.', 1;
             RETURN;
         END
 
-        DECLARE @Prefix NVARCHAR(20) = @FinalDoctorId + 'TS';
-        DECLARE @PrefixLen INT = LEN(@Prefix);
         DECLARE @NextSeq INT;
-        
-        SELECT @NextSeq = ISNULL(MAX(CAST(SUBSTRING(TimeSlotId, @PrefixLen + 1, 10) AS INT)), 0) + 1
+        SELECT @NextSeq = ISNULL(MAX(CAST(SUBSTRING(TimeSlotId, 4, 10) AS INT)), 0) + 1
         FROM TimeSlot WITH (UPDLOCK, HOLDLOCK)
-        WHERE DoctorId = @FinalDoctorId 
-          AND TimeSlotId LIKE @Prefix + '%';
+        WHERE TimeSlotId LIKE 'TS-%';
 
-        DECLARE @NewTimeSlotId NVARCHAR(20) = @Prefix + CAST(@NextSeq AS VARCHAR(10));
+        DECLARE @NewTimeSlotId NVARCHAR(10) = 'TS-' + CAST(@NextSeq AS VARCHAR(10));
 
         INSERT INTO TimeSlot (TimeSlotId, DoctorId, StartTime, EndTime, MaxSlots, BookedSlots, Date)
         VALUES (
@@ -603,9 +599,7 @@ BEGIN
             WHERE p.Id = @Id;
 
             IF @ResolvedPatientId IS NULL
-            BEGIN
-                THROW 50004, 'UNAUTHORIZED: Tài khoản bệnh nhân chưa có hồ sơ.', 1;
-            END
+                THROW 50004, N'UNAUTHORIZED: Tài khoản bệnh nhân chưa có hồ sơ.', 1;
         END
         ELSE
         BEGIN
@@ -617,7 +611,7 @@ BEGIN
             IF @ResolvedPatientId IS NULL
             BEGIN
                 IF @GuestPasswordHash IS NULL 
-                    SET @GuestPasswordHash = 'DEFAULT_HASH_AWAITING_REPLACE'; 
+                    SET @GuestPasswordHash = N'DEFAULT_HASH_AWAITING_REPLACE'; 
 
                 DECLARE @NewUsername NVARCHAR(100) = COALESCE(NULLIF(LTRIM(RTRIM(@PhoneNumber)), ''), NULLIF(LTRIM(RTRIM(@Email)), ''), CAST(NEWID() AS NVARCHAR(36)));
 
@@ -625,7 +619,6 @@ BEGIN
                 VALUES (@NewUsername, @GuestPasswordHash, 'VT-04', 1);
                 
                 DECLARE @NewUserId INT = SCOPE_IDENTITY();
-                
                 IF @LogUserId IS NULL SET @LogUserId = @NewUserId;
                 
                 DECLARE @NextPatientNum INT = 1;
@@ -640,24 +633,28 @@ BEGIN
             END
         END
 
-        DECLARE @CurrentBooked INT;
-        DECLARE @MaxSlots INT;
-
         IF EXISTS (
             SELECT 1
             FROM Appointment
             WHERE PatientId = @ResolvedPatientId 
-              AND TimeSlotId = @TimeSlotId
+              AND LTRIM(RTRIM(TimeSlotId)) = LTRIM(RTRIM(@TimeSlotId))
               AND StatusId NOT IN ('S-05', 'S-06') 
         )
-            THROW 50001, 'SHIFT_OVERLAP: Bệnh nhân đã có lịch hẹn đang hoạt động trong khung giờ này.', 1;
+            THROW 50001, N'SHIFT_OVERLAP: Bệnh nhân đã có lịch hẹn đang hoạt động trong khung giờ này.', 1;
 
-        SELECT @CurrentBooked = BookedSlots, @MaxSlots = MaxSlots
+        DECLARE @CurrentBooked INT;
+        DECLARE @MaxSlots INT;
+
+     SELECT @CurrentBooked = ISNULL(BookedSlots, 0), @MaxSlots = ISNULL(MaxSlots, 0)
         FROM TimeSlot WITH (UPDLOCK, HOLDLOCK)
-        WHERE TimeSlotId = @TimeSlotId;
+        WHERE LTRIM(RTRIM(TimeSlotId)) = LTRIM(RTRIM(@TimeSlotId))
+         AND (
+              Date > CAST(GETDATE() AS DATE) 
+              OR (Date = CAST(GETDATE() AS DATE) AND StartTime > CAST(GETDATE() AS TIME))
+             );
 
-        IF @CurrentBooked IS NULL OR @MaxSlots IS NULL
-            THROW 50000, 'NOT_FOUND: Không tìm thấy khung giờ khám.', 1;
+        IF @@ROWCOUNT = 0
+            THROW 50000, N'NOT_FOUND: Không tìm thấy khung giờ khám hoặc khung giờ đã qua.', 1;
 
         DECLARE @FinalStatusId NVARCHAR(10) = @StatusId;
         DECLARE @IsWaitlist BIT = 0;
@@ -670,12 +667,12 @@ BEGIN
         ELSE
         BEGIN
             UPDATE TimeSlot
-            SET BookedSlots = BookedSlots + 1
-            WHERE TimeSlotId = @TimeSlotId;
+            SET BookedSlots = ISNULL(BookedSlots, 0) + 1
+            WHERE LTRIM(RTRIM(TimeSlotId)) = LTRIM(RTRIM(@TimeSlotId));
         END
 
         INSERT INTO Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
-        VALUES (@AppointmentId, @TimeSlotId, @ResolvedPatientId, @FinalStatusId);
+        VALUES (@AppointmentId, LTRIM(RTRIM(@TimeSlotId)), @ResolvedPatientId, @FinalStatusId);
 
         DECLARE @NextLogSeq INT;
         SELECT @NextLogSeq = ISNULL(MAX(CAST(SUBSTRING(LogId, 5, LEN(LogId)) AS INT)), 0) + 1 FROM dbo.SystemLog WITH (UPDLOCK, HOLDLOCK) WHERE LogId LIKE 'LOG-%';
@@ -683,9 +680,9 @@ BEGIN
         DECLARE @LogContent NVARCHAR(1000);
 
         IF @IsWaitlist = 1
-            SET @LogContent = N'Bệnh nhân đã được xếp vào hàng chờ do khung giờ khám đã đầy (Mã lịch: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
+            SET @LogContent = N'Bệnh nhân đã được xếp vào hàng chờ do khung giờ khám đã đầy (Mã lịch: ' + @AppointmentId + N', Khung giờ: ' + LTRIM(RTRIM(@TimeSlotId)) + N')';
         ELSE
-            SET @LogContent = N'Lịch khám đã được tạo thành công (Mã lịch khám: ' + @AppointmentId + N', Khung giờ: ' + @TimeSlotId + N')';
+            SET @LogContent = N'Lịch khám đã được tạo thành công (Mã lịch khám: ' + @AppointmentId + N', Khung giờ: ' + LTRIM(RTRIM(@TimeSlotId)) + N')';
 
         INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
         VALUES (@LogId, @LogUserId, @LogContent, SYSDATETIME());
@@ -727,7 +724,7 @@ BEGIN
         BEGIN TRANSACTION;
 
         IF NOT EXISTS (SELECT 1 FROM dbo.Appointment WHERE AppointmentId = @AppointmentId)
-            THROW 50000, 'NOT_FOUND: Không tìm thấy lịch khám cần hủy.', 1;
+            THROW 50000, N'NOT_FOUND: Không tìm thấy lịch khám cần hủy.', 1;
 
        IF EXISTS (SELECT 1 FROM dbo.Appointment WHERE AppointmentId = @AppointmentId AND StatusId = 'S-05')
         BEGIN
@@ -787,7 +784,7 @@ BEGIN
             IF @ActualPatientId IS NULL OR @ActualPatientId <> @PatientId
             BEGIN
                 ROLLBACK TRANSACTION;
-                THROW 50004, 'UNAUTHORIZED: Bạn không có quyền cập nhật lịch khám của bệnh nhân khác.', 1;
+                THROW 50004, N'UNAUTHORIZED: Bạn không có quyền cập nhật lịch khám của bệnh nhân khác.', 1;
                 RETURN;
             END
         END
@@ -804,14 +801,14 @@ BEGIN
         IF @@ROWCOUNT = 0
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'NOT_FOUND: Không tìm thấy lịch khám hoặc lịch không thuộc về bệnh nhân này.', 1;
+            THROW 50000, N'NOT_FOUND: Không tìm thấy lịch khám hoặc lịch không thuộc về bệnh nhân này.', 1;
             RETURN;
         END
 
         IF LTRIM(RTRIM(@OldStatusId)) = 'S-05'
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'ALREADY_CANCELED: Lịch khám cũ đã bị hủy, không thể cập nhật.', 1;
+            THROW 50000, N'ALREADY_CANCELED: Lịch khám cũ đã bị hủy, không thể cập nhật.', 1;
             RETURN;
         END
 
@@ -825,14 +822,14 @@ BEGIN
         IF @BookedSlots IS NULL OR @MaxSlots IS NULL
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'NOT_FOUND: Không tìm thấy khung giờ khám mới.', 1;
+            THROW 50000, N'NOT_FOUND: Không tìm thấy khung giờ khám mới.', 1;
             RETURN;
         END
 
         IF @BookedSlots >= @MaxSlots
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50002, 'FULL_SLOT: Khung giờ chọn mới đã kín lượt khám, vui lòng chọn giờ khác.', 1;
+            THROW 50002, N'FULL_SLOT: Khung giờ chọn mới đã kín lượt khám, vui lòng chọn giờ khác.', 1;
             RETURN;
         END
 
@@ -900,7 +897,7 @@ BEGIN
         IF @OldStatusId IS NULL
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'NOT_FOUND: Không tìm thấy lịch khám trong hệ thống.', 1;
+            THROW 50000, N'NOT_FOUND: Không tìm thấy lịch khám trong hệ thống.', 1;
         END
 
         SET @NewStatusId = LTRIM(RTRIM(@NewStatusId));
@@ -914,7 +911,7 @@ BEGIN
         IF @CurrentDoctorId IS NOT NULL AND @CurrentDoctorId <> '' AND @ApptDoctorId <> @CurrentDoctorId
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'UNAUTHORIZED_DOCTOR: Bạn không được phép thao tác trên lịch hẹn của bác sĩ khác.', 1;
+            THROW 50000, N'UNAUTHORIZED_DOCTOR: Bạn không được phép thao tác trên lịch hẹn của bác sĩ khác.', 1;
         END
 
         IF @NewStatusId = 'S-02'
@@ -922,7 +919,7 @@ BEGIN
             IF @OldStatusId <> 'S-01'
             BEGIN
                 ROLLBACK TRANSACTION;
-                THROW 50000, 'INVALID_STATUS: Lịch khám phải ở trạng thái [Chờ xác nhận] mới có thể chuyển sang [Đã xác nhận].', 1;
+                THROW 50000, N'INVALID_STATUS: Lịch khám phải ở trạng thái [Chờ xác nhận] mới có thể chuyển sang [Đã xác nhận].', 1;
             END
         END
         ELSE IF @NewStatusId = 'S-03'
@@ -930,7 +927,7 @@ BEGIN
             IF @OldStatusId <> 'S-02'
             BEGIN
                 ROLLBACK TRANSACTION;
-                THROW 50000, 'INVALID_STATUS: Lịch khám phải ở trạng thái [Đã xác nhận] mới có thể chuyển sang [Đã khám].', 1;
+                THROW 50000, N'INVALID_STATUS: Lịch khám phải ở trạng thái [Đã xác nhận] mới có thể chuyển sang [Đã khám].', 1;
             END
         END
         ELSE IF @NewStatusId = 'S-04'
@@ -938,7 +935,7 @@ BEGIN
             IF @OldStatusId <> 'S-03'
             BEGIN
                 ROLLBACK TRANSACTION;
-                THROW 50000, 'INVALID_STATUS: Lịch khám phải ở trạng thái [Đã khám] mới có thể chuyển sang [Hoàn tất].', 1;
+                THROW 50000, N'INVALID_STATUS: Lịch khám phải ở trạng thái [Đã khám] mới có thể chuyển sang [Hoàn tất].', 1;
             END
         END
         ELSE
@@ -991,7 +988,7 @@ BEGIN
         IF @CurrentDoctorId IS NULL 
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'UNAUTHORIZED_DOCTOR: Tài khoản này chưa được liên kết với hồ sơ bác sĩ.', 1;
+            THROW 50000, N'UNAUTHORIZED_DOCTOR: Tài khoản này chưa được liên kết với hồ sơ bác sĩ.', 1;
             RETURN;
         END
 
@@ -1008,21 +1005,21 @@ BEGIN
         IF @@ROWCOUNT = 0 
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'NOT_FOUND: Không tìm thấy lịch khám trong hệ thống.', 1;
+            THROW 50000, N'NOT_FOUND: Không tìm thấy lịch khám trong hệ thống.', 1;
             RETURN;
         END
             
        IF @CurrentStatusId = 'S-01' 
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'INVALID_STATUS: Lịch khám chưa được xác nhận, không thể ghi phiếu khám.', 1;
+            THROW 50000, N'INVALID_STATUS: Lịch khám chưa được xác nhận, không thể ghi phiếu khám.', 1;
             RETURN;
         END
             
         IF @ApptDoctorId <> @CurrentDoctorId 
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'UNAUTHORIZED_DOCTOR: Bạn không được phép ghi phiếu khám cho bệnh nhân của bác sĩ khác.', 1;
+            THROW 50000, N'UNAUTHORIZED_DOCTOR: Bạn không được phép ghi phiếu khám cho bệnh nhân của bác sĩ khác.', 1;
             RETURN;
         END
 
@@ -1064,7 +1061,7 @@ BEGIN
 
         IF @OwnerId IS NOT NULL AND @OwnerId <> @UserId
         BEGIN
-            THROW 50001, 'UNAUTHORIZED: Bạn không có quyền xem chi tiết lịch khám của người khác!', 1;
+            THROW 50001, N'UNAUTHORIZED: Bạn không có quyền xem chi tiết lịch khám của người khác!', 1;
         END
 
         SELECT 
@@ -1114,7 +1111,7 @@ BEGIN
         IF EXISTS (SELECT 1 FROM @Medicines WHERE PrescribedQuantity <= 0)
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50004, 'INVALID_QUANTITY: Số lượng thuốc kê đơn bắt buộc phải lớn hơn 0!', 1;
+            THROW 50004, N'INVALID_QUANTITY: Số lượng thuốc kê đơn bắt buộc phải lớn hơn 0!', 1;
             RETURN;
         END
 
@@ -1126,14 +1123,14 @@ BEGIN
         )
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'NOT_FOUND: Không tìm thấy thuốc trong danh mục.', 1;
+            THROW 50000, N'NOT_FOUND: Không tìm thấy thuốc trong danh mục.', 1;
             RETURN;
         END
 
         IF NOT EXISTS (SELECT 1 FROM dbo.ExaminationForm WHERE FormId = @FormId)
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50000, 'NOT_FOUND: Không tìm thấy phiếu khám.', 1;
+            THROW 50000, N'NOT_FOUND: Không tìm thấy phiếu khám.', 1;
             RETURN;
         END
 
@@ -1147,7 +1144,7 @@ BEGIN
         )
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50001, 'DOCTOR_NOT_AUTHORIZED: Bạn không được phân công phụ trách phiếu khám này, từ chối truy cập!', 1;
+            THROW 50001, N'DOCTOR_NOT_AUTHORIZED: Bạn không được phân công phụ trách phiếu khám này, từ chối truy cập!', 1;
             RETURN;
         END
 
@@ -1176,7 +1173,7 @@ BEGIN
         IF EXISTS (SELECT 1 FROM dbo.Medicine m INNER JOIN @Medicines d ON m.MedicineId = d.MedicineId WHERE m.StockQuantity < 0)
         BEGIN
             ROLLBACK TRANSACTION;
-            THROW 50003, 'OUT_OF_STOCK: Số lượng tồn kho không đủ để kê đơn!', 1;
+            THROW 50003, N'OUT_OF_STOCK: Số lượng tồn kho không đủ để kê đơn!', 1;
             RETURN;
         END
 
@@ -1218,7 +1215,7 @@ BEGIN
                 WHERE ef.FormId = @FormId AND d.Id = @UserId
             )
             BEGIN
-                THROW 50001, 'UNAUTHORIZED: Bạn không phải bác sĩ phụ trách phiếu khám này!', 1;
+                THROW 50001, N'UNAUTHORIZED: Bạn không phải bác sĩ phụ trách phiếu khám này!', 1;
             END
         END
         ELSE IF @RoleId = 'VT-04'
@@ -1231,7 +1228,7 @@ BEGIN
                 WHERE ef.FormId = @FormId AND p.Id = @UserId 
             )
             BEGIN
-                THROW 50001, 'UNAUTHORIZED: Bạn không có quyền xem hồ sơ bệnh án của người khác!', 1;
+                THROW 50001, N'UNAUTHORIZED: Bạn không có quyền xem hồ sơ bệnh án của người khác!', 1;
             END
         END
         SELECT 
@@ -1312,7 +1309,7 @@ BEGIN
     BEGIN TRY
         IF @RoleId NOT IN ('VT-02', 'VT-04')
         BEGIN
-            THROW 50003, 'UNAUTHORIZED: Vai trò không được phép truy cập!', 1;
+            THROW 50003, N'UNAUTHORIZED: Vai trò không được phép truy cập!', 1;
         END
 
         SELECT 
@@ -1353,7 +1350,7 @@ BEGIN
     BEGIN TRY
         IF @RoleId NOT IN ('VT-04', '')
         BEGIN
-            THROW 50003, 'UNAUTHORIZED: Vai trò của bạn không được phép xem lịch khám!', 1;
+            THROW 50003, N'UNAUTHORIZED: Vai trò của bạn không được phép xem lịch khám!', 1;
         END
 
         SELECT 
@@ -1368,12 +1365,17 @@ BEGIN
         INNER JOIN 
             dbo.Doctor d ON ts.DoctorId = d.DoctorId
         WHERE 
-            ts.DoctorId = @DoctorId 
-            AND ts.Date >= CAST(GETDATE() AS DATE) 
-            AND ISNULL(ts.BookedSlots, 0) < ISNULL(ts.MaxSlots, 1) 
+            ts.DoctorId = @DoctorId    
+            AND (
+                ts.Date > CAST(GETDATE() AS DATE) 
+                OR (ts.Date = CAST(GETDATE() AS DATE) AND ts.StartTime > CAST(GETDATE() AS TIME))
+            )
+            AND ISNULL(ts.MaxSlots, 0) > 0 
+            AND ISNULL(ts.BookedSlots, 0) < ISNULL(ts.MaxSlots, 0) 
             AND (
                 d.DayOff IS NULL 
-                OR CHARINDEX(CONVERT(VARCHAR(10), ts.Date, 120), REPLACE(d.DayOff, ' ', '')) = 0
+                OR LTRIM(RTRIM(d.DayOff)) = ''
+                OR CHARINDEX(CONVERT(VARCHAR(10), ts.Date, 120), d.DayOff) = 0
             )
         ORDER BY 
             ts.Date ASC, 
@@ -1508,7 +1510,7 @@ BEGIN
             r.RoleName,
             u.IsActive,
             COALESCE(a.AdminName, d.DoctorName, rc.ReceptionistName, u.Username) AS FullName,
-            COALESCE(a.Email, d.Email, rc.Email, '') AS Email -- 🌟 Gom Email từ 3 bảng lại
+            COALESCE(a.Email, d.Email, rc.Email, '') AS Email
         FROM 
             dbo.[User] u
         INNER JOIN 
@@ -1649,7 +1651,7 @@ BEGIN
         FROM Appointment a
         INNER JOIN Patient p ON a.PatientId = p.PatientId
         INNER JOIN TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
-        INNER JOIN Doctor d ON ts.DoctorId = d.DoctorId -- 🌟 JOIN lấy thông tin Bác sĩ
+        INNER JOIN Doctor d ON ts.DoctorId = d.DoctorId
         WHERE a.StatusId = 'S-02'
           AND DATEADD(second, DATEDIFF(second, '00:00:00', ts.EndTime), CAST(ts.[Date] AS DATETIME)) < @CurrentDateTime;
 

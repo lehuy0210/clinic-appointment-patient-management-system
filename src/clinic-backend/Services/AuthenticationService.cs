@@ -87,6 +87,15 @@ namespace Services
         // UC: TestCaseLogin
         public DTO_LoginResponse Login(DTO_LoginRequest request)
         {
+            if (string.IsNullOrWhiteSpace(request.Username))
+            {
+                throw new ArgumentException("Tên tài khoản không được để trống");
+            }
+            if (string.IsNullOrWhiteSpace(request.Password))
+            {
+                throw new ArgumentException("Mật khẩu không được để trống");
+            }
+
             var userInfo = _authRepository.Login(request);
 
             if (userInfo == null)

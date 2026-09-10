@@ -21,6 +21,7 @@
 .alert-success {
   border-left-color: #10b981;
 }
+
 .alert-error {
   border-left-color: #ef4444;
 }
@@ -30,9 +31,11 @@
   height: 28px;
   flex-shrink: 0;
 }
+
 .alert-success .alert-icon {
   color: #10b981;
 }
+
 .alert-error .alert-icon {
   color: #ef4444;
 }
@@ -56,8 +59,85 @@
     opacity: 0;
     transform: translateX(100%);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
+  }
+}
+
+.alert-confirm {
+  align-items: flex-start;
+}
+
+.alert-confirm .alert-icon {
+  margin-top: -2px;
+}
+
+.alert-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.alert-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.alert-actions button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.2s ease;
+}
+
+.btn-cancel-alert {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.btn-cancel-alert:hover {
+  background-color: #e2e8f0;
+}
+
+.btn-confirm-alert {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.btn-confirm-alert:hover {
+  background-color: #1d4ed8;
+}
+
+.confirm-overlay {
+  top: 0;
+  right: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-overlay .alert-container {
+  animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }

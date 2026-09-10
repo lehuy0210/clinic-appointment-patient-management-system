@@ -1,6 +1,24 @@
 @urlAppointments = http://localhost:5285/api/v1/appointments
 @urlAuth = http://localhost:5285/api/v1/users
 
+### ==========================================================
+### THỨ TỰ CHẠY FILE (QUAN TRỌNG)
+### ==========================================================
+### 1. feature-patient-record-tests-http   → tạo/đọc hồ sơ BN
+### 2. work-schedules-tests-http           → đăng ký chuyên khoa + lịch bác sĩ
+### 3. booking-appointment-tests-http      → đặt lịch (cần TS còn chỗ)
+### 4. feature-examination-tests-http      → ghi phiếu (cần LH-002 còn S-01)
+### 5. feature-appointment-tests-http      → cập nhật / xác nhận / hủy lịch  ← FILE NÀY
+### 6. feature-view-tests-http             → đọc thuần (không phụ thuộc trạng thái)
+### 7. booking-waitlist-br3-tests-http     → test hàng đợi
+### 8. system-log-tests-http               → kiểm tra log
+### 9. auth-tests-http                     → chạy CUỐI (có DELETE account)
+### ==========================================================
+### NGUYÊN TẮc THIẾT KẾ TRONG FILE NÀY:
+### • TC âm / 400 / 403 / 404 / 422 (không đổi trạng thái) chạy TRƯỜC
+### • TC luồng chính 200 (đổi trạng thái DB) đánh dấu ← CHẠY CUỐI và chạy SAU
+### ==========================================================
+
 ### =========================================================
 ### Tiền điều kiện: login Lễ tân / Bác sĩ / Bệnh nhân
 ### =========================================================
@@ -36,39 +54,8 @@ Content-Type: application/json
 
 ### =========================================================
 ### [UC4.4] CẬP NHẬT LỊCH KHÁM (Yêu cầu quyền Lễ tân)
+### Thứ tự: TC âm / lỗi (không đổi trạng thái) trước → TC luồng chính sau cùng
 ### =========================================================
-
-### ---------------------------------------------------------
-### [TC-UPDATE-APPOINTMENT-001] Luồng chính: Cập nhật thành công
-### Expected: 200
-### Code: UPDATE_APPOINTMENT_SUCCESS
-### Message: Cập nhật lịch khám thành công.
-### ---------------------------------------------------------
-PUT {{urlAppointments}}/update
-Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.Set-Cookie}}
-
-{
-  "oldAppointmentId": "LH-006",
-  "patientId": "BN-1",
-  "newTimeSlotId": "TS-03"
-}
-
-### ---------------------------------------------------------
-### [TC-UPDATE-APPOINTMENT-002] BR: Lịch cũ đã bị hủy
-### Expected: 422
-### Code: ALREADY_CANCELED
-### Message: Lịch khám cũ đã bị hủy, không thể cập nhật.
-### ---------------------------------------------------------
-PUT {{urlAppointments}}/update
-Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.Set-Cookie}}
-
-{
-  "oldAppointmentId": "LH-005",
-  "patientId": "BN-1",
-  "newTimeSlotId": "TS-03"
-}
 
 ### ---------------------------------------------------------
 ### [TC-UPDATE-APPOINTMENT-003] Ca âm: Thiếu oldAppointmentId
@@ -77,28 +64,12 @@ Cookie: {{loginVT03_Update.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/update
 Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.Set-Cookie}}
+Cookie: access_token={{loginVT03_Update.dataReponse}}
 
 {
   "oldAppointmentId": "",
   "patientId": "BN-1",
   "newTimeSlotId": "TS-04"
-}
-
-### ---------------------------------------------------------
-### [TC-UPDATE-APPOINTMENT-004] BR-03: Đổi sang khung giờ kín chỗ (TS-18 maxSlots = 0)
-### Expected: 409
-### Code: FULL_SLOT
-### Message: Khung giờ chọn mới đã kín lượt khám, vui lòng chọn giờ khác.
-### ---------------------------------------------------------
-PUT {{urlAppointments}}/update
-Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.Set-Cookie}}
-
-{
-  "oldAppointmentId": "LH-002",
-  "patientId": "BN-1",
-  "newTimeSlotId": "TS-18"
 }
 
 ### ---------------------------------------------------------
@@ -109,7 +80,7 @@ Cookie: {{loginVT03_Update.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/update
 Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.Set-Cookie}}
+Cookie: access_token={{loginVT03_Update.dataReponse}}
 
 {
   "oldAppointmentId": "LH-002",
@@ -118,12 +89,44 @@ Cookie: {{loginVT03_Update.response.headers.Set-Cookie}}
 }
 
 ### ---------------------------------------------------------
+### [TC-UPDATE-APPOINTMENT-004] BR-03: Đổi sang khung giờ kín chỗ (TS-18 maxSlots = 0)
+### Expected: 409
+### Code: FULL_SLOT
+### Message: Khung giờ chọn mới đã kín lượt khám, vui lòng chọn giờ khác.
+### ---------------------------------------------------------
+PUT {{urlAppointments}}/update
+Content-Type: application/json
+Cookie: access_token={{loginVT03_Update.dataReponse}}
+
+{
+  "oldAppointmentId": "LH-002",
+  "patientId": "BN-1",
+  "newTimeSlotId": "TS-18"
+}
+
+### ---------------------------------------------------------
+### [TC-UPDATE-APPOINTMENT-002] BR: Lịch cũ đã bị hủy (LH-005 = S-05 sẵn trong fixture)
+### Expected: 422
+### Code: ALREADY_CANCELED
+### Message: Lịch khám cũ đã bị hủy, không thể cập nhật.
+### ---------------------------------------------------------
+PUT {{urlAppointments}}/update
+Content-Type: application/json
+Cookie: access_token={{loginVT03_Update.dataReponse}}
+
+{
+  "oldAppointmentId": "LH-005",
+  "patientId": "BN-1",
+  "newTimeSlotId": "TS-03"
+}
+
+### ---------------------------------------------------------
 ### [TC-UPDATE-APPOINTMENT-006] Phân quyền server: Bệnh nhân gọi API lễ tân
 ### Expected: 403
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/update
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.Set-Cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "oldAppointmentId": "LH-002",
@@ -137,7 +140,7 @@ Cookie: {{loginPatient.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/update
 Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}
 
 {
   "oldAppointmentId": "LH-002",
@@ -145,55 +148,33 @@ Cookie: {{loginDoctor_Confirm.response.headers.Set-Cookie}}
   "newTimeSlotId": "TS-04"
 }
 
+### ---------------------------------------------------------
+### [TC-UPDATE-APPOINTMENT-001] Luồng chính: Cập nhật thành công  ← CHẠY CUỐI (đổi trạng thái LH-006)
+### Expected: 200
+### Code: UPDATE_APPOINTMENT_SUCCESS
+### Message: Cập nhật lịch khám thành công.
+### ---------------------------------------------------------
+PUT {{urlAppointments}}/update
+Content-Type: application/json
+Cookie: access_token={{loginVT03_Update.dataReponse}}
+
+{
+  "oldAppointmentId": "LH-006",
+  "patientId": "BN-1",
+  "newTimeSlotId": "TS-03"
+}
+
 ### =========================================================
 ### [UC4.5] XÁC NHẬN LỊCH KHÁM / LỊCH HẸN
+### Thứ tự: TC âm / 403 / 422 (không đổi trạng thái) trước → TC luồng chính sau cùng
 ### =========================================================
-
-### [TC-CONFIRM-APPOINTMENT-001] Lễ tân xác nhận lịch hẹn
-### Expected: 200
-### Code: CONFIRM_APPOINTMENT_SUCCESS
-### Message: Xác nhận lịch hẹn thành công.
-PATCH {{urlAppointments}}
-Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.Set-Cookie}}
-
-{
-  "appointmentId": "LH-002",
-  "newStatusId": "S-02"
-}
-
-### [TC-CONFIRM-APPOINTMENT-002] Bác sĩ xác nhận đã khám
-### Expected: 200
-### Code: CONFIRM_APPOINTMENT_SUCCESS
-### Message: Xác nhận lịch khám thành công.
-PATCH {{urlAppointments}}
-Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.Set-Cookie}}
-
-{
-  "appointmentId": "LH-003",
-  "newStatusId": "S-03"
-}
-
-### [TC-CONFIRM-APPOINTMENT-003] BR-04: Trạng thái không hợp lệ / sai vòng đời
-### Expected: 422
-### Code: INVALID_STATUS
-### Message: Trạng thái mới không hợp lệ hoặc không tuân thủ đúng quy trình.
-PATCH {{urlAppointments}}
-Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.Set-Cookie}}
-
-{
-  "appointmentId": "LH-002",
-  "newStatusId": "S-05"
-}
 
 ### [TC-CONFIRM-APPOINTMENT-004] Ca âm: Thiếu appointmentId
 ### Expected: 400
 ### Code: BAD_REQUEST
 PATCH {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginVT03_Update.response.headers.Set-Cookie}}
+Cookie: access_token={{loginVT03_Update.dataReponse}}
 
 {
   "appointmentId": "",
@@ -204,7 +185,7 @@ Cookie: {{loginVT03_Update.response.headers.Set-Cookie}}
 ### Expected: 403
 PATCH {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.Set-Cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "appointmentId": "LH-002",
@@ -215,12 +196,53 @@ Cookie: {{loginPatient.response.headers.Set-Cookie}}
 ### Expected: 403
 ### Code: FORBIDDEN
 ### Message: Bạn không được phép thao tác trên lịch hẹn của bác sĩ khác.
+### Chạy trước TC-CANCEL-001 để LH-007 còn nguyên trạng thái gốc
 PATCH {{urlAppointments}}
 Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}
 
 {
   "appointmentId": "LH-007",
+  "newStatusId": "S-03"
+}
+
+### [TC-CONFIRM-APPOINTMENT-003] BR-04: Trạng thái không hợp lệ / sai vòng đời (LH-002 còn S-01)
+### Expected: 422
+### Code: INVALID_STATUS
+### Message: Trạng thái mới không hợp lệ hoặc không tuân thủ đúng quy trình.
+### Chạy trước TC-CONFIRM-001 để LH-002 còn trạng thái S-01 (chưa xác nhận)
+PATCH {{urlAppointments}}
+Content-Type: application/json
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}
+
+{
+  "appointmentId": "LH-002",
+  "newStatusId": "S-05"
+}
+
+### [TC-CONFIRM-APPOINTMENT-001] Lễ tân xác nhận lịch hẹn  ← CHẠY CUỐI (đổi LH-002: S-01 → S-02)
+### Expected: 200
+### Code: CONFIRM_APPOINTMENT_SUCCESS
+### Message: Xác nhận lịch hẹn thành công.
+PATCH {{urlAppointments}}
+Content-Type: application/json
+Cookie: access_token={{loginVT03_Update.dataReponse}}
+
+{
+  "appointmentId": "LH-002",
+  "newStatusId": "S-02"
+}
+
+### [TC-CONFIRM-APPOINTMENT-002] Bác sĩ xác nhận đã khám  ← CHẠY CUỐI (đổi LH-003: S-02 → S-03)
+### Expected: 200
+### Code: CONFIRM_APPOINTMENT_SUCCESS
+### Message: Xác nhận lịch khám thành công.
+PATCH {{urlAppointments}}
+Content-Type: application/json
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}
+
+{
+  "appointmentId": "LH-003",
   "newStatusId": "S-03"
 }
 
@@ -238,29 +260,14 @@ Content-Type: application/json
 }
 
 ### ---------------------------------------------------------
-### [TC-CANCEL-APPOINTMENT-001] Luồng chính: Hủy lịch khám
-### Expected: 200
-### Code: CANCEL_APPOINTMENT_SUCCESS
-### Message: Hủy lịch khám thành công.
-### ---------------------------------------------------------
-PUT {{urlAppointments}}/cancel
-Content-Type: application/json
-Cookie: {{loginVT03_Cancel.response.headers.Set-Cookie}}
-
-{
-  "appointmentId": "LH-007",
-  "content": null
-}
-
-### ---------------------------------------------------------
-### [TC-CANCEL-APPOINTMENT-002] BR: Hủy lịch đã hủy (LH-005 = S-05)
+### [TC-CANCEL-APPOINTMENT-002] BR: Hủy lịch đã hủy (LH-005 = S-05 sẵn trong fixture)
 ### Expected: 422
 ### Code: ALREADY_CANCELED
 ### Message: Đã hủy lịch rồi thì không được cập nhật gì cả.
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/cancel
 Content-Type: application/json
-Cookie: {{loginVT03_Cancel.response.headers.Set-Cookie}}
+Cookie: access_token={{loginVT03_Cancel.dataReponse}}
 
 {
   "appointmentId": "LH-005",
@@ -275,7 +282,7 @@ Cookie: {{loginVT03_Cancel.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/cancel
 Content-Type: application/json
-Cookie: {{loginVT03_Cancel.response.headers.Set-Cookie}}
+Cookie: access_token={{loginVT03_Cancel.dataReponse}}
 
 {
   "appointmentId": "LH-999",
@@ -289,7 +296,7 @@ Cookie: {{loginVT03_Cancel.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/cancel
 Content-Type: application/json
-Cookie: {{loginVT03_Cancel.response.headers.Set-Cookie}}
+Cookie: access_token={{loginVT03_Cancel.dataReponse}}
 
 {
   "appointmentId": "",
@@ -302,7 +309,7 @@ Cookie: {{loginVT03_Cancel.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/cancel
 Content-Type: application/json
-Cookie: {{loginPatient.response.headers.Set-Cookie}}
+Cookie: access_token={{loginPatient.dataReponse}}
 
 {
   "appointmentId": "LH-002",
@@ -315,7 +322,7 @@ Cookie: {{loginPatient.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 PUT {{urlAppointments}}/cancel
 Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}
 
 {
   "appointmentId": "LH-002",
@@ -334,6 +341,21 @@ Content-Type: application/json
   "content": null
 }
 
+### ---------------------------------------------------------
+### [TC-CANCEL-APPOINTMENT-001] Luồng chính: Hủy lịch khám  ← CHẠY CUỐI (đổi trạng thái LH-007)
+### Expected: 200
+### Code: CANCEL_APPOINTMENT_SUCCESS
+### Message: Hủy lịch khám thành công.
+### ---------------------------------------------------------
+PUT {{urlAppointments}}/cancel
+Content-Type: application/json
+Cookie: access_token={{loginVT03_Cancel.dataReponse}}
+
+{
+  "appointmentId": "LH-007",
+  "content": null
+}
+
 ### =========================================================
 ### ĐĂNG XUẤT PHIÊN LÀM VIỆC (LOGOUT)
 ### =========================================================
@@ -344,7 +366,7 @@ Content-Type: application/json
 ### ---------------------------------------------------------
 POST {{urlAuth}}/logout
 Content-Type: application/json
-Cookie: {{loginVT03_Cancel.response.headers.Set-Cookie}}
+Cookie: access_token={{loginVT03_Cancel.dataReponse}}
 
 ### ---------------------------------------------------------
 ### [TC-LOGOUT-DOCTOR] Bác sĩ đăng xuất
@@ -352,4 +374,4 @@ Cookie: {{loginVT03_Cancel.response.headers.Set-Cookie}}
 ### ---------------------------------------------------------
 POST {{urlAuth}}/logout
 Content-Type: application/json
-Cookie: {{loginDoctor_Confirm.response.headers.Set-Cookie}}
+Cookie: access_token={{loginDoctor_Confirm.dataReponse}}

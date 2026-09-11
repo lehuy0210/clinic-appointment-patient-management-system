@@ -27,12 +27,18 @@ _(Clinic Appointment & Patient Management System)_
 
 ---
 
+## 🚀 Link Deploy
+
+```bash
+https://clinic-frontend-uc0l.onrender.com
+```
+
 ## 🚀 Chạy nhanh
 
 **Bước 1: Clone mã nguồn**
 
 ```bash
-git clone [https://github.com/lehuy0210/clinic-appointment-patient-management-system.git](https://github.com/lehuy0210/clinic-appointment-patient-management-system.git)
+git clone https://github.com/lehuy0210/clinic-appointment-patient-management-system.git
 ```
 
 **Bước 2: Cấu hình hệ thống**
@@ -59,7 +65,7 @@ git clone [https://github.com/lehuy0210/clinic-appointment-patient-management-sy
 **Bước 1: Clone mã nguồn**
 
 ```bash
-git clone [https://github.com/lehuy0210/clinic-appointment-patient-management-system.git](https://github.com/lehuy0210/clinic-appointment-patient-management-system.git)
+git clone https://github.com/lehuy0210/clinic-appointment-patient-management-system.git
 ```
 
 **Bước 2: Cấu hình hệ thống**

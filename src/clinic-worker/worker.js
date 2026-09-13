@@ -1,4 +1,4 @@
-//Tất cả do AI sinh ra
+// Tất cả do AI sinh ra
 require("dotenv").config({ override: true });
 const express = require("express");
 const sql = require("mssql");
@@ -17,15 +17,25 @@ const logger = winston.createLogger({
   transports: [new winston.transports.Console()],
 });
 
+process.on("uncaughtException", (err) => {
+  logger.error(`[CRITICAL] Lỗi không lường trước (Uncaught Exception): ${err.message}`, err);
+});
+
+process.on("unhandledRejection", (reason, promise) => {
+  logger.error(`[CRITICAL] Lỗi Promise không được bắt (Unhandled Rejection):`, reason, promise);
+});
+
 const dbConfig = {
   server: process.env.DB_SERVER,
   database: process.env.DB_NAME,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   port: parseInt(process.env.DB_PORT) || 1433,
+  requestTimeout: 30000,
+  connectionTimeout: 15000,
   options: {
     encrypt: process.env.DB_ENCRYPT === "true",
-    trustServerCertificate: true
+    trustServerCertificate: true,
   },
 };
 
@@ -92,9 +102,7 @@ app.post("/api/internal/enqueue", async (req, res) => {
     request.input("Gender", sql.NVarChar(10), gender || null);
     request.input("DateOfBirth", sql.Date, parsedDateOfBirth);
     request.input("Address", sql.NVarChar(100), address || null);
-
     request.input("TimeSlotId", sql.NVarChar(10), timeSlotId);
-
     request.input("StatusId", sql.NVarChar(10), statusId);
     request.input("MedicalHistory", sql.NVarChar(100), medicalHistory || null);
     request.input("GuestPasswordHash", sql.NVarChar(100), guestPasswordHash);
@@ -135,13 +143,23 @@ const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
   port: process.env.SMTP_PORT,
   secure: false,
+  connectionTimeout: 10000,
+  greetingTimeout: 5000,
+  socketTimeout: 20000,
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
   },
 });
 
+let isAutoConfirmRunning = false;
 setInterval(async () => {
+  if (isAutoConfirmRunning) {
+    logger.warn(`[Auto_Confirm] ⚠️ Bỏ qua chu kỳ này vì chu kỳ trước chưa chạy xong (chống kẹt RAM)`);
+    return;
+  }
+  isAutoConfirmRunning = true;
+
   try {
     logger.info(`[Auto_Confirm] ⏰ Đang quét CSDL kiểm tra lịch hẹn chờ xác nhận...`);
 
@@ -154,7 +172,7 @@ setInterval(async () => {
     if (unsentList.length > 0) {
       logger.info(`[Auto_Confirm] 🔎 Tìm thấy ${unsentList.length} lịch hẹn mới xác nhận (S-02). Đang gửi mail...`);
     } else {
-      logger.info(`[Auto_Confirm] ℹ️ Không có lịch hẹn mới nào cần gửi mail xác nhận.`);
+      logger.debug(`[Auto_Confirm] ℹ️ Không có lịch hẹn mới nào cần gửi mail xác nhận.`); // Giảm xuống debug để đỡ rác log
     }
 
     for (const appt of unsentList) {
@@ -194,10 +212,20 @@ setInterval(async () => {
     }
   } catch (err) {
     logger.error(`[Auto_Confirm] ❌ Lỗi quét mail xác nhận: ${err.message}`);
+  } finally {
+    isAutoConfirmRunning = false;
   }
 }, 60000);
 
+
+let isReminderRunning = false;
 setInterval(async () => {
+  if (isReminderRunning) {
+    logger.warn(`[QT-5] ⚠️ Bỏ qua chu kỳ này vì chu kỳ trước chưa chạy xong`);
+    return;
+  }
+  isReminderRunning = true;
+
   logger.info(`[QT-5] 🔄 Đang quét CSDL để kiểm tra lịch quá hạn và nhắc hẹn...`);
   try {
     const pool = await poolPromise;
@@ -213,7 +241,7 @@ setInterval(async () => {
         `[QT-5] 📊 Thống kê: Hủy ${expiredHolds.length} giữ tạm | Bỏ hẹn ${noShows.length} | Gửi ${reminders.length} nhắc lịch.`,
       );
     } else {
-      logger.info(`[QT-5] ℹ️ Không có lịch hẹn quá hạn hoặc lịch cần nhắc nhở trong chu kỳ này.`);
+      logger.debug(`[QT-5] ℹ️ Không có lịch hẹn quá hạn hoặc lịch cần nhắc nhở trong chu kỳ này.`); // Giảm xuống debug
     }
 
     for (const item of expiredHolds) {
@@ -262,7 +290,7 @@ setInterval(async () => {
             from: `"Phòng Khám Đa Khoa" <${process.env.SMTP_USER}>`,
             to: item.Email,
             subject: "Thông báo: Lịch hẹn khám bệnh đã bị hủy do quá giờ",
-            text: `Xin chào ${item.PatientName},\n\nPhörn khám ghi nhận bạn đã bỏ lỡ lịch hẹn vào ngày ${dateStr} lúc ${timeStr}.\nLịch hẹn của bạn đã tự động chuyển sang trạng thái hủy (Bỏ hẹn).\n\nNếu cần hỗ trợ, vui lòng liên hệ lại với phòng khám.\n\nTrân trọng!`,
+            text: `Xin chào ${item.PatientName},\n\nPhòng khám ghi nhận bạn đã bỏ lỡ lịch hẹn vào ngày ${dateStr} lúc ${timeStr}.\nLịch hẹn của bạn đã tự động chuyển sang trạng thái hủy (Bỏ hẹn).\n\nNếu cần hỗ trợ, vui lòng liên hệ lại với phòng khám.\n\nTrân trọng!`,
           });
         } catch (err) {
           logger.error(`❌ Lỗi gửi email tới ${item.Email}: ${err.message}`);
@@ -317,5 +345,7 @@ setInterval(async () => {
     }
   } catch (err) {
     logger.error(`[QT-5] ❌ Lỗi thực thi job định thời: ${err.message}`);
+  } finally {
+    isReminderRunning = false;
   }
 }, 60000);

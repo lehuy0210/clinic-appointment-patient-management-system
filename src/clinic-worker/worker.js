@@ -19,10 +19,12 @@ const logger = winston.createLogger({
 
 process.on("uncaughtException", (err) => {
   logger.error(`[CRITICAL] Lỗi không lường trước (Uncaught Exception): ${err.message}`, err);
+  process.exit(1);
 });
 
 process.on("unhandledRejection", (reason, promise) => {
   logger.error(`[CRITICAL] Lỗi Promise không được bắt (Unhandled Rejection):`, reason, promise);
+  process.exit(1);
 });
 
 const dbConfig = {
@@ -47,8 +49,15 @@ const poolPromise = new sql.ConnectionPool(dbConfig)
   .connect()
   .then(async (pool) => {
     logger.info("✅ Đã kết nối thành công tới SQL Server");
+    
+    pool.on('error', err => {
+      logger.error(`❌ Mất kết nối DB đột ngột trong quá trình chạy: ${err.message}`);
+      process.exit(1);
+    });
+
     const checkDb = await pool.request().query("SELECT @@SERVERNAME AS Srv, DB_NAME() AS Db");
     logger.info(`===> WORKER ĐANG KẾT NỐI VÀO: Server=${checkDb.recordset[0].Srv}, DB=${checkDb.recordset[0].Db}, Port=${dbConfig.port}`);
+    
     return pool;
   })
   .catch((err) => {

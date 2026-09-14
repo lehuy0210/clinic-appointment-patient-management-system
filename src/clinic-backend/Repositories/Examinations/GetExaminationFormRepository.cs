@@ -111,7 +111,7 @@ namespace Repositories.Examinations
 
         // FR-17: Xem lịch sử phiếu khám.
         // UC: TestCaseGetExaminationForm
-        public async Task<IEnumerable<DTO_HistoryExaminationFormList>> GetHistoryByAppointmentId(string appointmentId)
+        public async Task<IEnumerable<DTO_HistoryExaminationFormList>> GetHistoryByAppointmentId(string appointmentId, int userId)
         {
             var examDictionary = new Dictionary<string, DTO_HistoryExaminationFormList>();
 
@@ -123,6 +123,7 @@ namespace Repositories.Examinations
                 {
                     command.CommandType = CommandType.StoredProcedure;
                     command.Parameters.AddWithValue("@AppointmentId", appointmentId);
+                    command.Parameters.AddWithValue("@UserId", userId);
 
                     using (var reader = await command.ExecuteReaderAsync())
                     {
@@ -139,7 +140,6 @@ namespace Repositories.Examinations
                                     ExaminationDate = reader["ExaminationDate"] != DBNull.Value
                                         ? Convert.ToDateTime(reader["ExaminationDate"]).ToString("dd/MM/yyyy")
                                         : string.Empty,
-
                                     Diagnosis = reader["Diagnosis"] != DBNull.Value ? reader["Diagnosis"].ToString() ?? string.Empty : string.Empty,
                                     LabTestRequest = reader["LabTestRequest"] != DBNull.Value ? reader["LabTestRequest"].ToString() ?? string.Empty : string.Empty,
                                     LabTestResult = reader["LabTestResult"] != DBNull.Value ? reader["LabTestResult"].ToString() ?? string.Empty : string.Empty,

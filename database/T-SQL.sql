@@ -723,10 +723,13 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        IF NOT EXISTS (SELECT 1 FROM dbo.Appointment WHERE AppointmentId = @AppointmentId)
+        DECLARE @OldStatusId NVARCHAR(10);
+        SELECT @OldStatusId = StatusId FROM dbo.Appointment WHERE AppointmentId = @AppointmentId;
+
+        IF @OldStatusId IS NULL
             THROW 50000, N'NOT_FOUND: Không tìm thấy lịch khám cần hủy.', 1;
 
-       IF EXISTS (SELECT 1 FROM dbo.Appointment WHERE AppointmentId = @AppointmentId AND StatusId = 'S-05')
+        IF @OldStatusId = 'S-05'
         BEGIN
             COMMIT TRANSACTION;
             RETURN;
@@ -736,10 +739,28 @@ BEGIN
         SET StatusId = 'S-05'
         WHERE AppointmentId = @AppointmentId; 
 
-        UPDATE TimeSlot
-        SET BookedSlots = BookedSlots - 1
-        WHERE TimeSlotId = @TimeSlotId 
-          AND BookedSlots > 0;
+        IF @OldStatusId IN ('S-01', 'S-02')
+        BEGIN
+            UPDATE TimeSlot
+            SET BookedSlots = BookedSlots - 1
+            WHERE TimeSlotId = @TimeSlotId 
+              AND BookedSlots > 0;
+
+            DECLARE @PromotedApptId NVARCHAR(10);
+            
+            SELECT TOP 1 @PromotedApptId = AppointmentId
+            FROM dbo.Appointment
+            WHERE TimeSlotId = @TimeSlotId AND StatusId = 'S-07'
+            ORDER BY AppointmentId ASC;
+
+            IF @PromotedApptId IS NOT NULL
+            BEGIN
+                UPDATE dbo.Appointment SET StatusId = 'S-01' WHERE AppointmentId = @PromotedApptId;
+                UPDATE dbo.TimeSlot SET BookedSlots = BookedSlots + 1 WHERE TimeSlotId = @TimeSlotId;
+                
+                SET @Content = @Content + N' | (Hệ thống tự động đẩy lịch chờ ' + @PromotedApptId + N' vào thay thế)';
+            END
+        END
 
         DECLARE @NextLogSeq INT;
         SELECT @NextLogSeq = ISNULL(MAX(CAST(SUBSTRING(LogId, 5, LEN(LogId)) AS INT)), 0) + 1 FROM dbo.SystemLog WITH (UPDLOCK, HOLDLOCK) WHERE LogId LIKE 'LOG-%';
@@ -771,16 +792,14 @@ BEGIN
     
     BEGIN TRY
         BEGIN TRANSACTION;
-
+        
         DECLARE @CallerRoleId NVARCHAR(10);
         DECLARE @ActualPatientId NVARCHAR(10);
 
         SELECT @CallerRoleId = RoleId FROM [User] WITH (UPDLOCK, HOLDLOCK) WHERE Id = @UpdatedBy;
-
         IF @CallerRoleId = 'VT-04'
         BEGIN
             SELECT @ActualPatientId = PatientId FROM Patient WITH (UPDLOCK, HOLDLOCK) WHERE Id = @UpdatedBy;
-            
             IF @ActualPatientId IS NULL OR @ActualPatientId <> @PatientId
             BEGIN
                 ROLLBACK TRANSACTION;
@@ -814,10 +833,7 @@ BEGIN
 
         DECLARE @BookedSlots INT;
         DECLARE @MaxSlots INT;
-
-        SELECT @BookedSlots = BookedSlots, @MaxSlots = MaxSlots
-        FROM dbo.TimeSlot 
-        WHERE TimeSlotId = @NewTimeSlotId;
+        SELECT @BookedSlots = BookedSlots, @MaxSlots = MaxSlots FROM dbo.TimeSlot WHERE TimeSlotId = @NewTimeSlotId;
 
         IF @BookedSlots IS NULL OR @MaxSlots IS NULL
         BEGIN
@@ -833,27 +849,35 @@ BEGIN
             RETURN;
         END
 
-        UPDATE dbo.Appointment 
-        SET StatusId = 'S-05' 
-        WHERE AppointmentId = @OldAppointmentId;
+        UPDATE dbo.Appointment SET StatusId = 'S-05' WHERE AppointmentId = @OldAppointmentId;
+        UPDATE dbo.TimeSlot SET BookedSlots = BookedSlots - 1 WHERE TimeSlotId = @OldTimeSlotId AND BookedSlots > 0;
 
-        UPDATE dbo.TimeSlot 
-        SET BookedSlots = BookedSlots - 1 
-        WHERE TimeSlotId = @OldTimeSlotId AND BookedSlots > 0;
+        DECLARE @LogContent NVARCHAR(1000) = N'Cập nhật lịch khám từ ' + @OldAppointmentId + N' sang ' + @NewAppointmentId;
+
+        DECLARE @PromotedOldApptId NVARCHAR(10);
+        SELECT TOP 1 @PromotedOldApptId = AppointmentId
+        FROM dbo.Appointment
+        WHERE TimeSlotId = @OldTimeSlotId AND StatusId = 'S-07'
+        ORDER BY AppointmentId ASC;
+
+        IF @PromotedOldApptId IS NOT NULL
+        BEGIN
+            UPDATE dbo.Appointment SET StatusId = 'S-01' WHERE AppointmentId = @PromotedOldApptId;
+            UPDATE dbo.TimeSlot SET BookedSlots = BookedSlots + 1 WHERE TimeSlotId = @OldTimeSlotId;
+            SET @LogContent = @LogContent + N' | Tự động đẩy lịch chờ ' + @PromotedOldApptId + N' vào khung giờ cũ.';
+        END
 
         SET @NewAppointmentId = LEFT('APT' + UPPER(SUBSTRING(REPLACE(CONVERT(NVARCHAR(36), NEWID()), '-', ''), 1, 7)), 10);
         
         INSERT INTO dbo.Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
         VALUES (@NewAppointmentId, @NewTimeSlotId, @PatientId, 'S-01');
 
-        UPDATE dbo.TimeSlot 
-        SET BookedSlots = BookedSlots + 1 
-        WHERE TimeSlotId = @NewTimeSlotId;
+        UPDATE dbo.TimeSlot SET BookedSlots = BookedSlots + 1 WHERE TimeSlotId = @NewTimeSlotId;
 
+        -- 4. Log
         DECLARE @NextLogSeq INT;
         SELECT @NextLogSeq = ISNULL(MAX(CAST(SUBSTRING(LogId, 5, LEN(LogId)) AS INT)), 0) + 1 FROM dbo.SystemLog WITH (UPDLOCK, HOLDLOCK) WHERE LogId LIKE 'LOG-%';
         DECLARE @LogId NVARCHAR(20) = 'LOG-' + CASE WHEN @NextLogSeq < 1000 THEN RIGHT('000' + CAST(@NextLogSeq AS VARCHAR(10)), 3) ELSE CAST(@NextLogSeq AS VARCHAR(10)) END;
-        DECLARE @LogContent NVARCHAR(1000) = N'Cập nhật lịch khám từ ' + @OldAppointmentId + N' sang ' + @NewAppointmentId;
 
         INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
         VALUES (@LogId, @UpdatedBy, @LogContent, SYSDATETIME());
@@ -1561,9 +1585,10 @@ BEGIN
     END CATCH
 END
 GO
--- FR-09 | Xem chi tiet ho so kham theo lich hen; BR-08
+-- FR-17 | Xem chi tiet ho so kham theo lich hen; BR-08
 CREATE PROC sp_GetExaminationDetailsByAppointmentId
-    @AppointmentId NVARCHAR(10)
+    @AppointmentId NVARCHAR(10),
+    @UserId INT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -1588,12 +1613,15 @@ BEGIN
         LEFT JOIN dbo.Appointment a ON e.AppointmentId = a.AppointmentId
         LEFT JOIN dbo.TimeSlot ts ON a.TimeSlotId = ts.TimeSlotId
         
+        LEFT JOIN dbo.Doctor doc ON ts.DoctorId = doc.DoctorId
+        
         LEFT JOIN dbo.Prescription p ON e.FormId = p.FormId 
         LEFT JOIN dbo.PrescriptionDetail pd ON p.PrescriptionId = pd.PrescriptionId
         LEFT JOIN dbo.Medicine m ON pd.MedicineId = m.MedicineId
         
         WHERE 
             a.PatientId = @PatientId
+            AND doc.Id = @UserId 
         ORDER BY 
             ts.[Date] DESC; 
             

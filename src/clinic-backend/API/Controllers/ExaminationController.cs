@@ -1,5 +1,6 @@
 using Dtos;
 using Dtos.Examinations;
+using Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.SqlServer.Server;
@@ -151,12 +152,13 @@ namespace Api.Controllers
         public async Task<IActionResult> GetHistoryByAppointmentId(string appointmentId)
         {
             var userIdClaim = User.FindFirst("id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!int.TryParse(userIdClaim, out _))
+
+            if (!int.TryParse(userIdClaim, out int userId))
             {
                 throw new ArgumentException("UNAUTHORIZED: Session không hợp lệ hoặc đã hết hạn.");
             }
 
-            var historyData = await _GetExaminationFormService.GetHistoryByAppointmentId(appointmentId);
+            var historyData = await _GetExaminationFormService.GetHistoryByAppointmentId(appointmentId, userId);
 
             var successResponse = new SuccessResponse
             {

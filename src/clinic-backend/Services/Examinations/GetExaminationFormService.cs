@@ -48,9 +48,9 @@ namespace Services.Examinations
 
         // FR-17: Xem lịch sử phiếu khám.
         // UC: TestCaseGetExaminationForm
-        public async Task<IEnumerable<DTO_HistoryExaminationFormList>> GetHistoryByAppointmentId(string appointmentId)
+        public async Task<IEnumerable<DTO_HistoryExaminationFormList>> GetHistoryByAppointmentId(string appointmentId, int userId)
         {
-            return await _repositoryGetExaminationForm.GetHistoryByAppointmentId(appointmentId);
+            return await _repositoryGetExaminationForm.GetHistoryByAppointmentId(appointmentId, userId);
         }
     }
 }

@@ -69,6 +69,7 @@ const poolPromise = new sql.ConnectionPool(dbConfig)
 
 const app = express();
 app.use(express.json());
+app.get("/api/keep-alive", (_req, res) => res.status(200).send("OK"));
 
 app.post("/api/internal/enqueue", async (req, res) => {
   try {

@@ -5,6 +5,8 @@ const sql = require("mssql");
 const bcrypt = require("bcrypt");
 const winston = require("winston");
 const nodemailer = require("nodemailer");
+const dns = require("dns");
+dns.setDefaultResultOrder("ipv4first");
 
 const logger = winston.createLogger({
   level: process.env.LOG_LEVEL || "debug",

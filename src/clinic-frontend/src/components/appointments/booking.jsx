@@ -9,7 +9,7 @@ import '../../css/appointments/booking.css';
 
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-//Tất cả do AI sinh ra
+
 export default function BookingWizard() {
   const [user] = useState(() => {
     const savedUser = localStorage.getItem('user');
@@ -28,6 +28,8 @@ export default function BookingWizard() {
   const [serverMessage, setServerMessage] = useState(null);
   const [appointmentId, setAppointmentId] = useState('');
 
+  const [showWaitlistModal, setShowWaitlistModal] = useState(false);
+
   const [bookingData, setBookingData] = useState({
     specialty: null,
     doctor: null,
@@ -38,7 +40,7 @@ export default function BookingWizard() {
     phoneNumber: user?.phoneNumber || '',
     email: user?.email || '',
     gender: user?.gender || '',
-    dateOfBirth: user?.dateOfBirth ? new Date(user.dateOfBirth) : null, // Chuyển thành Date object cho DatePicker
+    dateOfBirth: user?.dateOfBirth ? new Date(user.dateOfBirth) : null,
     address: user?.address || '',
   });
 
@@ -51,8 +53,15 @@ export default function BookingWizard() {
     handleChange('doctor', null);
   };
 
-  const nextStep = () => setStep((prev) => prev + 1);
   const prevStep = () => setStep((prev) => prev - 1);
+
+  const handleNextStep = () => {
+    if (step === 3 && bookingData.slot?.isWaitlist) {
+      setShowWaitlistModal(true);
+    } else {
+      setStep((prev) => prev + 1);
+    }
+  };
 
   const handleSubmit = async () => {
     setServerMessage(null);
@@ -110,7 +119,14 @@ export default function BookingWizard() {
 
       if (newAptId) {
         setAppointmentId(newAptId);
-        setServerMessage({ type: 'success', text: `🎉 Đặt lịch thành công! Mã: ${newAptId}` });
+
+        // Cập nhật câu chúc mừng dựa theo trạng thái
+        const isWaitlist = bookingData.slot?.isWaitlist;
+        const successMsg = isWaitlist
+          ? `🎉 Đăng ký vào hàng chờ thành công! Mã: ${newAptId}`
+          : `🎉 Đặt lịch thành công! Mã: ${newAptId}`;
+
+        setServerMessage({ type: 'success', text: successMsg });
         setStep(5);
       } else {
         throw new Error('Không nhận được mã phiếu từ máy chủ.');
@@ -181,7 +197,7 @@ export default function BookingWizard() {
         return (
           <div className="step-content">
             <h3>Thông tin bổ sung</h3>
-
+            {/* Form code giữ nguyên không đổi... */}
             {(!user || !user.fullName || !user.phoneNumber) && (
               <div className="guest-fields">
                 <p className="note">Vui lòng bổ sung thông tin liên hệ để phòng khám xác nhận:</p>
@@ -204,40 +220,18 @@ export default function BookingWizard() {
                   onChange={(e) => handleChange('email', e.target.value)}
                 />
 
-                <div
-                  className="gender-group"
-                  style={{ margin: '12px 0', display: 'flex', gap: '20px', alignItems: 'center' }}
-                >
-                  <label>
-                    <strong>Giới tính:</strong>
+                <div className="gender-group" style={{ margin: '12px 0', display: 'flex', gap: '20px', alignItems: 'center' }}>
+                  <label><strong>Giới tính:</strong></label>
+                  <label style={{ cursor: 'pointer' }}>
+                    <input type="radio" name="gender" value="Nam" checked={bookingData.gender === 'Nam'} onChange={(e) => handleChange('gender', e.target.value)} /> Nam
                   </label>
                   <label style={{ cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name="gender"
-                      value="Nam"
-                      checked={bookingData.gender === 'Nam'}
-                      onChange={(e) => handleChange('gender', e.target.value)}
-                    />{' '}
-                    Nam
-                  </label>
-                  <label style={{ cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name="gender"
-                      value="Nữ"
-                      checked={bookingData.gender === 'Nữ'}
-                      onChange={(e) => handleChange('gender', e.target.value)}
-                    />{' '}
-                    Nữ
+                    <input type="radio" name="gender" value="Nữ" checked={bookingData.gender === 'Nữ'} onChange={(e) => handleChange('gender', e.target.value)} /> Nữ
                   </label>
                 </div>
 
                 <div style={{ margin: '12px 0' }}>
-                  <label style={{ display: 'block', marginBottom: '5px' }}>
-                    <strong>Ngày sinh:</strong>
-                  </label>
-
+                  <label style={{ display: 'block', marginBottom: '5px' }}><strong>Ngày sinh:</strong></label>
                   <div style={{ width: '100%' }}>
                     <DatePicker
                       selected={bookingData.dateOfBirth}
@@ -247,18 +241,7 @@ export default function BookingWizard() {
                       showYearDropdown
                       showMonthDropdown
                       dropdownMode="select"
-                      customInput={
-                        <input
-                          type="text"
-                          style={{
-                            width: '100%',
-                            padding: '10px 14px',
-                            border: '1px solid #cbd5e1',
-                            borderRadius: '6px',
-                            boxSizing: 'border-box',
-                          }}
-                        />
-                      }
+                      customInput={<input type="text" style={{ width: '100%', padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: '6px', boxSizing: 'border-box' }} />}
                     />
                   </div>
                 </div>
@@ -286,21 +269,19 @@ export default function BookingWizard() {
           <div className="step-content success-screen" style={{ textAlign: 'center' }}>
             <div style={{ fontSize: '56px', marginBottom: '16px' }}>🎉</div>
             <h3 style={{ color: '#111827', fontSize: '24px', fontWeight: '600', marginBottom: '8px' }}>
-              Đặt lịch thành công!
+              {bookingData.slot?.isWaitlist ? 'Đăng ký chờ thành công!' : 'Đặt lịch thành công!'}
             </h3>
             <p style={{ color: '#6b7280', fontSize: '15px', marginBottom: '16px' }}>
-              Lịch khám của bạn đã được ghi nhận. Chúng tôi sẽ liên hệ xác nhận trong thời gian sớm nhất.
+              {bookingData.slot?.isWaitlist
+                ? 'Bạn đã được xếp vào danh sách hàng chờ. Hệ thống sẽ thông báo ngay khi có chỗ trống.'
+                : 'Lịch khám của bạn đã được ghi nhận. Chúng tôi sẽ liên hệ xác nhận trong thời gian sớm nhất.'}
             </p>
             {appointmentId && (
               <p style={{ color: '#059669', fontSize: '20px', fontWeight: 'bold', marginBottom: '28px' }}>
                 Mã khám: {appointmentId}
               </p>
             )}
-            <button
-              className="btn-next"
-              style={{ padding: '12px 32px', width: 'auto', display: 'inline-block' }}
-              onClick={() => (window.location.href = '/home')}
-            >
+            <button className="btn-next" style={{ padding: '12px 32px', width: 'auto', display: 'inline-block' }} onClick={() => (window.location.href = '/home')}>
               Về trang chủ
             </button>
           </div>
@@ -309,71 +290,125 @@ export default function BookingWizard() {
   };
 
   return (
-    <div className="wizard-container booking-fade-in">
-      <div className="wizard-header">
-        <h2>Clinic Booking</h2>
+    <>
+      <div className="wizard-container booking-fade-in">
+        <div className="wizard-header">
+          <h2>Clinic Booking</h2>
+        </div>
+
+        {serverMessage && (
+          <Alert type={serverMessage.type} message={serverMessage.text} onClose={() => setServerMessage(null)} />
+        )}
+
+        <div className="wizard-body">
+          <div className="wizard-left-panel">{renderStepContent()}</div>
+
+          {step < 5 && (
+            <div className="wizard-right-panel">
+              <div className="summary-box">
+                <h4>Thông tin đặt</h4>
+                <ul>
+                  <li>
+                    <strong>Chuyên khoa:</strong> {bookingData.specialty?.name || '...'}
+                  </li>
+                  <li>
+                    <strong>Bác sĩ:</strong> {bookingData.doctor?.fullName || '...'}
+                  </li>
+                  <li>
+                    <strong>Ngày khám:</strong> {bookingData.date ? formatDateVN(bookingData.date) : '...'}
+                  </li>
+                  <li>
+                    <strong>Giờ khám:</strong> {bookingData.slot?.startTime || '...'}
+
+                    {/* Bổ sung nhãn hiển thị nếu đây là khung giờ chờ */}
+                    {bookingData.slot?.isWaitlist && (
+                      <span style={{
+                        marginLeft: '8px', fontSize: '12px', background: '#fffbeb',
+                        color: '#b45309', padding: '2px 8px', borderRadius: '12px',
+                        border: '1px solid #fde68a', fontWeight: '600'
+                      }}>
+                        Hàng chờ
+                      </span>
+                    )}
+                  </li>
+                  {step === 4 && (user?.fullName || bookingData.fullName) && (
+                    <li>
+                      <strong>Khách:</strong> {bookingData.fullName || user?.fullName || user?.username}
+                    </li>
+                  )}
+                </ul>
+              </div>
+
+              <div className="step-actions">
+                {step > 1 && (
+                  <button className="btn-back" onClick={prevStep} disabled={loading}>
+                    Quay lại
+                  </button>
+                )}
+
+                {step < 4 ? (
+                  <button
+                    className="btn-next"
+                    onClick={handleNextStep} // Sử dụng hàm handleNextStep đã viết ở trên
+                    disabled={
+                      (step === 1 && !bookingData.specialty) ||
+                      (step === 2 && !bookingData.doctor) ||
+                      (step === 3 && (!bookingData.date || !bookingData.slot))
+                    }
+                  >
+                    Tiếp tục
+                  </button>
+                ) : (
+                  <button className="btn-confirm" onClick={handleSubmit} disabled={loading}>
+                    {loading ? 'Đang xử lý...' : 'Xác nhận'}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
-      {serverMessage && (
-        <Alert type={serverMessage.type} message={serverMessage.text} onClose={() => setServerMessage(null)} />
-      )}
-
-      <div className="wizard-body">
-        <div className="wizard-left-panel">{renderStepContent()}</div>
-
-        {step < 5 && (
-          <div className="wizard-right-panel">
-            <div className="summary-box">
-              <h4>Thông tin đặt</h4>
-              <ul>
-                <li>
-                  <strong>Chuyên khoa:</strong> {bookingData.specialty?.name || '...'}
-                </li>
-                <li>
-                  <strong>Bác sĩ:</strong> {bookingData.doctor?.fullName || '...'}
-                </li>
-                <li>
-                  <strong>Ngày khám:</strong> {bookingData.date ? formatDateVN(bookingData.date) : '...'}
-                </li>
-                <li>
-                  <strong>Giờ khám:</strong> {bookingData.slot?.startTime || '...'}
-                </li>
-                {step === 4 && (user?.fullName || bookingData.fullName) && (
-                  <li>
-                    <strong>Khách:</strong> {bookingData.fullName || user?.fullName || user?.username}
-                  </li>
-                )}
-              </ul>
-            </div>
-
-            <div className="step-actions">
-              {step > 1 && (
-                <button className="btn-back" onClick={prevStep} disabled={loading}>
-                  Quay lại
-                </button>
-              )}
-
-              {step < 4 ? (
-                <button
-                  className="btn-next"
-                  onClick={nextStep}
-                  disabled={
-                    (step === 1 && !bookingData.specialty) ||
-                    (step === 2 && !bookingData.doctor) ||
-                    (step === 3 && (!bookingData.date || !bookingData.slot))
-                  }
-                >
-                  Tiếp tục
-                </button>
-              ) : (
-                <button className="btn-confirm" onClick={handleSubmit} disabled={loading}>
-                  {loading ? 'Đang xử lý...' : 'Xác nhận'}
-                </button>
-              )}
+      {/* Modal Cảnh báo Hàng chờ (Waitlist) */}
+      {showWaitlistModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: '#fff', padding: '24px', borderRadius: '12px',
+            maxWidth: '420px', width: '90%', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
+          }}>
+            <h3 style={{ marginTop: 0, color: '#b45309', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '18px' }}>
+              ⚠️ Khung giờ đã kín chỗ
+            </h3>
+            <p style={{ color: '#475569', fontSize: '15px', lineHeight: 1.6 }}>
+              Khung giờ <strong>{bookingData.slot?.startTime}</strong> bạn chọn hiện đã đủ lượt đăng ký.
+            </p>
+            <p style={{ color: '#475569', fontSize: '15px', lineHeight: 1.6 }}>
+              Nếu tiếp tục, bạn sẽ được xếp vào <strong>Danh sách chờ</strong>. Hệ thống sẽ tự động cập nhật lịch hẹn cho bạn nếu có bệnh nhân khác hủy lịch.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px' }}>
+              <button
+                onClick={() => setShowWaitlistModal(false)}
+                style={{ padding: '10px 16px', border: '1px solid #cbd5e1', background: '#fff', color: '#334155', borderRadius: '6px', cursor: 'pointer', fontWeight: '500' }}
+              >
+                Chọn giờ khác
+              </button>
+              <button
+                onClick={() => {
+                  setShowWaitlistModal(false);
+                  setStep((prev) => prev + 1);
+                }}
+                style={{ padding: '10px 16px', border: 'none', background: '#f59e0b', color: '#fff', borderRadius: '6px', cursor: 'pointer', fontWeight: '600' }}
+              >
+                Đồng ý vào Hàng chờ
+              </button>
             </div>
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 }

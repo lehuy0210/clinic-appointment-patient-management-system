@@ -51,7 +51,7 @@ const poolPromise = new sql.ConnectionPool(dbConfig)
   .connect()
   .then(async (pool) => {
     logger.info("✅ Đã kết nối thành công tới SQL Server");
-    
+
     pool.on('error', err => {
       logger.error(`❌ Mất kết nối DB đột ngột trong quá trình chạy: ${err.message}`);
       process.exit(1);
@@ -59,7 +59,7 @@ const poolPromise = new sql.ConnectionPool(dbConfig)
 
     const checkDb = await pool.request().query("SELECT @@SERVERNAME AS Srv, DB_NAME() AS Db");
     logger.info(`===> WORKER ĐANG KẾT NỐI VÀO: Server=${checkDb.recordset[0].Srv}, DB=${checkDb.recordset[0].Db}, Port=${dbConfig.port}`);
-    
+
     return pool;
   })
   .catch((err) => {
@@ -162,6 +162,7 @@ const transporter = nodemailer.createTransport({
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
   },
+  family: 4
 });
 
 let isAutoConfirmRunning = false;

@@ -9,7 +9,6 @@ import { apiClient } from '../../services/api';
 
 registerLocale('vi', vi);
 
-//Do AI sinh ra
 export default function PatientRecordDetail({ record }) {
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -24,6 +23,8 @@ export default function PatientRecordDetail({ record }) {
 
     return {
       id: record?.id || '',
+      patientId: record?.patientId || '',
+      recordId: record?.recordId || '',
       fullName: record?.fullName || '',
       gender: record?.gender || '',
       dateOfBirth: normalizedDate,
@@ -46,10 +47,11 @@ export default function PatientRecordDetail({ record }) {
 
       const payload = {
         ...formData,
-        dateOfBirth: formatDateForAPI(formData.dateOfBirth),
       };
 
-      const response = await apiClient.put('/api/v1/patients', payload);
+      const apiUrl = formData.id ? `/api/v1/patients/${formData.id}` : '/api/v1/patients';
+
+      const response = await apiClient.put(apiUrl, payload);
       const successMsg = response.data?.success?.message || 'Lưu thông tin thành công!';
 
       setAlertInfo({ type: 'success', message: successMsg });
@@ -59,8 +61,18 @@ export default function PatientRecordDetail({ record }) {
         window.location.reload();
       }, 1000);
     } catch (err) {
-      const msg = err.response?.data?.message || 'Không thể lưu thông tin. Vui lòng thử lại.';
-      setAlertInfo({ type: 'error', message: msg });
+      let errorMsg = 'Không thể lưu thông tin. Vui lòng thử lại.';
+
+      if (err.response?.data?.errors) {
+        const firstErrorKey = Object.keys(err.response.data.errors)[0];
+        errorMsg = err.response.data.errors[firstErrorKey][0];
+      } else if (err.response?.data?.message) {
+        errorMsg = err.response.data.message;
+      } else if (typeof err.response?.data === 'string') {
+        errorMsg = err.response.data;
+      }
+
+      setAlertInfo({ type: 'error', message: errorMsg });
     } finally {
       setLoading(false);
     }
@@ -107,7 +119,6 @@ export default function PatientRecordDetail({ record }) {
             )}
           </div>
 
-          {/* Giới tính */}
           <div className="pr-field">
             <label>Giới tính</label>
             {isEditing ? (

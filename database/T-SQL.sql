@@ -133,8 +133,7 @@ BEGIN
 	IF EXISTS (SELECT 1 FROM Patient WHERE Id = @Id)
 	BEGIN
 		UPDATE Patient
-        SET PatientId = @GeneratedPatientId,
-            FullName = @FullName,
+        SET FullName = @FullName,
 			PhoneNumber = @PhoneNumber,
             Email = @Email,
 			MedicalHistory = @MedicalHistory,
@@ -146,8 +145,8 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-	    INSERT INTO Patient(PatientId, Id, FullName, PhoneNumber, MedicalHistory, Gender, Address, DateOfBirth, Allergies, Email)
-	    VALUES(@GeneratedPatientId, @Id, @FullName, @PhoneNumber, @MedicalHistory, @Gender, @Address, @DateOfBirth, @Allergies, @Email)
+        INSERT INTO Patient(PatientId, Id, FullName, PhoneNumber, MedicalHistory, Gender, Address, DateOfBirth, Allergies, Email)
+        VALUES(@GeneratedPatientId, @Id, @FullName, @PhoneNumber, @MedicalHistory, @Gender, @Address, @DateOfBirth, @Allergies, @Email)
 	END
 END
 GO

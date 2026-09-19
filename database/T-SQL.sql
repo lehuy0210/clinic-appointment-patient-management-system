@@ -133,8 +133,7 @@ BEGIN
 	IF EXISTS (SELECT 1 FROM Patient WHERE Id = @Id)
 	BEGIN
 		UPDATE Patient
-        SET PatientId = @GeneratedPatientId,
-            FullName = @FullName,
+        SET FullName = @FullName,
 			PhoneNumber = @PhoneNumber,
             Email = @Email,
 			MedicalHistory = @MedicalHistory,
@@ -146,8 +145,8 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-	    INSERT INTO Patient(PatientId, Id, FullName, PhoneNumber, MedicalHistory, Gender, Address, DateOfBirth, Allergies, Email)
-	    VALUES(@GeneratedPatientId, @Id, @FullName, @PhoneNumber, @MedicalHistory, @Gender, @Address, @DateOfBirth, @Allergies, @Email)
+        INSERT INTO Patient(PatientId, Id, FullName, PhoneNumber, MedicalHistory, Gender, Address, DateOfBirth, Allergies, Email)
+        VALUES(@GeneratedPatientId, @Id, @FullName, @PhoneNumber, @MedicalHistory, @Gender, @Address, @DateOfBirth, @Allergies, @Email)
 	END
 END
 GO
@@ -1372,7 +1371,7 @@ BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        IF @RoleId NOT IN ('VT-04', '')
+        IF @RoleId NOT IN ('VT-01', 'VT-03', 'VT-04', '')
         BEGIN
             THROW 50003, N'UNAUTHORIZED: Vai trò của bạn không được phép xem lịch khám!', 1;
         END
@@ -1383,7 +1382,15 @@ BEGIN
             ts.StartTime,
             ts.EndTime,
             d.DayOff,
-            (ISNULL(ts.MaxSlots, 0) - ISNULL(ts.BookedSlots, 0)) AS RemainingSlots
+            ISNULL(ts.MaxSlots, 0) AS MaxSlots,
+            ISNULL(ts.BookedSlots, 0) AS BookedSlots,
+            (ISNULL(ts.MaxSlots, 0) - ISNULL(ts.BookedSlots, 0)) AS RemainingSlots,
+            
+            CASE 
+                WHEN ISNULL(ts.BookedSlots, 0) >= ISNULL(ts.MaxSlots, 0) THEN 1 
+                ELSE 0 
+            END AS IsFull_AllowWaitlist
+            
         FROM 
             dbo.TimeSlot ts
         INNER JOIN 
@@ -1395,7 +1402,7 @@ BEGIN
                 OR (ts.Date = CAST(GETDATE() AS DATE) AND ts.StartTime > CAST(GETDATE() AS TIME))
             )
             AND ISNULL(ts.MaxSlots, 0) > 0 
-            AND ISNULL(ts.BookedSlots, 0) < ISNULL(ts.MaxSlots, 0) 
+
             AND (
                 d.DayOff IS NULL 
                 OR LTRIM(RTRIM(d.DayOff)) = ''

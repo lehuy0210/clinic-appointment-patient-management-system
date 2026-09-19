@@ -2,9 +2,14 @@ import { useState, useEffect } from 'react';
 import { apiClient } from '../../services/api';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-
-//Tất cả do AI sinh ra
-export default function AvailableSlotList({ doctorId, selectedDate, onSelectDate, selectedSlot, onSelectSlot }) {
+//Do AI sinh ra
+export default function AvailableSlotList({
+  doctorId,
+  selectedDate,
+  onSelectDate,
+  selectedSlot,
+  onSelectSlot
+}) {
   const [scheduleData, setScheduleData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -34,7 +39,7 @@ export default function AvailableSlotList({ doctorId, selectedDate, onSelectDate
   if (loading) return <p className="loading-state">Đang tải lịch khám...</p>;
   if (error) return <p className="error-state">{error}</p>;
   if (!Array.isArray(scheduleData) || scheduleData.length === 0) {
-    return <p className="empty-state">Bác sĩ này hiện không có lịch trống trong thời gian tới.</p>;
+    return <p className="empty-state">Bác sĩ này hiện không có lịch khám trong thời gian tới.</p>;
   }
 
   const availableDates = [...new Set(scheduleData.map((slot) => slot.date || slot.Date))].filter(Boolean);
@@ -42,9 +47,9 @@ export default function AvailableSlotList({ doctorId, selectedDate, onSelectDate
 
   const availableSlotsForDate = selectedDate
     ? scheduleData.filter((slot) => {
-        const slotDate = slot.date || slot.Date;
-        return slotDate === selectedDate || slotDate?.startsWith(selectedDate);
-      })
+      const slotDate = slot.date || slot.Date;
+      return slotDate === selectedDate || slotDate?.startsWith(selectedDate);
+    })
     : [];
 
   const handleDateChange = (date) => {
@@ -82,26 +87,60 @@ export default function AvailableSlotList({ doctorId, selectedDate, onSelectDate
 
       {selectedDate && availableSlotsForDate.length > 0 && (
         <div>
-          <label
-            style={{ display: 'block', marginBottom: '10px', fontWeight: '600', color: '#374151', fontSize: '14px' }}
-          >
-            Chọn khung giờ:
-          </label>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+            <label style={{ fontWeight: '600', color: '#374151', fontSize: '14px' }}>
+              Chọn khung giờ:
+            </label>
+            <div style={{ fontSize: '12px', display: 'flex', gap: '12px' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span style={{ width: 10, height: 10, background: '#10b981', borderRadius: '50%' }}></span> Còn chỗ
+              </span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span style={{ width: 10, height: 10, background: '#f59e0b', borderRadius: '50%' }}></span> Đăng ký chờ
+              </span>
+            </div>
+          </div>
+
           <div className="slots-grid">
             {availableSlotsForDate.map((slot, index) => {
-              const slotId = slot.id || slot.timeSlotId || slot.TimeSlotId || index;
+              const slotId = slot.timeSlotId || slot.TimeSlotId || slot.id || index;
               const startTime = slot.startTime || slot.StartTime;
               const endTime = slot.endTime || slot.EndTime;
-              const isSelected = selectedSlot?.startTime === startTime;
+
+              const isWaitlist = Boolean(
+                slot.isFull_AllowWaitlist === 1 ||
+                slot.IsFull_AllowWaitlist === 1 ||
+                slot.isFull_AllowWaitlist === true ||
+                slot.IsFull_AllowWaitlist === true ||
+                (slot.remainingSlots !== undefined && slot.remainingSlots <= 0) ||
+                (slot.RemainingSlots !== undefined && slot.RemainingSlots <= 0)
+              );
+
+              const remainingSlots = slot.remainingSlots ?? slot.RemainingSlots;
+              const isSelected = selectedSlot?.id === slotId;
 
               return (
                 <button
                   key={slotId}
                   type="button"
-                  className={`slot-btn ${isSelected ? 'active' : ''}`}
-                  onClick={() => onSelectSlot({ id: slotId, startTime, endTime })}
+                  className={`slot-btn ${isSelected ? 'active' : ''} ${isWaitlist ? 'slot-waitlist' : 'slot-available'}`}
+                  onClick={() =>
+                    onSelectSlot({
+                      id: slotId,
+                      timeSlotId: slotId,
+                      startTime,
+                      endTime,
+                      isWaitlist,
+                      remainingSlots
+                    })
+                  }
                 >
-                  {startTime} {endTime ? `- ${endTime}` : ''}
+                  <span className="slot-time">
+                    {startTime} {endTime ? `- ${endTime}` : ''}
+                  </span>
+                  <span className="slot-status-tag">
+                    {isWaitlist ? 'Đăng ký chờ' : remainingSlots ? `Còn ${remainingSlots} chỗ` : 'Còn chỗ'}
+                  </span>
                 </button>
               );
             })}

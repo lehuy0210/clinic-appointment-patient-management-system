@@ -102,7 +102,7 @@ VALUES (N'doctor2', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLf
 INSERT INTO Doctor(DoctorId, DoctorName, Email, Id, SpecialtyId, DayOff)
 VALUES (N'BS-2', N'bacsi2', N'bacsi2@gmail.com', SCOPE_IDENTITY(), N'CK-01', N'');
 
--- 4. Bác sĩ bổ sung: mỗi chuyên khoa còn lại có ít nhất một bác sĩ
+-- 4. Bác sĩ bổ sung
 INSERT INTO [User](Username, Password, RoleId, IsActive)
 VALUES
 (N'doctor_ck02', N'$2a$11$d6GPQ74N5i1lv1EaunEC7e8r6j6Zngo7dT.Zq7ZwgUxrToCZFLfh6', N'VT-02', 1),
@@ -194,6 +194,7 @@ VALUES (N'BN-2', SCOPE_IDENTITY(), N'Nguyen Van B', N'patienttwo@gmail.com', N'0
 INSERT INTO PatientRecord(RecordId, PatientId, CreatedDate, IsActive)
 VALUES (N'HSBN-2', N'BN-2', GETDATE(), 1);
 
+-- 7. Patient 3 (noredirect - Dùng để test Hàng chờ)
 INSERT INTO [User](Username, Password, RoleId, IsActive) 
 VALUES (N'noredirect', N'$2a$11$VnvGnm9.gm28mg2ediLgmut.gjBXi/whGoQQvz.rCnC0x6QMhr5VW', N'VT-04', 1);
 
@@ -201,7 +202,7 @@ INSERT INTO Patient(PatientId, Id, FullName, Email, PhoneNumber, MedicalHistory,
 VALUES (N'BN-7', SCOPE_IDENTITY(), N'No Redirect Patient', N'noredirect@gmail.com', N'0903333333', N'Không', N'Nam', N'TP.HCM', '2001-01-01', N'Không');
 GO
 
--- 7. Inactive User (Tài khoản bị vô hiệu hóa)
+-- 8. Inactive User (Tài khoản bị vô hiệu hóa)
 INSERT INTO [User](Username, Password, RoleId, IsActive)
 VALUES (N'inactiveuser', N'$2a$11$VnvGnm9.gm28mg2ediLgmut.gjBXi/whGoQQvz.rCnC0x6QMhr5VW', N'VT-04', 0);
 GO
@@ -258,100 +259,49 @@ GO
 -- =========================================================
 INSERT INTO TimeSlot(TimeSlotId, DoctorId, StartTime, EndTime, MaxSlots, BookedSlots, Date)
 VALUES
-(N'TS-01', N'BS-1', '07:30:00', '09:30:00', 10, 0, '2026-08-24'),
-(N'TS-02', N'BS-1', '09:30:00', '11:30:00', 10, 0, '2026-08-27'),
-(N'TS-03', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-08-30'),
-(N'TS-04', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-09-02'),
-(N'TS-05', N'BS-1', '07:30:00', '09:30:00', 10, 0, '2026-09-05'),
-(N'TS-06', N'BS-1', '09:30:00', '11:30:00', 10, 0, '2026-09-08'),
-(N'TS-07', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-09-11'),
-(N'TS-08', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-09-14'),
-(N'TS-09', N'BS-1', '07:30:00', '09:30:00', 10, 0, '2026-09-17'),
-(N'TS-10', N'BS-1', '09:30:00', '11:30:00', 10, 0, '2026-09-20'),
-(N'TS-11', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-09-23'),
-(N'TS-12', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-09-26'),
-(N'TS-13', N'BS-1', '07:30:00', '09:30:00', 10, 0, '2026-09-29'),
-(N'TS-14', N'BS-1', '09:30:00', '11:30:00', 10, 0, '2026-10-02'),
-(N'TS-15', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-10-05'),
-(N'TS-16', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-10-08'),
-(N'TS-17', N'BS-2', '08:00:00', '10:00:00', 10, 0, '2026-09-15'),
-(N'TS-18', N'BS-1', '10:00:00', '12:00:00',  0, 0, '2026-09-16'),
+-- Quá khứ
+(N'TS-01', N'BS-1', '07:30:00', '09:30:00', 10, 1, '2026-08-24'),
+(N'TS-02', N'BS-1', '09:30:00', '11:30:00', 10, 1, '2026-08-27'),
+(N'TS-03', N'BS-1', '13:30:00', '15:30:00', 10, 0, '2026-08-30'), 
+(N'TS-04', N'BS-1', '15:30:00', '17:30:00', 10, 0, '2026-09-02'), 
+(N'TS-05', N'BS-1', '07:30:00', '09:30:00', 10, 1, '2026-09-05'),
+(N'TS-06', N'BS-1', '09:30:00', '11:30:00', 10, 1, '2026-09-08'),
+(N'TS-07', N'BS-1', '13:30:00', '15:30:00', 10, 1, '2026-09-11'),
+(N'TS-08', N'BS-1', '15:30:00', '17:30:00', 10, 1, '2026-09-14'),
+(N'TS-17', N'BS-2', '08:00:00', '10:00:00', 10, 1, '2026-09-15'),
+(N'TS-18', N'BS-1', '10:00:00', '12:00:00', 10, 0, '2026-09-16'), 
 (N'TS-19', N'BS-2', '13:30:00', '15:30:00', 10, 0, '2026-09-16'),
+(N'TS-09', N'BS-1', '07:30:00', '09:30:00', 10, 0, '2026-09-17'),
+
+-- TƯƠNG LAI (Từ 18/09/2026)
+(N'TS-10', N'BS-1', '09:30:00', '11:30:00', 10, 1, '2026-09-20'),
 (N'TS-20', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-09-21'),
 (N'TS-21', N'BS-2', '14:00:00', '16:00:00', 10, 1, '2026-09-21'),
 (N'TS-22', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-09-22'),
-(N'TS-23', N'BS-2', '14:00:00', '16:00:00', 10, 1, '2026-09-24'),
-(N'TS-24', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-09-25'),
+(N'TS-11', N'BS-1', '13:30:00', '15:30:00', 10, 1, '2026-09-23'),
+
+-- WAITLIST 1: Ép MaxSlots = 1 và BookedSlots = 1 để khai báo khung giờ này ĐÃ ĐẦY
+(N'TS-23', N'BS-2', '14:00:00', '16:00:00', 1, 1, '2026-09-24'), 
+
+(N'TS-24', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-09-25'), 
 (N'TS-25', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-09-28'),
 (N'TS-26', N'BS-2', '14:00:00', '16:00:00', 10, 1, '2026-09-30'),
 (N'TS-27', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-10-01'),
 (N'TS-28', N'BS-2', '14:00:00', '16:00:00', 10, 1, '2026-10-03'),
-(N'TS-29', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-10-04'),
+(N'TS-29', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-04'),
 (N'TS-30', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-06'),
 (N'TS-31', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-06'),
--- Ngày 07/10/2026
-(N'TS-32', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-07'),
-(N'TS-33', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-07'),
--- Ngày 08/10/2026
-(N'TS-34', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-08'),
-(N'TS-35', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-08'),
--- Ngày 09/10/2026
-(N'TS-36', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-09'),
-(N'TS-37', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-09'),
--- Ngày 10/10/2026
-(N'TS-38', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-10'),
-(N'TS-39', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-10'),
--- Ngày 11/10/2026
-(N'TS-40', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-11'),
-(N'TS-41', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-11'),
--- Ngày 12/10/2026
-(N'TS-42', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-12'),
-(N'TS-43', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-12'),
--- Ngày 13/10/2026
-(N'TS-44', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-13'),
-(N'TS-45', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-13'),
--- Ngày 14/10/2026
-(N'TS-46', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-14'),
-(N'TS-47', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-14'),
--- Ngày 15/10/2026
-(N'TS-48', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-15'),
-(N'TS-49', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-15'),
--- Ngày 16/10/2026
-(N'TS-50', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-16'),
-(N'TS-51', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-16'),
--- Ngày 17/10/2026
-(N'TS-52', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-17'),
-(N'TS-53', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-17'),
--- Ngày 18/10/2026
-(N'TS-54', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-18'),
-(N'TS-55', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-18'),
--- Ngày 19/10/2026
-(N'TS-56', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-19'),
-(N'TS-57', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-19'),
--- Ngày 20/10/2026
-(N'TS-58', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-20'),
-(N'TS-59', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-20'),
--- Ngày 21/10/2026
-(N'TS-60', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-21'),
-(N'TS-61', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-21'),
--- Ngày 22/10/2026
-(N'TS-62', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-22'),
-(N'TS-63', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-22'),
--- Ngày 23/10/2026
-(N'TS-64', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-23'),
-(N'TS-65', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-23'),
--- Ngày 24/10/2026
-(N'TS-66', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-24'),
-(N'TS-67', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-24'),
--- Ngày 25/10/2026
-(N'TS-68', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-25'),
-(N'TS-69', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-25'),
--- Ngày 26/10/2026
-(N'TS-70', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-26'),
-(N'TS-71', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-26'),
--- Ngày 27/10/2026
-(N'TS-72', N'BS-1', '08:00:00', '10:00:00', 10, 0, '2026-10-27'),
-(N'TS-73', N'BS-2', '14:00:00', '16:00:00', 10, 0, '2026-10-27');
+
+-- CÁC NGÀY BỔ SUNG (Từ 07/10 đến 18/10)
+(N'TS-32', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-10-07'),
+(N'TS-33', N'BS-2', '14:00:00', '16:00:00', 10, 1, '2026-10-08'),
+(N'TS-34', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-10-09'),
+-- WAITLIST 2: Khung giờ ngày 10/10 bị đầy
+(N'TS-35', N'BS-2', '14:00:00', '16:00:00',  1, 1, '2026-10-10'), 
+(N'TS-36', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-10-12'),
+(N'TS-37', N'BS-2', '14:00:00', '16:00:00', 10, 1, '2026-10-14'),
+(N'TS-38', N'BS-1', '08:00:00', '10:00:00', 10, 1, '2026-10-16'),
+(N'TS-39', N'BS-2', '14:00:00', '16:00:00', 10, 1, '2026-10-18');
 GO
 
 -- =========================================================
@@ -359,62 +309,87 @@ GO
 -- =========================================================
 INSERT INTO dbo.Appointment (AppointmentId, TimeSlotId, PatientId, StatusId)
 VALUES 
-(N'LH-001', N'TS-01', N'BN-1', N'S-04'), 
-(N'LH-002', N'TS-02', N'BN-1', N'S-01'), 
-(N'LH-003', N'TS-03', N'BN-1', N'S-02'), 
-(N'LH-004', N'TS-04', N'BN-1', N'S-03'), 
-(N'LH-005', N'TS-05', N'BN-1', N'S-05'),
-(N'LH-006', N'TS-06', N'BN-1', N'S-06'), 
-(N'LH-007', N'TS-17', N'BN-2', N'S-02'), 
-(N'LH-008', N'TS-07', N'BN-1', N'S-03'),
-(N'LH-009', N'TS-19', N'BN-2', N'S-02'),
-(N'LH-010', N'TS-20', N'BN-1', N'S-04'),
-(N'LH-011', N'TS-21', N'BN-7', N'S-06'), 
-(N'LH-012', N'TS-22', N'BN-2', N'S-04'),
-(N'LH-013', N'TS-23', N'BN-1', N'S-06'),
-(N'LH-014', N'TS-24', N'BN-7', N'S-04'),
-(N'LH-015', N'TS-25', N'BN-1', N'S-04'),
-(N'LH-016', N'TS-26', N'BN-2', N'S-06'),
-(N'LH-017', N'TS-27', N'BN-2', N'S-04'),
-(N'LH-018', N'TS-28', N'BN-7', N'S-06'),
-(N'LH-019', N'TS-29', N'BN-7', N'S-06'),
-(N'LH-020', N'TS-15', N'BN-1', N'S-04'); 
-GO
-INSERT INTO dbo.ExaminationForm (FormId, AppointmentId, Diagnosis, LabTestRequest, LabTestResult)
-VALUES 
-(N'PK-001', N'LH-001', N'Tăng huyết áp vô căn, mỡ máu cao', N'Đo điện tâm đồ (ECG), Xét nghiệm sinh hóa máu', N'Cholesterol cao, ECG bình thường'),
-(N'PK-002', N'LH-007', N'Kiem tra bo sung', N'Xet nghiem mau', N'Binh thuong'),
-(N'PK-003', N'LH-008', N'Kiem tra dinh ky', N'Xet nghiem mau', N'Binh thuong'),
-(N'PK-010', N'LH-010', N'Đau dạ dày', N'Nội soi dạ dày', N'Viêm loét dạ dày nhẹ'),
-(N'PK-012', N'LH-012', N'Suy nhược cơ thể', N'Xét nghiệm máu tổng quát', N'Thiếu máu nhẹ'),
-(N'PK-014', N'LH-014', N'Viêm họng hạt', N'Không', N'Không'),
-(N'PK-015', N'LH-015', N'Đau dạ dày (Tái khám)', N'Không', N'Đã giảm triệu chứng'),
-(N'PK-017', N'LH-017', N'Suy nhược (Tái khám)', N'Kiểm tra lại công thức máu', N'Chỉ số sắt tăng lên bình thường'),
-(N'PK-020', N'LH-020', N'Đau dạ dày (Tái khám đợt 2)', N'Nội soi dạ dày', N'Vết loét đã lành')
+-- CÁC LỊCH TRONG QUÁ KHỨ (Trước 18/09/2026) -> Đã hoàn tất/Hủy/Bỏ hẹn
+(N'LH-001', N'TS-01', N'BN-1', N'S-04'), -- Hoàn tất
+(N'LH-002', N'TS-02', N'BN-1', N'S-04'), -- Hoàn tất
+(N'LH-003', N'TS-03', N'BN-2', N'S-05'), -- Bệnh nhân tự hủy
+(N'LH-004', N'TS-04', N'BN-1', N'S-06'), -- Bỏ hẹn không đến
+(N'LH-005', N'TS-05', N'BN-7', N'S-04'), -- Hoàn tất
+(N'LH-006', N'TS-06', N'BN-2', N'S-04'), -- Hoàn tất
+(N'LH-007', N'TS-07', N'BN-1', N'S-04'), -- Hoàn tất
+(N'LH-008', N'TS-08', N'BN-1', N'S-04'), -- Hoàn tất
+(N'LH-009', N'TS-17', N'BN-2', N'S-04'), -- Hoàn tất
+
+-- CÁC LỊCH TƯƠNG LAI (Từ 18/09/2026) -> Đang xử lý
+(N'LH-010', N'TS-10', N'BN-1', N'S-02'), -- Đã xác nhận
+(N'LH-011', N'TS-20', N'BN-2', N'S-01'), -- Chờ xác nhận
+(N'LH-012', N'TS-21', N'BN-7', N'S-02'), -- Đã xác nhận
+(N'LH-013', N'TS-22', N'BN-1', N'S-01'), -- Chờ xác nhận
+(N'LH-014', N'TS-11', N'BN-2', N'S-01'), -- Chờ xác nhận
+
+-- DỮ LIỆU ĐỂ TEST TỰ ĐỘNG ĐẨY HÀNG CHỜ 1 (TRÊN CÙNG TS-23)
+(N'LH-015', N'TS-23', N'BN-1', N'S-02'), -- Bệnh nhân 1 đang CHIẾM CHỖ (Đã xác nhận)
+(N'LH-021', N'TS-23', N'BN-7', N'S-07'), -- Bệnh nhân 7 đăng ký sau nên rơi vào HÀNG CHỜ
+
+(N'LH-016', N'TS-24', N'BN-1', N'S-05'), -- Hủy hẹn trước ngày khám
+(N'LH-017', N'TS-25', N'BN-2', N'S-02'), -- Đã xác nhận
+(N'LH-018', N'TS-26', N'BN-1', N'S-01'), -- Chờ xác nhận
+(N'LH-019', N'TS-27', N'BN-7', N'S-01'), -- Chờ xác nhận
+(N'LH-020', N'TS-28', N'BN-1', N'S-01'), -- Chờ xác nhận
+
+-- CÁC LỊCH BỔ SUNG (Từ 07/10 đến 18/10)
+(N'LH-022', N'TS-32', N'BN-1', N'S-01'), -- Chờ xác nhận
+(N'LH-023', N'TS-33', N'BN-2', N'S-02'), -- Đã xác nhận
+(N'LH-024', N'TS-34', N'BN-7', N'S-01'), -- Chờ xác nhận
+
+-- DỮ LIỆU ĐỂ TEST TỰ ĐỘNG ĐẨY HÀNG CHỜ 2 (TRÊN CÙNG TS-35)
+(N'LH-025', N'TS-35', N'BN-1', N'S-02'), -- Bệnh nhân 1 CHIẾM CHỖ
+(N'LH-026', N'TS-35', N'BN-2', N'S-07'), -- Bệnh nhân 2 HÀNG CHỜ
+
+(N'LH-027', N'TS-36', N'BN-7', N'S-01'), -- Chờ xác nhận
+(N'LH-028', N'TS-37', N'BN-1', N'S-02'), -- Đã xác nhận
+(N'LH-029', N'TS-38', N'BN-2', N'S-01'), -- Chờ xác nhận
+(N'LH-030', N'TS-39', N'BN-7', N'S-02'); -- Đã xác nhận
 GO
 
+-- 5.1. PHIẾU KHÁM BỆNH (Chỉ áp dụng cho các lịch S-04 trong quá khứ)
+INSERT INTO dbo.ExaminationForm (FormId, AppointmentId, Diagnosis, LabTestRequest, LabTestResult)
+VALUES 
+(N'PK-001', N'LH-001', N'Tăng huyết áp vô căn, mỡ máu cao', N'Đo điện tâm đồ (ECG), Xét nghiệm máu', N'Cholesterol cao, ECG bình thường'),
+(N'PK-002', N'LH-002', N'Kiểm tra định kỳ sức khỏe', N'Không', N'Bình thường'),
+(N'PK-005', N'LH-005', N'Đau dạ dày cấp', N'Nội soi dạ dày', N'Viêm loét dạ dày nhẹ'),
+(N'PK-006', N'LH-006', N'Suy nhược cơ thể', N'Xét nghiệm máu tổng quát', N'Thiếu máu nhẹ'),
+(N'PK-007', N'LH-007', N'Viêm họng hạt', N'Không', N'Không'),
+(N'PK-008', N'LH-008', N'Đau dạ dày (Tái khám)', N'Không', N'Đã giảm triệu chứng'),
+(N'PK-009', N'LH-009', N'Suy nhược (Tái khám)', N'Kiểm tra lại công thức máu', N'Chỉ số sắt tăng lên mức bình thường');
+GO
+
+-- 5.2. KÊ ĐƠN THUỐC
 INSERT INTO dbo.Prescription (PrescriptionId, FormId, PrescribedDate)
 VALUES 
-(N'DT-001', N'PK-001', GETDATE()),
-(N'DT-010', N'PK-010', '2026-09-21'),
-(N'DT-015', N'PK-015', '2026-09-28');
+(N'DT-001', N'PK-001', '2026-08-24'),
+(N'DT-005', N'PK-005', '2026-09-05'),
+(N'DT-008', N'PK-008', '2026-09-14');
 
 INSERT INTO dbo.PrescriptionDetail (PrescriptionId, MedicineId, Dosage, PrescribedQuantity)
 VALUES 
 (N'DT-001', N'MED001', N'Uống 1 viên vào buổi sáng sau khi ăn', 30),
 (N'DT-001', N'MED003', N'Uống 1 viên vào buổi tối sau khi ăn', 30),
-(N'DT-010', N'MED007', N'Uống 1 viên trước khi ăn sáng 30p', 14),
-(N'DT-015', N'MED007', N'Uống 1 viên trước khi ăn sáng 30p (Uống duy trì)', 14);
+(N'DT-005', N'MED007', N'Uống 1 viên trước khi ăn sáng 30p', 14),
+(N'DT-008', N'MED007', N'Uống 1 viên trước khi ăn sáng 30p (Uống duy trì)', 14);
 
+-- Trừ tồn kho tương ứng cho các đơn thuốc vừa kê
 UPDATE dbo.Medicine SET StockQuantity = StockQuantity - 30 WHERE MedicineId = N'MED001';
 UPDATE dbo.Medicine SET StockQuantity = StockQuantity - 30 WHERE MedicineId = N'MED003';
 UPDATE dbo.Medicine SET StockQuantity = StockQuantity - 28 WHERE MedicineId = N'MED007';
 GO
 
+-- 5.3. NHẬT KÝ HỆ THỐNG
 INSERT INTO dbo.SystemLog (LogId, Id, Content, Timestamp)
 VALUES 
-(N'LOG-001', (SELECT Id FROM [User] WHERE Username = 'doctor'), N'Bác sĩ BS-1 đã hoàn tất khám cho bệnh nhân BN-1 (Mã lịch: LH-001)', GETDATE()),
-(N'LOG-002', (SELECT Id FROM [User] WHERE Username = 'doctor'), N'Hệ thống ghi nhận đơn thuốc DT-001 được xuất cho phiếu khám PK-001', GETDATE()),
-(N'LOG-003', (SELECT Id FROM [User] WHERE Username = 'doctor'), N'Bác sĩ BS-1 ghi nhận bệnh nhân BN-1 tái khám thành công (Mã lịch: LH-015)', '2026-09-28 10:15:00'),
-(N'LOG-004', (SELECT Id FROM [User] WHERE Username = 'letan'), N'Lễ tân ghi nhận bệnh nhân BN-7 bỏ hẹn (Mã lịch: LH-011)', '2026-09-21 17:00:00');
+(N'LOG-001', (SELECT Id FROM [User] WHERE Username = 'doctor'), N'Bác sĩ BS-1 đã hoàn tất khám cho bệnh nhân BN-1 (Mã lịch: LH-001)', '2026-08-24 09:30:00'),
+(N'LOG-002', (SELECT Id FROM [User] WHERE Username = 'doctor'), N'Hệ thống ghi nhận đơn thuốc DT-001 được xuất cho phiếu khám PK-001', '2026-08-24 09:35:00'),
+(N'LOG-003', (SELECT Id FROM [User] WHERE Username = 'patienttwo'), N'Bệnh nhân BN-2 tự hủy lịch khám (Mã lịch: LH-003)', '2026-08-29 08:00:00'),
+(N'LOG-004', (SELECT Id FROM [User] WHERE Username = 'letan'), N'Lễ tân ghi nhận bệnh nhân BN-1 bỏ hẹn (Mã lịch: LH-004)', '2026-09-02 18:00:00'),
+(N'LOG-005', (SELECT Id FROM [User] WHERE Username = 'doctor'), N'Bác sĩ BS-1 ghi nhận bệnh nhân BN-1 tái khám thành công (Mã lịch: LH-008)', '2026-09-14 16:30:00');
 GO

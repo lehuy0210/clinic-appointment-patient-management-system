@@ -36,6 +36,32 @@ export default function PatientAppointmentsList() {
     fetchAppointments();
   }, [fetchAppointments]);
 
+  const getStatusClass = (item) => {
+    const id = item.statusId || item.StatusId;
+    const name = (item.statusName || item.StatusName || item.status || '').toLowerCase();
+
+    if (id) {
+      switch (id) {
+        case 'S-01': return 'pa-status-pending';
+        case 'S-02': return 'pa-status-confirmed';
+        case 'S-03':
+        case 'S-04': return 'pa-status-completed';
+        case 'S-05':
+        case 'S-06': return 'pa-status-cancelled';
+        case 'S-07': return 'pa-status-waitlist';
+        default: return 'pa-status-pending';
+      }
+    }
+
+    if (name.includes('chờ xác nhận')) return 'pa-status-pending';
+    if (name.includes('đã xác nhận')) return 'pa-status-confirmed';
+    if (name.includes('đã khám') || name.includes('hoàn tất')) return 'pa-status-completed';
+    if (name.includes('đã hủy') || name.includes('vắng mặt')) return 'pa-status-cancelled';
+    if (name.includes('hàng chờ') || name.includes('chờ xếp lịch')) return 'pa-status-waitlist';
+
+    return 'pa-status-pending';
+  };
+
   if (loading) {
     return <div className="pa-loading">Đang tải danh sách lịch khám...</div>;
   }
@@ -76,11 +102,8 @@ export default function PatientAppointmentsList() {
                 }
 
                 const statusText = item.statusName || item.StatusName || item.status || item.Status || 'Chờ xác nhận';
-                const statusClassName = statusText
-                  .toLowerCase()
-                  .normalize('NFD')
-                  .replace(/[\u0300-\u036f]/g, '')
-                  .replace(/\s+/g, '-');
+
+                const statusClassName = getStatusClass(item);
 
                 return (
                   <tr key={item.appointmentId || item.id || index}>

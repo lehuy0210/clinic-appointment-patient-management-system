@@ -127,14 +127,17 @@
 .radio-list::-webkit-scrollbar {
   width: 6px;
 }
+
 .radio-list::-webkit-scrollbar-track {
   background: #f1f5f9;
   border-radius: 4px;
 }
+
 .radio-list::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 4px;
 }
+
 .radio-list::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
@@ -247,31 +250,79 @@
 
 .slots-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 12px;
 }
 
 .slot-btn {
-  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px;
   background-color: #ffffff;
   cursor: pointer;
-  font-size: 13px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid #cbd5e1;
-  color: #475569;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
+  min-height: 60px;
 }
 
-.slot-btn:hover {
-  background-color: #f1f5f9;
+.slot-time {
+  font-size: 13px;
+  color: #334155;
+  font-weight: 500;
+}
+
+.slot-status-tag {
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+.slot-btn.slot-available {
+  border-color: #a7f3d0;
+  background-color: #f0fdf4;
+}
+
+.slot-btn.slot-available:hover {
+  border-color: #10b981;
+  background-color: #d1fae5;
+}
+
+.slot-btn.slot-available .slot-status-tag {
+  color: #047857;
+}
+
+.slot-btn.slot-waitlist {
+  border-color: #fde68a;
+  background-color: #fffbeb;
+}
+
+.slot-btn.slot-waitlist:hover {
+  border-color: #f59e0b;
+  background-color: #fef3c7;
+}
+
+.slot-btn.slot-waitlist .slot-status-tag {
+  color: #b45309;
+  font-weight: 600;
 }
 
 .slot-btn.active {
-  background-color: #0284c7;
-  color: #ffffff;
+  border-color: #0284c7 !important;
+  background-color: #f0f9ff !important;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+}
+
+.slot-btn.active .slot-time {
+  color: #0284c7;
   font-weight: 600;
-  border-color: #0284c7;
-  box-shadow: 0 2px 4px rgba(2, 132, 199, 0.2);
+}
+
+.slot-btn.active.slot-waitlist .slot-time,
+.slot-btn.active.slot-waitlist .slot-status-tag {
+  color: #9a3412;
 }
 
 .step-actions {
@@ -340,12 +391,18 @@
     padding: 16px !important;
     gap: 20px !important;
   }
+
   .wizard-container {
     width: 92% !important;
     margin: 20px auto !important;
   }
+
   .radio-list {
     max-height: none !important;
     grid-template-columns: 1fr !important;
+  }
+
+  .slots-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
   }
 }
